@@ -25,7 +25,7 @@ jobs:
           python-version: "3.12"
 
       - name: Python deps (analysis uses networkx/numpy when present)
-        run: pip install networkx numpy
+        run: pip install networkx numpy scipy
 
       - name: Install Elm 0.19.2
         run: |
