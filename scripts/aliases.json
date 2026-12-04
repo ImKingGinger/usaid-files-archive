@@ -1,0 +1,114 @@
+{
+  "_comment": "Manual fixes applied by build_data.py. people: variant -> canonical name. domains: email domain -> org id (see ORGS in build_data.py). ignore_domains: OCR junk. also_known_as: canonical name -> extra spellings to match in document text. person_orgs: display name -> org ids (replaces extracted orgs). not_people: extracted names that are not people. display_names: extracted display name -> corrected name. doc_dates: doc id -> {date, evidence} for dates the text supports but no regex can read (weekday + year checks); used before any automatic dating.",
+  "people": {
+    "Rob Berschinski": "Robert Berschinski",
+    "Jud Hoffman": "Judson Hoffman",
+    "Ifligo Fernandez": "Ifiigo Fernandez",
+    "Molly Montaomery": "Molly Montgomery",
+    "Sandra Luft": "Sandra Luff",
+    "Aulia Velr": "Aulia Velmy",
+    "Rob Bershinski": "Robert Berschinski",
+    "Josh Machleder": "Joshua Machleder",
+    "Josh Blumenield": "Josh Blumenfeld",
+    "Deborali Galindo": "Deborah Galindo",
+    "Inigo Fernandez": "Ifiigo Fernandez",
+    "Can McCachren": "Cari McCachren",
+    "Brian Muraws": "Brian Murawsky",
+    "Maria Teresa": "Maria Teresa Robielos"
+  },
+  "domains": {
+    "co.ibm.com": "ibm",
+    "ib.com": "ibm",
+    "usald.gov": "usaid",
+    "usaild.gov": "usaid",
+    "2teneo.edu": "ateneo"
+  },
+  "ignore_domains": [
+    "200ci1e.com",
+    "tb.com",
+    "1b.com",
+    "eta.com",
+    "asc.upenn",
+    "sent.com",
+    "docs.google.com"
+  ],
+  "also_known_as": {
+    "Danny Rogers": [
+      "Daniel Rogers",
+      "Dr. Daniel Rogers"
+    ],
+    "Robert Berschinski": [
+      "Rob Berschinski"
+    ],
+    "Samantha Power": [
+      "Administrator Power"
+    ]
+  },
+  "display_names": {
+    "Johnny Brendan Walsh": "Johnny Walsh"
+  },
+  "not_people": [
+    "GUATEMALA DG",
+    "Bogota RSO Agents",
+    "EE TSO",
+    "Aura Maria"
+  ],
+  "person_orgs": {
+    "Dean Jackson": [
+      "ned"
+    ],
+    "Susan Abbott": [
+      "wwcglobal",
+      "usaid"
+    ],
+    "Miranda Sissons": [
+      "meta"
+    ],
+    "Flavia Alves": [
+      "meta"
+    ],
+    "Anna Ingram": [
+      "gdi"
+    ],
+    "Jo Jenks": [
+      "gdi"
+    ],
+    "Ronald Mendoza": [
+      "ateneo"
+    ],
+    "Kiran Maharaj": [],
+    "Mike Bradow": [
+      "meta"
+    ],
+    "Josh Blumenfeld": [
+      "youtube",
+      "google"
+    ],
+    "Alexandra Veitch": [
+      "youtube",
+      "google"
+    ]
+  },
+  "doc_dates": {
+    "publication-017": {
+      "date": "2021-02-02",
+      "evidence": "Cover (OCR): 'Tuesday, February 2} 20>)'. Feb 2 fell on a Tuesday in 2016 and 2021; the deck shows FY20 funding totals, so 2021."
+    },
+    "publication-092": {
+      "date": "2024-01",
+      "evidence": "'Please enter your input by Friday, January 12th' and '(SBU) Davos 2024 Recommendations'. Jan 12 2024 was a Friday."
+    },
+    "batch-2-057": {
+      "date": "2024-01",
+      "evidence": "'Dates: Jan 30-Feb 1' with 'Monday, Jan 29' and 'Tuesday, Jan 30'. Jan 29 was a Monday in 2018 and 2024; the 'Information Integrity' workshop with GEC and the AFR Senior Coordinator places it in 2024."
+    },
+    "publication-238": {
+      "date": "2023-03",
+      "evidence": "Influencer brief for S4D2 (second Summit for Democracy), official dates March 27-30; S4D2 was held March 2023."
+    },
+    "publication-108": {
+      "date": "2022-09",
+      "evidence": "Undated working spreadsheet; the file name's 2020-06 is wrong. It cites a July 2022 Meta report, iOS 16 (Sept 2022) and 'September 2022', so it is no earlier than 2022-09 (month precision, a lower bound)."
+    }
+  }
+}

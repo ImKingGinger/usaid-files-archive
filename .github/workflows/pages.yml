@@ -1,0 +1,58 @@
+name: Deploy explorer to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python deps (analysis uses networkx/numpy when present)
+        run: pip install networkx numpy
+
+      - name: Install Elm 0.19.2
+        run: |
+          curl -fsSL -o elm.gz https://github.com/elm/compiler/releases/download/0.19.2/binary-for-linux-64-bit.gz
+          gunzip elm.gz && chmod +x elm && sudo mv elm /usr/local/bin/elm
+          elm --version
+
+      - name: Build data + Elm bundle
+        run: site/build.sh
+
+      - name: Check data
+        run: |
+          python3 scripts/check_data.py
+          python3 scripts/check_orgs.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
