@@ -1,0 +1,5 @@
+elm-stuff/
+public/elm.js
+public/data/*
+!public/data/enriched/
+public/data/enriched/_cache/

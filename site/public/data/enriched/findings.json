@@ -1,0 +1,2559 @@
+{
+ "generated": "2026-12-04T21:47:09+00:00",
+ "findings": [
+  {
+   "id": "f001",
+   "claim": "USAID was funding social media monitors in 20 countries who flagged content to tech platforms.",
+   "who": "@DataRepublican",
+   "date": "2026-11-25",
+   "url": "https://x.com/DataRepublican/status/2125426167486287884",
+   "topic": "Trusted flaggers / Internews",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The only source is an Aug 17, 2022 email from Internews adviser Rafiq Copeland to USAID's Joshua Machleder. The 'about 20 countries' figure describes Internews's own monitoring network. The USAID-funding part is Copeland's belief ('pretty sure'), not a USAID statement, award or budget line. No other document in the archive gives a count of USAID-funded flaggers.",
+   "evidence": [
+    {
+     "doc": "publication-141",
+     "quote": "We have social media monitors already operating in about 20 countries"
+    },
+    {
+     "doc": "publication-141",
+     "quote": "I am pretty sure USAID is currently funding a lot of staff around the world to flag issues to the platforms through these trusted programs"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Rafiq Copeland",
+     "Joshua Machleder"
+    ],
+    "orgs": [
+     "internews",
+     "usaid",
+     "youtube",
+     "meta"
+    ]
+   }
+  },
+  {
+   "id": "f002",
+   "claim": "USAID drafted partnership language with Facebook that included a channel to flag 'spoilers or destabilizers' to a political transition.",
+   "who": "@DataRepublican",
+   "date": "2026-11-25",
+   "url": "https://x.com/DataRepublican/status/2125426167486287884",
+   "topic": "Facebook partnership draft",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The undated document marked DRAFT includes this language. It also lists CrowdTangle access, ad credits, IFCN fact-checking referrals and Trusted Partner access for USAID partners. Nothing in the archive shows Facebook signed or adopted the draft.",
+   "evidence": [
+    {
+     "doc": "publication-102",
+     "quote": "flag potential spoilers or destabilizers to the political transition"
+    },
+    {
+     "doc": "publication-102",
+     "quote": "Facebook’s CrowdTangle platform to inform the design of USAID-funded projects"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "meta",
+     "usaid",
+     "ifcn"
+    ]
+   }
+  },
+  {
+   "id": "f003",
+   "claim": "Samantha Power was working with Ro Tucci to 'counter disinformation.'",
+   "who": "@DataRepublican",
+   "date": "2026-11-25",
+   "url": "https://x.com/DataRepublican/status/2125426167486287884",
+   "topic": "Samantha Power",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The documents show Power ('SP') pressing staff on disinformation through Colin Thomas-Jensen. In January 2022 he asked Johnny Walsh and Rosarie (Ro) Tucci whether the DG Center had in-house expertise. That is Power's office tasking Tucci, not a direct Power–Tucci collaboration. No document quotes Power and Tucci working together.",
+   "evidence": [
+    {
+     "doc": "publication-058",
+     "quote": "hey Johnny and Ro -- Is there any inhouse expertise within the DG center on countering disinformation? SP pushing hard for us to get an interagency process going"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Samantha Power",
+     "Rosarie Tucci",
+     "Colin Thomas-Jensen"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f004",
+   "claim": "Staff talking points advised justifying content-moderation work by 'framing in terms of foreign malign influence.'",
+   "who": "@DataRepublican",
+   "date": "2026-11-25",
+   "url": "https://x.com/DataRepublican/status/2125426167486287884",
+   "topic": "GC guidance",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The phrase appears in General Counsel talking points (Chioma Ayogu's 2024 presentation drafts). The advice concerns how to describe activities in congressional notifications 'given limitations in the FY 2024 appropriations act.' The text does not say to justify censorship. The same document tells staff USAID 'cannot tell tech companies what to do.'",
+   "evidence": [
+    {
+     "doc": "publication-123",
+     "quote": "Recommend adding a reference to or framing in terms of foreign malign influence or foreign state or non-state actors abroad given limitations in the FY 2024 appropriations act."
+    }
+   ],
+   "entities": {
+    "people": [
+     "Chioma Ayogu"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f005",
+   "claim": "After a YouTube meeting, Vera Zakem named Google's Josh Blumenfeld USAID's point of contact 'for all things related to removing content,' and staff were to pick priority countries for YouTube trusted flaggers.",
+   "who": "Reclaim The Net (Rick Findlay)",
+   "date": "2026-11-25",
+   "url": "https://reclaimthenet.org/usaid-files-the-trusted-flaggers-nobody-can-audit",
+   "topic": "YouTube trusted flaggers",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The quote is exact (July 2022 out-brief). The full phrase is 'removing content to proactive engagement.' Adam Siegel of the Administrator's office proposed prioritizing countries that senior leaders had visited. The archive does not show whether a list of flaggers was ever delivered.",
+   "evidence": [
+    {
+     "doc": "publication-230",
+     "quote": "Josh Blumenfeld will be our primary POC there for all things related to removing content to proactive engagement."
+    },
+    {
+     "doc": "publication-230",
+     "quote": "I'd support prioritizing countries where we've had senior leadership (A/AID and DA Coleman/DA Adams-Allen) travel"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem",
+     "Josh Blumenfeld",
+     "Adam Siegel"
+    ],
+    "orgs": [
+     "youtube",
+     "google",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f006",
+   "claim": "Internews refused to hand YouTube a list of partner contacts for its trusted flagger program.",
+   "who": "Reclaim The Net (Rick Findlay)",
+   "date": "2026-11-25",
+   "url": "https://reclaimthenet.org/usaid-files-the-trusted-flaggers-nobody-can-audit",
+   "topic": "YouTube trusted flaggers",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Copeland's email confirms it. He also praised YouTube's system over Meta's and criticized the opacity of platform trusted-partner programs. The email shows an implementing partner pushing back on the platform, not USAID directing flags.",
+   "evidence": [
+    {
+     "doc": "publication-141",
+     "quote": "system is much better than Meta’s – but there are still some frustrations"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Rafiq Copeland",
+     "Joshua Machleder"
+    ],
+    "orgs": [
+     "internews",
+     "youtube"
+    ]
+   }
+  },
+  {
+   "id": "f007",
+   "claim": "YouTube CEO Neal Mohan offered to connect USAID with creators who could promote USAID priorities, and introduced two creators on the spot.",
+   "who": "Reclaim The Net (Ken Macon)",
+   "date": "2026-11-25",
+   "url": "https://reclaimthenet.org/usaid-files-youtubes-ceo-lined-up-creators-for-usaid",
+   "topic": "YouTube creators",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Garrett Lam's January 2024 readout says exactly this. The readout does not mention payment, disclosure or any later creator content. The archive shows no follow-through.",
+   "evidence": [
+    {
+     "doc": "publication-133",
+     "quote": "Neal was interested in supporting this by connecting USAID with creators who could help promote the issue (and other USAID priorities)."
+    },
+    {
+     "doc": "publication-133",
+     "quote": "He connected us with two creators who were downstairs at the time and who were willing to create content on the spot."
+    }
+   ],
+   "entities": {
+    "people": [
+     "Garrett Lam"
+    ],
+    "orgs": [
+     "youtube",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f008",
+   "claim": "YouTube proposed a co-branded 'Creator Cohort' pilot with USAID, which Zakem tied to Power's meeting with then-CEO Susan Wojcicki.",
+   "who": "Reclaim The Net (Ken Macon)",
+   "date": "2026-11-25",
+   "url": "https://reclaimthenet.org/usaid-files-youtubes-ceo-lined-up-creators-for-usaid",
+   "topic": "YouTube creators",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The Creator Cohort is discussed in July 2022 emails. Staff note they had discussed 'something like this in general terms' with the YouTube CEO, and Machleder notes YouTube wanted it by December 31, 2022. The archive does not show that a cohort ran.",
+   "evidence": [
+    {
+     "doc": "publication-230",
+     "quote": "Finally, on Creator Cohorts: we talked about something like this in general terms when we met with the YT CEO."
+    },
+    {
+     "doc": "publication-226",
+     "quote": "they are looking to do an interesting partnership with us, called Creator Cohort."
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem",
+     "Joshua Machleder"
+    ],
+    "orgs": [
+     "youtube",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f009",
+   "claim": "On Aug 24, 2022, USAID's OTI emailed YouTube a list of Ukrainian and Moldovan YouTube creators 'who we think could benefit from training and support.'",
+   "who": "Right Side News",
+   "date": "2026-12-03",
+   "url": "https://rightsidenews.com/us/politics/usaid-files-summit-for-democracy-influencer-campaign-facebook-whatsapp-covid-vaccine-youtube-creators/",
+   "topic": "YouTube creators",
+   "kind": "external",
+   "status": "unverifiable",
+   "our_analysis": "The quoted sentence is not in any extracted text in this archive. It probably comes from 'Re: USAID-YouTube Call to Discuss Creator List,' one of the three Batch 1 PDFs this archive could not retrieve. The 2022 field-guidance outline separately lists 'Working with YouTube in Moldova to train content creators' as permissible.",
+   "evidence": [
+    {
+     "doc": "batch-2-177",
+     "quote": "Working with YouTube in Moldova to train content creators"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Amy Malessa"
+    ],
+    "orgs": [
+     "youtube",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f010",
+   "claim": "Zakem personally asked Google's Josh Blumenfeld to help a Belarusian workers' group, Rabochy Ruh, unblock its YouTube Ads account.",
+   "who": "Reclaim The Net (Ken Macon)",
+   "date": "2026-11-25",
+   "url": "https://reclaimthenet.org/usaid-files-youtubes-ceo-lined-up-creators-for-usaid",
+   "topic": "YouTube / Belarus",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The July 2022 email thread confirms Zakem described Rabochy Ruh as a 'local partner based in Poland' and asked for help activating its ads account. This was a request to restore a partner's paid promotion, not to remove content.",
+   "evidence": [
+    {
+     "doc": "publication-233",
+     "quote": "who works in Belarus and cannot activate their YouTube Ads account"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem",
+     "Josh Blumenfeld"
+    ],
+    "orgs": [
+     "youtube",
+     "google",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f011",
+   "claim": "A Meta one-pager sent to USAID said its Trusted Partner program had over 400 partners in 113 countries.",
+   "who": "Right Side News",
+   "date": "2026-11-26",
+   "url": "https://rightsidenews.com/us/politics/usaid-files-youtube-trusted-flagger-program-internews-meta-trusted-partners/",
+   "topic": "Meta Trusted Partner",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The March 30, 2022 'Re: Trusted Partners' thread with Meta contains the sentence. The same figures appear in a USAID mapping spreadsheet quoting Meta's public transparency page, so the figure is Meta's public description, not a USAID number.",
+   "evidence": [
+    {
+     "doc": "publication-211",
+     "quote": "We work with over 400 trusted partners in 113 countries around the globe."
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "meta",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f012",
+   "claim": "Meta 'broke its ties' with Internews after Internews published a critical 2023 report on Meta's Trusted Partner program.",
+   "who": "Reclaim The Net (Rick Findlay)",
+   "date": "2026-11-25",
+   "url": "https://reclaimthenet.org/usaid-files-the-trusted-flaggers-nobody-can-audit",
+   "topic": "Meta Trusted Partner",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "USAID media adviser Ulvi Ismayil recalls this in an April 2024 email. It is his recollection, not a Meta statement. The same thread shows USAID asked Meta how it addressed the report's recommendations, and GC then warned that repeated questions could be seen as coercive.",
+   "evidence": [
+    {
+     "doc": "publication-172",
+     "quote": "Meta broke its ties with Internews when this report was published"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Ulvi Ismayil"
+    ],
+    "orgs": [
+     "meta",
+     "internews",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f013",
+   "claim": "Meta told USAID in 2024 that its Trusted Partner Program had 30 organizations across 15 Latin American and Caribbean countries and asked USAID to recommend more.",
+   "who": "Right Side News",
+   "date": "2026-11-26",
+   "url": "https://rightsidenews.com/us/politics/usaid-files-youtube-trusted-flagger-program-internews-meta-trusted-partners/",
+   "topic": "Meta Trusted Partner",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Confirmed in the 'Re: TPP Response' thread. In the same thread USAID says DRG Bureau staff had not followed up with Meta, 'largely because of GC guidance' on dealings with social media companies. The invitation came from Meta. USAID's documented response was to hold back.",
+   "evidence": [
+    {
+     "doc": "publication-205",
+     "quote": "our TPP includes 30 organizations across 15 different countries (provided below) in Latin America and the Caribbean. If USAID has organizations that it’d like to recommend"
+    },
+    {
+     "doc": "publication-205",
+     "quote": "have not followed up with Meta on the Trusted Partners Network (TPP), largely because of GC guidance"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Sandra Luff",
+     "Mileydi Guilarte"
+    ],
+    "orgs": [
+     "meta",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f014",
+   "claim": "USAID lawyers warned that repeatedly pressing Meta about its Trusted Partner program 'may be viewed as coercive.'",
+   "who": "@ReclaimTheNetHQ",
+   "date": "2026-11-26",
+   "url": "https://x.com/ReclaimTheNetHQ/status/2125767271163318454",
+   "topic": "GC guidance",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Senior Counsel Chioma Ayogu wrote this on Apr 30, 2024, in the Meta TPP thread. Zakem replied that she was 'not comfortable in pressing on this further at this time.' GC also required talking points to be reviewed so they 'do not cross legal redlines.' GC talking points elsewhere use the hypothetical of four USAID levels having 'called Meta to the carpet.'",
+   "evidence": [
+    {
+     "doc": "publication-172",
+     "quote": "the risk that USAID's repeated pointed questions about the same program may be viewed as coercive"
+    },
+    {
+     "doc": "publication-123",
+     "quote": "called Meta to the carpet over the same trusted partners program"
+    },
+    {
+     "doc": "publication-172",
+     "quote": "I am not comfortable in pressing on this further at this time."
+    }
+   ],
+   "entities": {
+    "people": [
+     "Chioma Ayogu",
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "meta",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f015",
+   "claim": "The US intelligence community (ODNI) introduced the Global Disinformation Index to USAID.",
+   "who": "@MikeBenzCyber",
+   "date": "2026-11-25",
+   "url": "https://x.com/MikeBenzCyber/status/2125415752073367972",
+   "topic": "GDI",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The June 10, 2022 introduction email has its sender redacted, but the signature block reads 'Office of the Director of National Intelligence.' It introduces Clare Melford and Danny Rogers to Johnny Walsh and praises GDI. That supports an introduction by someone signing as ODNI. It does not show an institutional ODNI recommendation, and the text is OCR.",
+   "evidence": [
+    {
+     "doc": "publication-063",
+     "quote": "GDI is the best organization I know working on the commercial, for-profit side of the disinformation challenge."
+    },
+    {
+     "doc": "publication-063",
+     "quote": "Office of the Director of National Intelligence Clare Melford Co-founder & CEO, The Global Disinformation Index"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Clare Melford",
+     "Danny Rogers",
+     "Johnny Walsh"
+    ],
+    "orgs": [
+     "gdi",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f016",
+   "claim": "GDI pitched USAID a program to 'Defund, Downrank and Deplatform' high-risk outlets in USAID priority countries using USAID's ties to Alphabet and Meta.",
+   "who": "@MikeBenzCyber",
+   "date": "2026-11-25",
+   "url": "https://x.com/MikeBenzCyber/status/2125389648679555336",
+   "topic": "GDI",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The August 2022 GDI concept note proposes Media Market Reviews in Moldova, Zambia and Armenia and a defund/downrank/deplatform platform pilot. It followed Walsh sending GDI ten countries. The archive shows the pitch, not an award. On Sept 26, 2022 Zakem told Walsh 'This is not what we need right now at all,' Later that day she added that it was 'something we can explore down the road' and 'we're at least 3 to 6 months off,' and that the priority was 'a social media analytics capability.'",
+   "evidence": [
+    {
+     "doc": "publication-065",
+     "quote": "Defund: Work with platforms to defund high disinformation risk media in these countries"
+    },
+    {
+     "doc": "publication-063",
+     "quote": "This is not what we need right now at all."
+    },
+    {
+     "doc": "publication-063",
+     "quote": "what the agency needs is a social media analytics capability to help with risk and programs"
+    },
+    {
+     "doc": "publication-071",
+     "quote": "Here are the 10 countries we particularly have in mind as homes to promising democratic openings"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Danny Rogers",
+     "Clare Melford",
+     "Vera Zakem",
+     "Johnny Walsh"
+    ],
+    "orgs": [
+     "gdi",
+     "usaid",
+     "google",
+     "meta"
+    ]
+   }
+  },
+  {
+   "id": "f017",
+   "claim": "USAID 'partnered' with GDI, whose exclusion list flagged the Daily Caller, New York Post, Washington Examiner and Breitbart for censorship, with FBI and State Department support.",
+   "who": "Daily Caller (Ben Sellers)",
+   "date": "2026-11-26",
+   "url": "https://dailycaller.com/2026/11/26/usaid-censorship-ngo-targeted-conservative-outlets/",
+   "topic": "GDI",
+   "kind": "external",
+   "status": "not supported",
+   "our_analysis": "No document lists the Daily Caller, Washington Examiner or New York Post as GDI-rated outlets. The Daily Caller is not named anywhere in the archive. The NY Post appears only in Rogers's spoken laptop remark. The archive shows an introduction, a webinar, a country list and a concept note that Zakem declined for now. It shows no partnership, award or FBI role.",
+   "evidence": [
+    {
+     "doc": "publication-063",
+     "quote": "This is not what we need right now at all."
+    },
+    {
+     "doc": "publication-065",
+     "quote": "currently embedded in the systems of thirteen global ad tech companies"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem",
+     "Danny Rogers"
+    ],
+    "orgs": [
+     "gdi",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f018",
+   "claim": "GDI 'killed $200 million in ad revenue' to outlets reporting the wrong narratives.",
+   "who": "@MikeBenzCyber",
+   "date": "2026-11-25",
+   "url": "https://x.com/MikeBenzCyber/status/2125416977514557454",
+   "topic": "GDI",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "In the Jan 5, 2022 webinar Rogers estimated that $200-250 million a year was spent on ads across high-risk sites GDI tracks, globally. His slide claims GDI and partners 'redirected nearly $100M.' The $200M was the estimated pool, not the amount removed, and it is not limited to US conservative outlets. These are GDI's own claims.",
+   "evidence": [
+    {
+     "doc": "publication-066",
+     "quote": "that there was about $250 million, $200 to $250 million"
+    },
+    {
+     "doc": "publication-064",
+     "quote": "we’ve redirected nearly $100M worth of ad revenue away from disinformation and toward quality journalism"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Danny Rogers"
+    ],
+    "orgs": [
+     "gdi",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f019",
+   "claim": "In a USAID staff briefing, GDI's Danny Rogers called Breitbart a disinformation example even though its 'crimes by illegal aliens' stories would fact-check as correct.",
+   "who": "@bennyjohnson",
+   "date": "2026-11-25",
+   "url": "https://x.com/bennyjohnson/status/2125461126393512183",
+   "topic": "GDI / Breitbart",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The speech-to-text transcript of the Jan 5, 2022 webinar matches, and the GDI slide deck shows a Breitbart border-crime page. Rogers was an outside speaker and GDI was not a USAID grantee in these files. The archive does not show USAID taking any action against Breitbart.",
+   "evidence": [
+    {
+     "doc": "publication-066",
+     "quote": "they would fact-check to be correct."
+    },
+    {
+     "doc": "publication-066",
+     "quote": "And yet, Breitbart curates these individual elements"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Danny Rogers"
+    ],
+    "orgs": [
+     "gdi",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f020",
+   "claim": "Rogers's GDI talk was offered to all USAID staff.",
+   "who": "@MikeBenzCyber",
+   "date": "2026-11-25",
+   "url": "https://x.com/MikeBenzCyber/status/2125386556529627504",
+   "topic": "GDI",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "A draft 'Notice to All USAID' and a same-day reminder advertise the January 5, 2022 webinar with GDI's Rogers. The draft quotes GDI's mission as to 'disrupt, defund and down-rank disinformation sites.'",
+   "evidence": [
+    {
+     "doc": "publication-068",
+     "quote": "an NGO that aims to “disrupt, defund and down- rank disinformation sites.”"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Danny Rogers"
+    ],
+    "orgs": [
+     "gdi",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f021",
+   "claim": "Rogers told USAID staff the Hunter Biden laptop story was 'weirdly fake.'",
+   "who": "New York Post (Miranda Devine)",
+   "date": "2026-11-29",
+   "url": "https://nypost.com/2026/11/29/opinion/usaid-exposed-as-dem-media-arm-meant-to-silence-conservatives/",
+   "topic": "GDI",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The words appear in a machine transcript that is garbled at this point ('weirdly fake, hundred, dull and Hunter Biden laptop story'). It is unclear whether 'weirdly fake' describes the story. The transcript also misdates the laptop story to 2016. The audio should be checked before quoting.",
+   "evidence": [
+    {
+     "doc": "publication-066",
+     "quote": "weirdly fake,"
+    },
+    {
+     "doc": "publication-066",
+     "quote": "But if we all remember back to the Hunter Biden laptop leaks"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Danny Rogers"
+    ],
+    "orgs": [
+     "gdi"
+    ]
+   }
+  },
+  {
+   "id": "f022",
+   "claim": "GDI's concept note said its exclusion list of 2,500+ sites was embedded in 13 ad-tech companies.",
+   "who": "Reclaim The Net (Christina Maas)",
+   "date": "2026-11-25",
+   "url": "https://reclaimthenet.org/usaid-files-defund-downrank-deplatform",
+   "topic": "GDI",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "This is GDI describing itself in the August 2022 note. The archive does not list which sites were on it.",
+   "evidence": [
+    {
+     "doc": "publication-065",
+     "quote": "the ‘GDI Dynamic Exclusion List’ (of the 2500+ worst offending disinformation sites) is currently embedded in the systems of thirteen global ad tech companies, including IAS, Peer39 and Oracle"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "gdi"
+    ]
+   }
+  },
+  {
+   "id": "f023",
+   "claim": "Zakem wrote that the words 'content moderation' and 'the GEC' must not appear in an announcement, or USAID would 'get into way more trouble like DHS governance board.'",
+   "who": "@shellenberger",
+   "date": "2026-12-04",
+   "url": "https://x.com/shellenberger/status/2128813249944866937",
+   "topic": "Information Resilience Council",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "This is from a June 6, 2022 chat between Zakem and Johnny Walsh about announcement language, in which she cites 'Mary Beth's' response as having 'very valid points'. The documents do not identify Mary Beth's affiliation. The same chat records that the front office liked announcing 'as long as it doesn't sound so formal as to upset congress.'",
+   "evidence": [
+    {
+     "doc": "batch-2-042",
+     "quote": "There cannot under any circumstances have the words content moderation anywhere or the GEC."
+    },
+    {
+     "doc": "batch-2-042",
+     "quote": "as long as it doesn't sound so formal as to upset congress"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem",
+     "Johnny Walsh"
+    ],
+    "orgs": [
+     "usaid",
+     "gec",
+     "dhs",
+     "nsc"
+    ]
+   }
+  },
+  {
+   "id": "f024",
+   "claim": "An Oct 4, 2022 staff email said the Information Resilience Council was internal, not to be discussed with partners or the public, and that the NSC and State were aware.",
+   "who": "@shellenberger",
+   "date": "2026-12-04",
+   "url": "https://x.com/shellenberger/status/2128814660971618727",
+   "topic": "Information Resilience Council",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The exact text is in two copies of 'Update on USAID's Information Resilience Council.' It shows the council's existence was kept internal while other agencies were told. It is not hidden from the interagency.",
+   "evidence": [
+    {
+     "doc": "batch-2-100",
+     "quote": "please do not discuss it with implementing partners or the public. There is no plan to go public at this time. The NSC and State are aware, however."
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "nsc",
+     "state"
+    ]
+   }
+  },
+  {
+   "id": "f025",
+   "claim": "Deputy Administrator Isobel Coleman's 'only real concern was about avoiding DHS' fate at all costs.'",
+   "who": "@shellenberger",
+   "date": "2026-12-04",
+   "url": "https://x.com/shellenberger/status/2128814850013122884",
+   "topic": "Information Resilience Council",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "This is Walsh's Sept 12, 2022 readout of a meeting with Coleman, so it is secondhand. The same readout says Coleman 'Totally supports fast-tracking this thing.' Walsh says the name's inscrutability to outsiders is 'a feature vice a bug.'",
+   "evidence": [
+    {
+     "doc": "batch-2-022",
+     "quote": "Only real concern was about avoiding DHS' fate at all costs"
+    },
+    {
+     "doc": "batch-2-022",
+     "quote": "inscrutability is here a feature vice a bug"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Isobel Coleman",
+     "Johnny Walsh",
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "usaid",
+     "dhs"
+    ]
+   }
+  },
+  {
+   "id": "f026",
+   "claim": "Zakem wrote that the council rollout would be fine 'as long as we avoid our own midterms,' and that she was 'staying away from all domestic election stuff.'",
+   "who": "@shellenberger / @ginamilan_",
+   "date": "2026-12-04",
+   "url": "https://x.com/shellenberger/status/2128815480215576951",
+   "topic": "Information Resilience Council",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Both lines are in a Sept 20, 2022 chat. A separate Oct 7, 2022 email has Zakem writing 'we need to get through the midterms without any leaks!' after a discussion of how the DHS issue was 'playing out on the right.' The documents show concern about timing and publicity, and a stated avoidance of domestic election work.",
+   "evidence": [
+    {
+     "doc": "batch-2-019",
+     "quote": "As long as we avoid our own midterms and let that die down a bit, it should be fine"
+    },
+    {
+     "doc": "batch-2-019",
+     "quote": "I told her I’m staying away from all domestic election stuff."
+    },
+    {
+     "doc": "publication-038",
+     "quote": "we need to get through the midterms without any leaks!"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem",
+     "Johnny Walsh",
+     "Meral Karan"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f027",
+   "claim": "After the Missouri v. Biden injunction, NORC removed 'platform accountability' from its program typology, and Machleder proposed the 'less polarizing' term 'Trust and Safety Strengthening.'",
+   "who": "@shellenberger",
+   "date": "2026-12-04",
+   "url": "https://x.com/shellenberger/status/2128815627762540897",
+   "topic": "Terminology changes",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The August 2023 program-review thread includes both quotes. Susan Abbott asked for 'suitable language' 'in light of the injunction.' Zakem's own description was 'our work is more about flagging stuff and working with partners to expedite / improve response.'",
+   "evidence": [
+    {
+     "doc": "batch-2-097",
+     "quote": "we have removed platform accountability from the typology and the associated text"
+    },
+    {
+     "doc": "batch-2-097",
+     "quote": "can we call it Trust and Safety Strengthening instead of Platform Accountability? It is a bit less polarizing a term"
+    },
+    {
+     "doc": "batch-2-097",
+     "quote": "our work is more about flagging stuff and working with partners to expedite / improve response"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Joshua Machleder",
+     "Susan Abbott",
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "norc",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f028",
+   "claim": "May 2023 notes with NSC staff describe 'twin-speech,' using 'HSD' (hate speech and disinformation) instead of 'MDM' because of domestic sensitivities.",
+   "who": "@shellenberger",
+   "date": "2026-12-04",
+   "url": "https://x.com/shellenberger/status/2128816244954366121",
+   "topic": "Terminology changes",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The phrase is in the May 24, 2023 IRC Senior Leadership Meeting notes. The same notes say the interagency 'IIR process faced domestic headwinds' and shifted toward foreign malign influence over the prior six months.",
+   "evidence": [
+    {
+     "doc": "batch-2-195",
+     "quote": "We have twin-speech - using different acronyms - HSD (Hate-speech and disinformation) instead of MDM"
+    },
+    {
+     "doc": "batch-2-195",
+     "quote": "IIR process faced domestic headwinds"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "nsc"
+    ]
+   }
+  },
+  {
+   "id": "f029",
+   "claim": "Zakem dropped 'info' from her job title 'because of risk.'",
+   "who": "Reclaim The Net (Cindy Harper)",
+   "date": "2026-12-04",
+   "url": "https://reclaimthenet.org/usaid-secret-disinformation-council",
+   "topic": "Terminology changes",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The line is in a Dec 1, 2022 chat with Christine Gottschalk. Her later signature reads 'Chief Digital Democracy and Rights Officer.'",
+   "evidence": [
+    {
+     "doc": "batch-2-151",
+     "quote": "But I don’t want info in my title because of risk"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f030",
+   "claim": "Zakem said USAID can't tell platforms how to moderate content 'but we can be their eyes and ears on the ground.'",
+   "who": "Reclaim The Net (Cindy Harper)",
+   "date": "2026-12-04",
+   "url": "https://reclaimthenet.org/usaid-secret-disinformation-council",
+   "topic": "Information Resilience Council",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "This is in the Oct 28, 2022 IRC External Engagement Subgroup notes. The archive also shows a Moldova list of vetted organizations admitted to Meta's trusted partner program (publication-099), consistent with the 'eyes and ears' role.",
+   "evidence": [
+    {
+     "doc": "batch-2-124",
+     "quote": "We can’t tell them how to do content moderation, but we can be their eyes and ears on the ground."
+    },
+    {
+     "doc": "publication-099",
+     "quote": "Now that our vetted organizations are in your trusted partner program, what does this mean?"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "usaid",
+     "meta"
+    ]
+   }
+  },
+  {
+   "id": "f031",
+   "claim": "An internal $10.04 million Information Resilience Council funding request included $1 million for counter-MDM technology with MIT Lincoln Laboratory, including tools to 'automate the generation of counter narratives.'",
+   "who": "Racket News (Matt Taibbi)",
+   "date": "2026-12-04",
+   "url": "https://www.racket.news/p/second-batch-of-usaid-files-drops",
+   "topic": "IRC budget / MIT Lincoln Lab",
+   "kind": "external",
+   "status": "extended",
+   "our_analysis": "The line items add up to $10,040,000: $3M polling, $4M reputation and crisis-communications staffing, $1.5M training, $90K travel, $1M counter-MDM tech and $450K OSINT pilot. The MIT LL section lists automating fact-checks of posts 'pertaining to USAID' and generating counter-narratives. The archive also shows what happened next, which the claim does not report. In Jan 2023 the budget office was 'approving OE funding for MDM training, analytics scraping mechanism and travel.' Meral Karan urged caution about 'intel related contractors.' By Sept 2023 staff described a partnership with MIT LL to build an AI system to detect operations against USAID.",
+   "evidence": [
+    {
+     "doc": "batch-2-104",
+     "quote": "TOTAL $10,040,000"
+    },
+    {
+     "doc": "batch-2-104",
+     "quote": "Automate the generation of counter narratives to combat the spread of disinformation and extremism"
+    },
+    {
+     "doc": "batch-2-099",
+     "quote": "Looks like BRM is approving OE funding for MDM training, analytics scraping mechanism and travel."
+    },
+    {
+     "doc": "batch-2-165",
+     "quote": "We are in the beginning stages of a partnership with MIT’s Lincoln Lab. We are working with them to create an AI system to help detect malign information operations against USAID"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Meral Karan",
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f032",
+   "claim": "Samantha Power's July 2024 talking points told staff to keep new speech/tech-engagement guidance 'internal to USAID.'",
+   "who": "@EricLDaugh",
+   "date": "2026-12-03",
+   "url": "https://x.com/EricLDaugh/status/2128623151923769432",
+   "topic": "IIR guidance",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The briefer for the July 23, 2024 senior IRC meeting says so. It also says the guidance covers 'how we can engage with technology companies.' The same briefer notes the June 26, 2024 Murthy v. Missouri ruling and 'increased congressional scrutiny and legal challenges.'",
+   "evidence": [
+    {
+     "doc": "batch-2-033",
+     "quote": "please ensure it stays internal to USAID."
+    },
+    {
+     "doc": "batch-2-033",
+     "quote": "despite increased Congressional scrutiny and legal challenges"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Samantha Power",
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f033",
+   "claim": "A briefer for a March 1, 2022 Deputies Committee shows the White House weighing a federal 'information manipulation' policy covering domestic and international disinformation, and USAID saying it supports partners' efforts to get platforms to remove hate speech and disinformation.",
+   "who": "Reclaim The Net (Dan Frieth)",
+   "date": "2026-12-04",
+   "url": "https://reclaimthenet.org/usaid-files-white-house-federal-information-manipulation-policy",
+   "topic": "NSC / Deputies Committee",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The briefer for Isobel Coleman contains these lines and lists 'Red Flags. None.' USAID's stated position was to support a policy but keep foreign and domestic work separate. It cites programs in over 40 countries totaling about $150 million. The archive does not record what the Deputies decided.",
+   "evidence": [
+    {
+     "doc": "batch-2-066",
+     "quote": "how it should differentiate its responses to the domestic versus the international aspects of disinfo1mation"
+    },
+    {
+     "doc": "batch-2-066",
+     "quote": "does support local partner efforts to engage with social media platforms to identify and remove hate speech and other harmful disinformation or misinformation"
+    },
+    {
+     "doc": "batch-2-066",
+     "quote": "USAID programs in over 40 countries worldwide, which total approximately $150 million"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Isobel Coleman"
+    ],
+    "orgs": [
+     "usaid",
+     "nsc"
+    ]
+   }
+  },
+  {
+   "id": "f034",
+   "claim": "A USAID official wrote that the NSC 'tried this and it failed when LSR pulled down the NSM last year,' and Zakem 'teed up for NSC to intervene' in a dispute with the GEC.",
+   "who": "@ginamilan_",
+   "date": "2026-12-04",
+   "url": "https://x.com/ginamilan_/status/2128641718392086795",
+   "topic": "NSC / GEC",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Both are in the January 2023 'Disinfo' thread. Colin Thomas-Jensen wrote that 'SP really wants a process to build an all of government approach to fighting disinfo at every level.' Zakem replied that this was 'very hard given domestic considerations.' 'LSR' is not spelled out in the text.",
+   "evidence": [
+    {
+     "doc": "batch-2-168",
+     "quote": "In their mind they tried this and it failed when LSR pulled down the NSM last year."
+    },
+    {
+     "doc": "batch-2-168",
+     "quote": "If not successful, I have teed up for NSC to intervene"
+    },
+    {
+     "doc": "batch-2-168",
+     "quote": "SP really wants a process to build an all of government approach to fighting disinfo at every level"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Colin Thomas-Jensen",
+     "Vera Zakem",
+     "Samantha Power"
+    ],
+    "orgs": [
+     "usaid",
+     "nsc",
+     "gec"
+    ]
+   }
+  },
+  {
+   "id": "f035",
+   "claim": "A Feb 2022 memo to Power said most interagency discussion of the disinformation NSM had 'focused on the domestic threat.'",
+   "who": "Right Side News",
+   "date": "2026-11-27",
+   "url": "https://rightsidenews.com/us/politics/usaid-files-white-house-nsc-disinformation-ipc-domestic-threat-national-security-memorandum/",
+   "topic": "NSC / IPC",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "This is the Feb 22, 2022 information memo. The memo frames the domestic focus as a problem for USAID: 'leaving us very light on strategy for the international aspects.'",
+   "evidence": [
+    {
+     "doc": "publication-003",
+     "quote": "most of the discussion to date has focused on the domestic threat and operational response efforts, leaving us very light on strategy for the international aspects of disinformation"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Sophia Lalani"
+    ],
+    "orgs": [
+     "usaid",
+     "nsc"
+    ]
+   }
+  },
+  {
+   "id": "f036",
+   "claim": "USAID spent $50,000 on Facebook, Instagram and YouTube ads to get Kenyans to like US aid more, and its own debrief found 'no overall effect.'",
+   "who": "@KatieMiller",
+   "date": "2026-12-04",
+   "url": "https://x.com/KatieMiller/status/2128645224553697356",
+   "topic": "Kenya ad pilot",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The Kenya pilot's total budget was $50,000, which included research. Ad buys were $20,000, and Q&A notes say other costs 'made up the remaining $30,000.' The debrief does report 'No overall effect' on whether the US helps Kenya feed itself. It also reports a significant 83% increase among 35-44-year-olds.",
+   "evidence": [
+    {
+     "doc": "batch-2-098",
+     "quote": "No overall effect."
+    },
+    {
+     "doc": "batch-2-098",
+     "quote": "An 83% increase in respondents 35-44 years old believing the U.S. is helping Kenya feed itself in the long-run (significant)."
+    },
+    {
+     "doc": "batch-2-105",
+     "quote": "Total budgeted ad buys: $20,000"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "meta",
+     "youtube"
+    ]
+   }
+  },
+  {
+   "id": "f037",
+   "claim": "A Serbia campaign used 10 influencers to move Serbia 'closer to the EU, the West and democratic values' by 'subtly messaging the benefits of connecting to the West.'",
+   "who": "@liz_churchill10 / @ginamilan_",
+   "date": "2026-12-04",
+   "url": "https://x.com/liz_churchill10/status/2128672195903897996",
+   "topic": "Serbia influencer campaign",
+   "kind": "external",
+   "status": "extended",
+   "our_analysis": "The December 2024 IRC report has the slide, and the 'Connected' campaign received $80,000 from Washington. Outlets quote different reach figures (2.7M, 370K, 45K, 4.2M). The documents reconcile them. 2.7M is social media reach, 370K is the influencer campaign, about 1.2M is earned and paid traditional media, and the total is 4,263,183. The 45,000 figure is an interim count of Instagram accounts from five influencers in May 2024.",
+   "evidence": [
+    {
+     "doc": "batch-2-117",
+     "quote": "subtly messaging the benefits of connecting to the West"
+    },
+    {
+     "doc": "batch-2-140",
+     "quote": "Total cost: $80,000 Total reach: 4,263,183"
+    },
+    {
+     "doc": "batch-2-033",
+     "quote": "The social media campaign reached more than 2.7 million people; an online influencer campaign reached 370,000"
+    },
+    {
+     "doc": "batch-2-190",
+     "quote": "reaching more than 45,000 accounts"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f038",
+   "claim": "One $299K campaign used Serbian influencers, and a separate $80K campaign promoted EU integration.",
+   "who": "@MarioNawfal",
+   "date": "2026-12-04",
+   "url": "https://x.com/MarioNawfal/status/2128670635077390520",
+   "topic": "IRC strategic comms",
+   "kind": "external",
+   "status": "not supported",
+   "our_analysis": "$299,000 was the Front Office's total across four country campaigns (Kenya, Serbia, Nepal, Solomon Islands), not a Serbia campaign. Serbia's Washington share was $80,000. Washington's per-country amounts ($50K Kenya, $80K Serbia, $83K Nepal, $83K Solomon Islands) come to about $296K, consistent with the $299K total.",
+   "evidence": [
+    {
+     "doc": "batch-2-103",
+     "quote": "$299,000 total investment from USAID’s Front Office, USAID Missions in four countries - Kenya, Serbia, Nepal, and the Solomon Islands"
+    },
+    {
+     "doc": "batch-2-103",
+     "quote": "With $80,000 from USAID/Washington, the “Connected” campaign"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f039",
+   "claim": "The Nepal campaign cost $207,000, and the Serbia contractor Propulsion asked for an extension so the campaign would not be 'misinterpreted as politically aligned' before elections.",
+   "who": "@alexsalvinews",
+   "date": "2026-12-04",
+   "url": "https://x.com/alexsalvinews/status/2128717183739965904",
+   "topic": "IRC strategic comms",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The Propulsion extension is replicated. The $207,000 Nepal budget is correct, but only $83,000 came from Washington's Front Office pool. The other $124,000 was Mission money. Treating $207K as part of the $299K overstates central spending.",
+   "evidence": [
+    {
+     "doc": "batch-2-140",
+     "quote": "To avoid the risk of the campaign being misinterpreted as politically aligned"
+    },
+    {
+     "doc": "batch-2-103",
+     "quote": "With $83,000 from Washington and $124,000 from the Mission"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f040",
+   "claim": "USAID connected Google with Moldova's government, which led to a $1 million Google investment there.",
+   "who": "@alexsalvinews",
+   "date": "2026-12-04",
+   "url": "https://x.com/alexsalvinews/status/2128717193579737411",
+   "topic": "Google / Moldova",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The approved April 2024 IIR guidance action memo uses this as its example of a permissible introduction. It says the $1 million was for cybersecurity and digital literacy.",
+   "evidence": [
+    {
+     "doc": "batch-2-030",
+     "quote": "USAID facilitated a connection between Google and the Government of Moldova, which led to Google investing $1 million to help Moldova improve its cybersecurity and promote digital literacy."
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "google",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f041",
+   "claim": "The Biden NSC 'instructs Google to fund' specifically identified Russian opposition media outlets.",
+   "who": "@kadmitriev",
+   "date": "2026-11-25",
+   "url": "https://x.com/kadmitriev/status/2125503930163486980",
+   "topic": "NSC / Google / Russia",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The December 2022 chain shows the NSC sent Google a list of outlets hit by YouTube demonetization in Russia, 'following your suggestion,' meaning Google's. It also reports Google funding about 40-50 Ukrainian outlets through the European Journalism Centre. The chain says 'grant-making decisions rest with EJC.' The email shows coordination and lobbying. It does not show an instruction.",
+   "evidence": [
+    {
+     "doc": "publication-120",
+     "quote": "Following your suggestion, please find below a preliminary list of organizations affected by the demonetization in Russia"
+    },
+    {
+     "doc": "publication-120",
+     "quote": "ultimately grant-making decisions rest with EJC, but he indicated that funds would cover all the outlets that we’ve raised previously"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Tim Maurer",
+     "Robert Berschinski",
+     "Josh Blumenfeld"
+    ],
+    "orgs": [
+     "nsc",
+     "google",
+     "youtube"
+    ]
+   }
+  },
+  {
+   "id": "f042",
+   "claim": "The White House ordered Google to fund dozens of Ukrainian outlets.",
+   "who": "RT",
+   "date": "2026-11-25",
+   "url": "https://rt-english.com/news/649353-usaid-ukraine-conflict-narrative/",
+   "topic": "NSC / Google / Russia",
+   "kind": "external",
+   "status": "not supported",
+   "our_analysis": "The email describes Google's existing funding of about 40-50 Ukrainian outlets through EJC as something a Google representative 'indicated.' It does not describe a White House order.",
+   "evidence": [
+    {
+     "doc": "publication-120",
+     "quote": "He indicated that funding provides financial support to roughly 40-50 Ukrainian outlets."
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "google",
+     "nsc"
+    ]
+   }
+  },
+  {
+   "id": "f043",
+   "claim": "A USAID 'Big Tech Engagement' plan recommended a private 'inclusion list' of verified anti-war Russian actors, an idea the State Department opposed on free-expression grounds.",
+   "who": "Reclaim The Net (Cindy Harper)",
+   "date": "2026-11-25",
+   "url": "https://reclaimthenet.org/usaid-files-the-inclusion-list-the-state-department-opposed",
+   "topic": "Big Tech Engagement Plan",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The plan (metadata date March 2022) says this. It also recommends search engines not downgrade blocked sites and that algorithms not promote 'pro-war or government controlled content.' A June 2023 E&E version repeats the asks. No document shows a company adopting an inclusion list.",
+   "evidence": [
+    {
+     "doc": "publication-095",
+     "quote": "The primary recommendation in this plan to create an inclusion list of trusted actors has been discussed internally at State and opposed"
+    },
+    {
+     "doc": "publication-095",
+     "quote": "review recommendation algorithms to ensure they do not promote pro-war or government controlled content"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "state",
+     "google",
+     "youtube"
+    ]
+   }
+  },
+  {
+   "id": "f044",
+   "claim": "A USAID plan proposed delisting content that 'portrayed Russia in a favorable light.'",
+   "who": "RT",
+   "date": "2026-11-25",
+   "url": "https://rt-english.com/news/649353-usaid-ukraine-conflict-narrative/",
+   "topic": "Big Tech Engagement Plan",
+   "kind": "external",
+   "status": "not supported",
+   "our_analysis": "That phrase does not appear in the archive. The closest text recommends that algorithms not promote 'pro-war or government controlled content' in Russia. That is narrower than RT's wording and is a recommendation to companies, not a delisting.",
+   "evidence": [
+    {
+     "doc": "publication-095",
+     "quote": "review recommendation algorithms to ensure they do not promote pro-war or government controlled content"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "google"
+    ]
+   }
+  },
+  {
+   "id": "f045",
+   "claim": "USAID's lawyer told staff to 'write emails and gchats as if you expect them to get FOIA'd' and to 'keep it out of the Washington Post.'",
+   "who": "CBS News / @MikeBenzCyber",
+   "date": "2026-12-01",
+   "url": "https://www.cbsnews.com/news/usaid-documents-tech-companies-disinformation/",
+   "topic": "GC guidance",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Both lines are in Chioma Ayogu's July 2024 presentation drafts. The same text says 'the default is disclosure' and that USAID 'cannot tell social media and tech companies what to do.' Benz reads it as cover for continued pressure. The text itself is advice to keep communications factual and lawful.",
+   "evidence": [
+    {
+     "doc": "publication-123",
+     "quote": "Write emails and gchats as if you expect them to get FOIA’d or requested by the Hill."
+    },
+    {
+     "doc": "publication-123",
+     "quote": "Keep it out of the Washington Post."
+    }
+   ],
+   "entities": {
+    "people": [
+     "Chioma Ayogu"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f046",
+   "claim": "An undated USAID memo said Google, YouTube, TikTok and Twitter were 'behind the curve on controlling harmful content.'",
+   "who": "CBS News",
+   "date": "2026-12-01",
+   "url": "https://www.cbsnews.com/news/usaid-documents-tech-companies-disinformation/",
+   "topic": "Platform engagement",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The quote is in 'Responding to Social Media Targeting,' which the archive dates March 30, 2022. The same memo criticizes Meta for changing its policy to allow calls for violence against Russian officials, calling it 'unprecedented.'",
+   "evidence": [
+    {
+     "doc": "publication-237",
+     "quote": "Working with Google, YouTube, TikTok or Twitter has been more difficult as they are behind the curve on controlling harmful content."
+    },
+    {
+     "doc": "publication-237",
+     "quote": "This is unprecedented and raises serious concerns."
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "google",
+     "youtube",
+     "tiktok",
+     "twitter",
+     "meta"
+    ]
+   }
+  },
+  {
+   "id": "f047",
+   "claim": "Power personally pushed staff to build up USAID's disinformation work.",
+   "who": "CBS News",
+   "date": "2026-12-01",
+   "url": "https://www.cbsnews.com/news/usaid-documents-tech-companies-disinformation/",
+   "topic": "Samantha Power",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "This is in a Jan 18, 2022 email from Colin Thomas-Jensen and a January 2023 follow-up. Both are staff characterizations of Power's wishes, not Power's own words.",
+   "evidence": [
+    {
+     "doc": "publication-058",
+     "quote": "SP pushing hard for us to get an interagency process going on how the USG can get a LOT better at this"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Samantha Power",
+     "Colin Thomas-Jensen"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f048",
+   "claim": "A 123-page 'Democratic Openings' list ranks nondemocratic states by their potential for regime change.",
+   "who": "Matt Taibbi (via Hot Air)",
+   "date": "2026-12-03",
+   "url": "https://hotair.com/ed-morrissey/2026/12/03/taibbi-usaid-files-expose-vast-censorship-regime-change-schemes-n3821566",
+   "topic": "Democratic Openings",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The 123-page DevTech/SEGA deliverable (Nov 2022, approved Jan 2023) ranks countries by likelihood of a 'democratic opening.' It says the aim is to show 'where investments of scarce DRG resources might yield the greatest returns.' The document's term is 'democratic openings,' and 'regime change' does not appear in it. Its Brazil section predicted a Lula win and said 'Bolsonaro is likely to refuse to recognize defeat.'",
+   "evidence": [
+    {
+     "doc": "publication-054",
+     "quote": "where investments of scarce DRG resources might yield the greatest returns"
+    },
+    {
+     "doc": "publication-054",
+     "quote": "Although Bolsonaro is likely to refuse to recognize defeat"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f049",
+   "claim": "The files contain a 'Tyrannus' allegory in which US-funded media partners help oust a fictional elected leader.",
+   "who": "Matt Taibbi (via Hot Air)",
+   "date": "2026-12-03",
+   "url": "https://hotair.com/ed-morrissey/2026/12/03/taibbi-usaid-files-expose-vast-censorship-regime-change-schemes-n3821566",
+   "topic": "Taibbi",
+   "kind": "external",
+   "status": "unverifiable",
+   "our_analysis": "'Tyrannus' does not appear in the extracted text of any of the 456 documents with text. It may be in image-only pages that OCR missed or in one of the three unretrieved Batch 1 files. We could not locate it.",
+   "evidence": [],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f050",
+   "claim": "In a staff webinar, Lorri Anne Meils described using fact-checking to 'debunk information' in line with the objectives of government partners.",
+   "who": "@disclosetv (cited by Taibbi)",
+   "date": "2026-11-25",
+   "url": "https://x.com/disclosetv/status/2125564954187006049",
+   "topic": "Webinars",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The transcript of 'The Other Epidemic' Session 2 has the line, spoken by a presenter the host thanks as 'Laurie.' In context she means identifying 'neutral parties within government' in closed spaces abroad.",
+   "evidence": [
+    {
+     "doc": "publication-047",
+     "quote": "if you can identify neutral parties within government"
+    },
+    {
+     "doc": "publication-047",
+     "quote": "to debunk information in a way that aligns"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Lorri Anne Meils"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f051",
+   "claim": "In 2021 about $358 million was spent on disinformation-relevant efforts, with USAID paying 72% ($257.8M) versus the State Department's GEC.",
+   "who": "Racket News (Matt Taibbi)",
+   "date": "2026-12-03",
+   "url": "https://www.racket.news/p/usaid-the-biggest-funder-of-anti",
+   "topic": "Funding totals",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The October 2022 memo cites a EUR/ACE and GEC analysis of $358 million invested 'in media, civil society and MDM efforts,' split 72% USAID and 28% State, 'in E&E' (Europe and Eurasia only). That covers broad media and civil-society funding in one region. It is not global disinformation spending and not USAID versus GEC alone.",
+   "evidence": [
+    {
+     "doc": "publication-024",
+     "quote": "in 2021 approximately $358 million were invested in media, civil society and MDM efforts, with USAID and State providing 72% and 28% respectively in E&E"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "usaid",
+     "state",
+     "gec"
+    ]
+   }
+  },
+  {
+   "id": "f052",
+   "claim": "After the 2024 election, Africa Bureau official Christopher Runyan asked Zakem for 'key contacts to keep fires alive.'",
+   "who": "Racket News (Matt Taibbi)",
+   "date": "2026-12-04",
+   "url": "https://www.racket.news/p/second-batch-of-usaid-files-drops",
+   "topic": "Transition",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The Dec 6, 2024 email is exact. Runyan signs as 'Senior Coordinator/Senior Advisor, Bureau for Africa,' not bureau head. Zakem replied 'We have an updated charter, etc.' but said Coleman had to decide the council's future.",
+   "evidence": [
+    {
+     "doc": "batch-2-047",
+     "quote": "some of the key contacts to keep fires alive"
+    },
+    {
+     "doc": "batch-2-047",
+     "quote": "We have an updated charter, etc. but I really need Isobel to also decide on the future too"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Christopher Runyan",
+     "Vera Zakem",
+     "Isobel Coleman"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f053",
+   "claim": "Zinc Network materials list 'take-down' and 'reputational' costs under efforts to disincentivize bad actors.",
+   "who": "@mtaibbi",
+   "date": "2026-12-04",
+   "url": "https://x.com/mtaibbi/status/2128929674260512998",
+   "topic": "Zinc Network",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The August 2023 'Zinc's Approach to Information Integrity' deck has these labels in a garbled table. It is the contractor's own framework. Other files show Zinc as a core USAID implementer.",
+   "evidence": [
+    {
+     "doc": "batch-2-043",
+     "quote": "Disincentivize, Take-down Reputational Legal"
+    },
+    {
+     "doc": "batch-2-089",
+     "quote": "USAID works with a core set of IPs – Internews, IREX, Zinc, FHI 360"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "zinc",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f054",
+   "claim": "The 2021 Disinformation Primer laments that 'for every post taken down multiple mutations' of disinformation take its place, showing staff wanted more takedowns.",
+   "who": "@shellenberger",
+   "date": "2026-11-25",
+   "url": "https://x.com/shellenberger/status/2125664437600473474",
+   "topic": "Disinformation Primer",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The quote is accurate. The next sentences warn that takedowns 'can have a strangling effect on free expression,' citing journalists hit by government legal demands. The passage argues the limits of takedowns, not for more of them.",
+   "evidence": [
+    {
+     "doc": "publication-049",
+     "quote": "for every post taken down multiple mutations of the original disinformation will take their place"
+    },
+    {
+     "doc": "publication-049",
+     "quote": "this cut-off of supply can have a strangling effect on free expression"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "twitter"
+    ]
+   }
+  },
+  {
+   "id": "f055",
+   "claim": "In a Jan 2021 chat, Machleder proposed that USAID pay platforms via 'burden-sharing,' and Meils wanted 'higher leverage to squeeze cash out.'",
+   "who": "@shellenberger",
+   "date": "2026-11-25",
+   "url": "https://x.com/shellenberger/status/2125664437600473474",
+   "topic": "Platform cost-sharing",
+   "kind": "external",
+   "status": "not supported",
+   "our_analysis": "The quotes are real, but the direction is reversed. Machleder proposed burden-sharing so 'US taxpayers aren't completely footing the bill' for platform harms. Meils complained Facebook gave only $1M for its whole trusted partners program. They wanted platforms to pay, not USAID to pay platforms.",
+   "evidence": [
+    {
+     "doc": "publication-253",
+     "quote": "maybe suggesting a GDA or other way that US taxpayers aren't completely footing the bill"
+    },
+    {
+     "doc": "publication-253",
+     "quote": "there needs to be some way higher leverage to squeeze cash out"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Joshua Machleder",
+     "Lorri Anne Meils"
+    ],
+    "orgs": [
+     "usaid",
+     "meta"
+    ]
+   }
+  },
+  {
+   "id": "f056",
+   "claim": "A USAID webinar touted 'connections in Silicon Valley' and pressuring platforms 'from the outside to change,' including through new legislation.",
+   "who": "@MikeBenzCyber / @shellenberger",
+   "date": "2026-11-26",
+   "url": "https://x.com/MikeBenzCyber/status/2125829017978704332",
+   "topic": "Platform accountability",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The 'Other Epidemic' Session 2 transcript has the OTI presenter (thanked as 'Amy') listing approaches including 'working with government to design new legislation to regulate how platforms moderate content.' She invites colleagues to discuss working with platforms 'on the inside' and pressuring them 'from the outside.' Benz's added claim that the aim was to force US platforms to censor via foreign laws is his interpretation.",
+   "evidence": [
+    {
+     "doc": "publication-047",
+     "quote": "we have connections in Silicon Valley"
+    },
+    {
+     "doc": "publication-047",
+     "quote": "and also pressure them from the outside to change."
+    }
+   ],
+   "entities": {
+    "people": [
+     "Amy Malessa"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f057",
+   "claim": "A USAID 'Platform Accountability' slide showed a gif of Mark Zuckerberg sweating at a hearing.",
+   "who": "@MikeBenzCyber",
+   "date": "2026-11-26",
+   "url": "https://x.com/MikeBenzCyber/status/2125826992465650044",
+   "topic": "Platform accountability",
+   "kind": "external",
+   "status": "unverifiable",
+   "our_analysis": "This would be an image, which text extraction does not capture. Zuckerberg is named only in a 2019 IFES working paper. The original slides need to be checked.",
+   "evidence": [],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "meta"
+    ]
+   }
+  },
+  {
+   "id": "f058",
+   "claim": "USAID asked Facebook to remove a post in Sudan that targeted program staff.",
+   "who": "The Boston Report / Civil Defense",
+   "date": "2026-11-24",
+   "url": "https://thebostonreport.com/2026/11/24/usaid-files-disinformation-meta-youtube-google/",
+   "topic": "Takedown requests",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The Aug 16, 2022 email asks Facebook to remove a post that named and pictured 38 Chemonics staff and called them CIA operatives. It cites arrests of partners after the 2021 coup. This is a staff-safety request of the kind later carved out in the 2024 guidance.",
+   "evidence": [
+    {
+     "doc": "publication-240",
+     "quote": "with the full names, and a picture, of 38 of USAID's implementing partner (Chemonics) staff in Sudan, falsely accusing them of being CIA operatives"
+    },
+    {
+     "doc": "publication-240",
+     "quote": "we are requesting assistance in getting the post taken down immediately"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "meta",
+     "usaid",
+     "chemonics"
+    ]
+   }
+  },
+  {
+   "id": "f059",
+   "claim": "After Power raised threats against Guatemalan judge Yassmin Barrios, USAID flagged a Facebook page and sought direct channels for missions to flag content to Meta.",
+   "who": "Reclaim The Net (Dan Frieth)",
+   "date": "2026-11-27",
+   "url": "https://reclaimthenet.org/usaid-files-the-agency-wanted-a-direct-line-to-facebook-for-takedowns",
+   "topic": "Takedown requests",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Meta reviewed the page, found the page overall did not violate its standards, and removed one post under its Violence & Incitement policy. A follow-up planned 'white glove service' access for CSOs. Meta applied its own rules.",
+   "evidence": [
+    {
+     "doc": "publication-201",
+     "quote": "USAID Administrator Samantha Power reached out yesterday to express concern regarding threats against Guatemalan Judge Yassmin Barrios"
+    },
+    {
+     "doc": "publication-201",
+     "quote": "while the Page as a whole doesn't violate our Standards, one of the posts that was flagged was confirmed violating our Violence & Incitement policies and was removed"
+    },
+    {
+     "doc": "publication-114",
+     "quote": "direct \"white glove service\" access to Meta"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Samantha Power",
+     "Luis Azurduy",
+     "Brian Rice"
+    ],
+    "orgs": [
+     "meta",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f060",
+   "claim": "Alphabet told a Dec 2022 State Department election meeting that it had terminated 76 YouTube channels in a Brazil-linked influence operation.",
+   "who": "Sociedad Media",
+   "date": "2026-11-27",
+   "url": "https://www.sociedadmedia.com/usaid-documents-bolsonaro-agreed-transition-2022-google-youtube-channels-lula/",
+   "topic": "Brazil",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The Dec 7, 2022 readout attributes the figure to Google TAG's public Q4 bulletin, as an 'External information source.' It is not a USAID request.",
+   "evidence": [
+    {
+     "doc": "publication-085",
+     "quote": "terminated 76 YouTube channels as part of [an] investigation into coordinated influence operations linked to Brazil"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "google",
+     "youtube",
+     "state"
+    ]
+   }
+  },
+  {
+   "id": "f061",
+   "claim": "A USAID document said a Lula presidency was 'likely to move Brazil back toward a higher level of liberal democracy.'",
+   "who": "Just the News (John Solomon)",
+   "date": "2026-11-26",
+   "url": "https://justthenews.com/accountability/political-ethics/biden-era-usaid-lamented-loss-liberal-democracies-set-out-counter",
+   "topic": "Brazil",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The line is in the contractor-written Democratic Openings list, not a standalone USAID memo. It was written after the Oct 30, 2022 runoff.",
+   "evidence": [
+    {
+     "doc": "publication-054",
+     "quote": "a Lula presidency is likely to move Brazil back toward a higher level of liberal democracy"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f062",
+   "claim": "A Sept 2023 briefer for Zakem's meeting with the GEC chief warned of scrutiny once an intelligence community assessment on domestic US election vulnerabilities to FMI came out.",
+   "who": "@ginamilan_",
+   "date": "2026-12-04",
+   "url": "https://x.com/ginamilan_/status/2128641718392086795",
+   "topic": "GEC",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The text is exact (BCL for Zakem's meeting with Special Envoy Rubin, GEC). The same briefer says USAID campaigns are 'threat-actor neutral.'",
+   "evidence": [
+    {
+     "doc": "batch-2-046",
+     "quote": "USAID and GEC may expect some additional attention and scrutiny when the intended intelligence community assessment on domestic U.S. election vulnerabilities to FMI comes out."
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "gec",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f063",
+   "claim": "The NSC sent USAID 'Tech Engagement Guidance' in Jan 2024, and USAID told House Judiciary staff 'We work exclusively overseas, so American citizens are not part of our efforts.'",
+   "who": "@ginamilan_",
+   "date": "2026-12-04",
+   "url": "https://x.com/ginamilan_/status/2128641718392086795",
+   "topic": "NSC / Congress",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Zakem forwarded it on Jan 11, 2024 as 'Official WH guidance on tech engagement.' The Jan 12 House Judiciary readout has the 'exclusively overseas' line. See new lead on UkraineNow for a 2020 campaign whose reach included people in the US.",
+   "evidence": [
+    {
+     "doc": "batch-2-086",
+     "quote": "Official WH guidance on tech engagement"
+    },
+    {
+     "doc": "batch-2-155",
+     "quote": "We work exclusively overseas, so American citizens are not part of our efforts"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "nsc",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f064",
+   "claim": "The approved 2024 guidance let USAID ask platforms to remove threatening content about USAID, with exceptions such as incitement to violence or hostage videos.",
+   "who": "@ginamilan_",
+   "date": "2026-12-04",
+   "url": "https://x.com/ginamilan_/status/2128641718392086795",
+   "topic": "IIR guidance",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "This is the April 10, 2024 action memo, approved. Exceptions must be cleared by a Regional Legal Officer and/or GC.",
+   "evidence": [
+    {
+     "doc": "batch-2-030",
+     "quote": "USAID may request that social media companies remove threatening content that could lead to real-world violence against USAID staff, facilities, or recipients of USAID funds."
+    },
+    {
+     "doc": "batch-2-030",
+     "quote": "incitement to violence or hostage videos"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Isobel Coleman"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f065",
+   "claim": "May 2024 notes on institutionalizing the council record a 'desire to keep this low-profile' and ask 'How do we get strategic cover to do what we need to do?'",
+   "who": "Reclaim The Net (Cindy Harper)",
+   "date": "2026-12-04",
+   "url": "https://reclaimthenet.org/usaid-secret-disinformation-council",
+   "topic": "Information Resilience Council",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "Both lines are in 'IRC Institutionalization Possibilities' (May 9, 2024). The notes are brainstorm bullets without attribution.",
+   "evidence": [
+    {
+     "doc": "batch-2-201",
+     "quote": "Desire to keep this low-profile"
+    },
+    {
+     "doc": "batch-2-201",
+     "quote": "How do we get strategic cover to do what we need to do?"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f066",
+   "claim": "An Aug 2022 action memo creating the council said USAID tried to avoid the DHS board's pitfalls, including 'an unfortunate title,' and did not recommend public discussion at the outset.",
+   "who": "Reclaim The Net (Cindy Harper)",
+   "date": "2026-12-04",
+   "url": "https://reclaimthenet.org/usaid-secret-disinformation-council",
+   "topic": "Information Resilience Council",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "The text is in the Aug 26, 2022 action memo. It supports reporting that the IRC's design was shaped by the DHS Disinformation Governance Board backlash.",
+   "evidence": [
+    {
+     "doc": "batch-2-020",
+     "quote": "we have tried to scrupulously avoid some of the pitfalls that we think ultimately befell the DHS effort - to include an unfortunate title, limited coordination with the interagency"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "dhs"
+    ]
+   }
+  },
+  {
+   "id": "f067",
+   "claim": "The Biden administration did not disband DHS's Disinformation Governance Board but moved it into USAID.",
+   "who": "Townhall (Amy Curtis)",
+   "date": "2026-12-04",
+   "url": "https://townhall.com/news/amy-curtis/2026/12/04/more-usaid-files-n2687491",
+   "topic": "Information Resilience Council",
+   "kind": "external",
+   "status": "not supported",
+   "our_analysis": "No document says the DHS board or its functions were transferred. The IRC was a USAID-internal coordination body for USAID's overseas programs, set up in October 2022, and its designers explicitly tried to avoid the DHS board's fate. The comparison is a framing, not a documented transfer.",
+   "evidence": [
+    {
+     "doc": "batch-2-020",
+     "quote": "some of the pitfalls that we think ultimately befell the DHS effort"
+    },
+    {
+     "doc": "batch-2-100",
+     "quote": "it is an internal effort"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "dhs"
+    ]
+   }
+  },
+  {
+   "id": "f068",
+   "claim": "A West Africa workshop with AFRICOM J3 and J5 discussed helping 'take down nodes' of information manipulation and 'pre-emptively neutralize' narratives.",
+   "who": "@alexsalvinews",
+   "date": "2026-12-04",
+   "url": "https://x.com/alexsalvinews/status/2128717180120231971",
+   "topic": "DoD / Sahel",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "AFRICOM J3 and J5 are listed as INFAUX workshop participants. The 'take down nodes' and 'pre-emptively neutralize' fragments appear in a theory-of-change table that text extraction scrambled ('take ... down nodes of', 'pre-emptively ... neutralize'). The original slide is needed to read the full sentences.",
+   "evidence": [
+    {
+     "doc": "batch-2-050",
+     "quote": "SDO/DATTs and AFRICOM J3 and J5"
+    },
+    {
+     "doc": "batch-2-050",
+     "quote": "down nodes of"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "dod",
+     "gec"
+    ]
+   }
+  },
+  {
+   "id": "f069",
+   "claim": "A Notre Dame 'Misinformation Early Warning System' backed by USAID scrapes about 8,500 images a day from Indonesian social media.",
+   "who": "Reclaim The Net (Dan Frieth)",
+   "date": "2026-12-04",
+   "url": "https://reclaimthenet.org/usaid-files-the-agency-wanted-machines-to-fact-check-what-people-posted-about-it",
+   "topic": "Monitoring tools",
+   "kind": "external",
+   "status": "replicated",
+   "our_analysis": "This is in a draft white paper on USAID's MDM approach. Keywords were 'identified by local partners.'",
+   "evidence": [
+    {
+     "doc": "batch-2-171",
+     "quote": "scrapes approximately 8500 images per day from Indonesian social media on Twitter, Instagram, Facebook"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f070",
+   "claim": "USAID worked with online advertisers to financially blacklist news sites, funded under 'media literacy.'",
+   "who": "@MikeBenzCyber",
+   "date": "2026-11-25",
+   "url": "https://x.com/MikeBenzCyber/status/2125711157751161202",
+   "topic": "GDI",
+   "kind": "external",
+   "status": "not supported",
+   "our_analysis": "No document shows USAID funding GDI or any ad-blacklisting under a media-literacy line. The GDI material is a webinar and a pitch that Zakem declined for the time being ('not what we need right now'). GDI's 2023 'Call for Country Partners' is GDI soliciting partners, with no USAID funding shown.",
+   "evidence": [
+    {
+     "doc": "publication-063",
+     "quote": "This is not what we need right now at all."
+    },
+    {
+     "doc": "publication-082",
+     "quote": "Contribute to defunding and downranking news websites"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "gdi",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f071",
+   "claim": "Indonesia media-literacy work used memes, games and influencers (cited as a $1.79M program).",
+   "who": "@WallStreetApes",
+   "date": "2026-11-25",
+   "url": "https://x.com/WallStreetApes/status/2125560131173638471",
+   "topic": "Indonesia",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "The program exists. USAID partnered with a university to test an online game, memes and short videos, and Literata.id used TikTok influencers. The $1.79M figure does not appear anywhere in the archive.",
+   "evidence": [
+    {
+     "doc": "publication-018",
+     "quote": "In Indonesia, USAID has partnered with a university to assess the effectiveness of an online game, memes, and short form videos"
+    },
+    {
+     "doc": "batch-2-153",
+     "quote": "includes TikTok influencers to promote educational materials"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "tiktok"
+    ]
+   }
+  },
+  {
+   "id": "f072",
+   "claim": "No document shows USAID asking a platform to act against an American's speech, or a signed agreement with any platform.",
+   "who": "Techdirt (Mike Masnick)",
+   "date": "2026-11-30",
+   "url": "https://www.techdirt.com/2026/11/30/i-read-all-248-usaid-files-they-show-an-agency-bending-over-backwards-to-avoid-censorship/",
+   "topic": "Critiques",
+   "kind": "external",
+   "status": "partially supported",
+   "our_analysis": "Our full-text search found no takedown request about a US person or US content, and no executed platform agreement. The Facebook and YouTube items are drafts or concept notes. Absence claims can't be fully proven from a partial release that the administration selected. At least one campaign (UkraineNow, 2020) reported reach among people in the US.",
+   "evidence": [
+    {
+     "doc": "batch-2-155",
+     "quote": "We work exclusively overseas, so American citizens are not part of our efforts"
+    },
+    {
+     "doc": "batch-2-066",
+     "quote": "reached over 2,500,000 people in the U.S. and across five European countries"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "meta",
+     "youtube"
+    ]
+   }
+  },
+  {
+   "id": "f073",
+   "claim": "Mike Benz orchestrated the release, and the files are a cherry-picked selection.",
+   "who": "OCCRP",
+   "date": "2026-11-26",
+   "url": "https://www.occrp.org/en/feature/right-wing-influencer-involved-in-reckless-release-of-usaid-files",
+   "topic": "Release process",
+   "kind": "external",
+   "status": "unverifiable",
+   "our_analysis": "Who selected the files, and from how large a pool, is not recorded in the documents. The archive does show a narrow topical focus: almost all 459 records concern DRG and IRC information-integrity work. OCCRP is a former USAID grantee.",
+   "evidence": [],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f074",
+   "claim": "USAID's Internews MEDIA cooperative agreement (Indonesia) had $9.25M obligated and $8.32M in outlays.",
+   "who": "YourNews (Lucretia Hughes Klucken)",
+   "date": "2026-12-04",
+   "url": "https://yournews.com/2026/12/04/7294480/inside-the-usaid-files-part-4-who-was-funding-the/",
+   "topic": "Internews funding",
+   "kind": "external",
+   "status": "unverifiable",
+   "our_analysis": "These figures come from USAspending.gov, not from the released documents. The archive mentions Internews Indonesia activities but not this award's totals.",
+   "evidence": [],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "internews",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f075",
+   "claim": "The files show USAID paid celebrities (e.g., Angelina Jolie, Ben Stiller) to visit Ukraine.",
+   "who": "@RichardGrenell (amplifying RT)",
+   "date": "2026-11-28",
+   "url": "https://x.com/RichardGrenell/status/2126501824261976138",
+   "topic": "Debunked",
+   "kind": "external",
+   "status": "not supported",
+   "our_analysis": "None of these names appear anywhere in the archive's text. The claim traces to a 2025 fabricated video that predates the release.",
+   "evidence": [],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f076",
+   "claim": "A USAID-supported 'UkraineNow' campaign, made at the request of Ukraine's Office of the President, reported reaching over 2.5 million people 'in the U.S. and across five European countries.'",
+   "who": "this archive",
+   "date": "2022-03-01",
+   "url": "https://www.usaid.gov/files/DA_AID%20DC%20on%20USG%20Efforts%20to%20Counter%20Information%20Manipulation.pdf",
+   "topic": "UkraineNow / domestic reach",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "USAID cited this as a success in the March 2022 Deputies Committee briefer. The briefer says the campaign launched in August 2020, under the first Trump administration. It complicates USAID's later line to House Judiciary that 'American citizens are not part of our efforts.' The campaign promoted Ukraine's image rather than moderating content, but its stated audience included the US.",
+   "evidence": [
+    {
+     "doc": "batch-2-066",
+     "quote": "At the request of the Office of the President, USAID was asked to support the development of a new communications campaign called UkraineNow."
+    },
+    {
+     "doc": "batch-2-066",
+     "quote": "reached over 2,500,000 people in the U.S. and across five European countries on social media within the first two weeks"
+    },
+    {
+     "doc": "batch-2-155",
+     "quote": "We work exclusively overseas, so American citizens are not part of our efforts"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Isobel Coleman"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f077",
+   "claim": "USAID equipped a Sudanese government 'Disinformation, Research, and Monitoring Hub' run with the Ministry of Information and the Prime Minister's media unit.",
+   "who": "this archive",
+   "date": "2022-03-01",
+   "url": "https://www.usaid.gov/files/DA_AID%20DC%20on%20USG%20Efforts%20to%20Counter%20Information%20Manipulation.pdf",
+   "topic": "Sudan / government monitoring",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The same briefer reports USAID delivered IT equipment on March 18 (year not stated; the briefer is for a March 1, 2022 meeting) to a government monitoring hub, aimed at 'the transitional government’s disinformation management.' Coverage of Sudan has focused only on the 2022 Facebook post-removal request. This is direct support to a foreign government's monitoring capacity.",
+   "evidence": [
+    {
+     "doc": "batch-2-066",
+     "quote": "USAID aims to improve the transitional government’s disinformation management in Sudan."
+    },
+    {
+     "doc": "batch-2-066",
+     "quote": "USAID delivered IT equipment for a Disinformation, Research, and Monitoring Hub (DRMH)."
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f078",
+   "claim": "The same sender whose signature reads 'Office of the Director of National Intelligence' (who introduced GDI) also introduced Zakem and Walsh to Meta's Director for Global Threat Disruption, David Agranovich.",
+   "who": "this archive",
+   "date": "2022-11-10",
+   "url": "https://www.usaid.gov/files/re-introduction-re-industry-support-to-fact-checking-and-grass-roots-efforts-to-counter-disinformation-and-malign-influence-around-the-world-0b71964ceac4.pdf",
+   "topic": "ODNI introductions / Meta",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The November 10, 2022 email (OCR, sender redacted) has the same ODNI signature block as the June 2022 GDI introduction. It introduces Agranovich to discuss 'likely trends in tech company funding to fact checking and civil society orgs.' Zakem replied that Agranovich was 'a very dear and close friend.' Reporting has covered only the GDI introduction. This second one shows a repeated broker role.",
+   "evidence": [
+    {
+     "doc": "publication-138",
+     "quote": "I’m writing to introduce you to David Agranovich, Meta’s Director for Global Threat Disruption."
+    },
+    {
+     "doc": "publication-138",
+     "quote": "Actually, David is a very dear and close friend of mine, so I'll connect with him!"
+    },
+    {
+     "doc": "publication-138",
+     "quote": "All the best, Office of the Director of National Intelligence"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem",
+     "Johnny Walsh"
+    ],
+    "orgs": [
+     "meta",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f079",
+   "claim": "USAID/Belarus planned to get an Internews-held 'inclusion list' of independent outlets admitted to Meta's Cross Check program so they would no longer be flagged for violations.",
+   "who": "this archive",
+   "date": "2023-09-08",
+   "url": "https://www.usaid.gov/files/2023-09-08-ata-belarusian-orgs-and-american-tech-companies-579e2d5dfdb3.pdf",
+   "topic": "Meta Cross Check / Belarus",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The September 2023 note describes routing a partner-curated list into Cross Check, Meta's program that shields vetted accounts from automated enforcement. That is the same 'inclusion list' idea State had reportedly opposed in the Big Tech plan, applied through Meta. It came after the Missouri v. Biden injunction. The archive does not show whether Meta accepted the list.",
+   "evidence": [
+    {
+     "doc": "publication-088",
+     "quote": "admitted to Meta’s Cross Check Program (a new program that vets media outlets, so they are no longer flagged for violations)"
+    },
+    {
+     "doc": "publication-088",
+     "quote": "The “inclusion list” will need to be maintained across USAID/Belarus IPs"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "meta",
+     "internews",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f080",
+   "claim": "USAID staff said Facebook spent only about $1M on its entire Trusted Partner program and gave $250K donations, and wanted platforms to co-fund USAID's work.",
+   "who": "this archive",
+   "date": "2021-01-24",
+   "url": "https://www.usaid.gov/files/chatlog-jmachleder-lmeils-20210124-e0b04097c616.pdf",
+   "topic": "Meta Trusted Partner funding",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The January 2021 chat (before Power's confirmation) gives an inside estimate of Meta's spending on the Trusted Partner program. It shows staff hostility to Meta ('totally extractive'). The push was for platforms to pay for remediation USAID was funding. Coverage has mischaracterized this chat as USAID planning to pay platforms.",
+   "evidence": [
+    {
+     "doc": "publication-253",
+     "quote": "in my interview w Facebook i think they were able to squeeze out $1M for the WHOLE trusted partners program"
+    },
+    {
+     "doc": "publication-253",
+     "quote": "they give donations of $250K to everyone"
+    },
+    {
+     "doc": "publication-253",
+     "quote": "USAID can and should consider burden-sharing arrangements with social media platforms to address these harms by financing activities to mitigate them."
+    }
+   ],
+   "entities": {
+    "people": [
+     "Lorri Anne Meils",
+     "Joshua Machleder"
+    ],
+    "orgs": [
+     "meta",
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f081",
+   "claim": "The headline '43 million reached' for the $299K campaigns is mostly Nepal radio (about 18M) and Kenya online reach (13.6M). The Deputy Administrator questioned the number.",
+   "who": "this archive",
+   "date": "2024-10-30",
+   "url": "https://www.usaid.gov/files/Response%20to%20Deputy%20Administrator%E2%80%99s%2010_18_2024%20Questions.pdf",
+   "topic": "IRC strategic comms metrics",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "On Oct 18, 2024 Isobel Coleman asked 'How do you get to 43M?' Staff broke it down: 24M online (13.6M Kenya, 3.3M Serbia, 6.8M Nepal, 167K Solomon Islands) and 19M via radio and TV (about 18M Nepal). Coverage repeats the 43M figure without this internal skepticism. The same memo reports paid boosting multiplying Kenya video views over 1,600-fold versus organic.",
+   "evidence": [
+    {
+     "doc": "batch-2-025",
+     "quote": "How do you get to 43M? 10 M online, 11M views…???"
+    },
+    {
+     "doc": "batch-2-025",
+     "quote": "24 Million people reached online (13.6 M in Kenya, 3.3 M in Serbia, 6.8 M in Nepal, and 167,000 in the Solomon Islands) and 19 million people reached through radio and television programming and PSAs (1.2 M in Serbia and about 18 M in Nepal)"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Isobel Coleman",
+     "Vera Zakem",
+     "Lauren Shaw"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f082",
+   "claim": "Deputy Administrator Coleman personally confirmed finding $50,000 for the Kenya ad pilot in August 2022, before the council formally launched.",
+   "who": "this archive",
+   "date": "2022-08-19",
+   "url": "https://www.usaid.gov/files/Re_%20Meeting%20today%20with%20AA%E2%80%99s%20on%20MDM.pdf",
+   "topic": "Kenya ad pilot / funding",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "Coleman's Aug 19, 2022 email shows front-office sourcing of the first reputation campaign six weeks before the IRC launch. The Kenya pilot's debrief later found 'No overall effect' on its main question. Later the campaigns were funded from 'the DA’s discretionary funds.'",
+   "evidence": [
+    {
+     "doc": "batch-2-039",
+     "quote": "confirming that Roman has found $50,000 for our pilot in Kenya"
+    },
+    {
+     "doc": "batch-2-117",
+     "quote": "$299,000 investment from the DA’s discretionary funds"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Isobel Coleman",
+     "Roman Napoli"
+    ],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f083",
+   "claim": "IRC staff floated a $2 million line for an outside campaign/analytics vendor after meeting Two Six Technologies, and the Kenya pilot planned influencer outreach that was dropped only because of the holiday season.",
+   "who": "this archive",
+   "date": "",
+   "url": "https://www.usaid.gov/files/Possible%20Questions%20and%20Answers%20to%20IRC%20Council%20Presentation.pdf",
+   "topic": "Vendors / influencers",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The IRC presentation Q&A prep shows a $2M vendor capability under consideration, separate from the $10.04M request. It also shows influencers were part of the Kenya campaign design from the start. Reporting on the vendor matrix (Two Six, Logically, Zignal) has not mentioned the $2M figure.",
+   "evidence": [
+    {
+     "doc": "batch-2-172",
+     "quote": "We put a $2 million and we can potentially try this in a few countries to make sure it is the right option to use at USAID to scale this capability."
+    },
+    {
+     "doc": "batch-2-172",
+     "quote": "The campaign design included influencers outreach, but because of the time of year (holiday season), we were unable to make those connections."
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f084",
+   "claim": "DRG helped USAID/Zambia secure $6 million from the Counter PRC Influence Fund to de-risk up to $100 million in private telecom investment.",
+   "who": "this archive",
+   "date": "2023-06-08",
+   "url": "https://www.usaid.gov/files/Digital%20Democracy%20Update%20%28June%202023%29.docx.pdf",
+   "topic": "Counter-PRC / digital",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The June 2023 Digital Democracy update to Power ties the disinformation and digital portfolio to a competition-with-China telecom play in Zambia, one of the countries Walsh had sent to GDI. No coverage so far connects the IIR portfolio to CPIF money.",
+   "evidence": [
+    {
+     "doc": "batch-2-111",
+     "quote": "DRG also helped USAID/Zambia obtain $6 million in Counter PRC Influence Fund (CPIF) funding that aims to attract up to $100 million of additional private-sector telecommunications investment"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f085",
+   "claim": "USAID's own mission consultations found missions under-resourced against Russian spending. USAID/Libya said a key partnership would 'die' for lack of $500,000 while Russia put 'tens and tens of millions' into Libyan media.",
+   "who": "this archive",
+   "date": "2023-05",
+   "url": "https://www.usaid.gov/files/BACK%20UP%20MDM%20report_%20read%20out.docx%20%28converted%29.pdf",
+   "topic": "Mission consultations",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The internal readout ('not to be circulated') describes small, fragile budgets at mission level, which cuts against reporting of a lavishly funded apparatus. It also records missions engaging in 'self censorship to avoid MDM' (per the consultation slides).",
+   "evidence": [
+    {
+     "doc": "batch-2-089",
+     "quote": "it's about to die because we don't have $500,000 to keep them going"
+    },
+    {
+     "doc": "batch-2-089",
+     "quote": "believed the Russians have tens and tens of millions of dollars going into Libyan media outlets"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f086",
+   "claim": "The 'Harmful Speech Monitoring and Tracking Methodology' pilot is a how-to manual for partner monitors that names commercial social-listening tools and teaches how users evade content moderation.",
+   "who": "this archive",
+   "date": "",
+   "url": "https://www.usaid.gov/files/harmful-speech-monitoring-and-tracking-methodology-pilot-802c5191ddec.pdf",
+   "topic": "Monitoring tools",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "Commentators cite the title but not the contents. The undated pilot manual covers keyword lists, researcher safety and data collection with CrowdTangle, Talkwalker, Keyhole, NewsWhip, Tableau and Brandwatch. A section on 'Circumventing content moderation' explains how users evade automated moderation. It ends with an 'Advocacy' section. It documents the monitoring capability the Internews email alluded to, without showing who used it or where.",
+   "evidence": [
+    {
+     "doc": "publication-121",
+     "quote": "DATA ANALYTICS, LISTENING AND TRACKING TOOLS 13 CrowdTangle 13 Talkwalker 16 Keyhole 18 NewsWhip 18 Tableau 20 Brandwatch 21 ADVOCACY 22"
+    },
+    {
+     "doc": "publication-121",
+     "quote": "growing number of social media users are now utilizing nefarious tactics to circumvent automated content moderation"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid",
+     "meta"
+    ]
+   }
+  },
+  {
+   "id": "f087",
+   "claim": "Two weeks after the 2024 election, staff prepared content for the Administrator to 'raise the public alarm bells' about foreign campaigns targeting USAID, citing Zimbabwe 'regime change' allegations.",
+   "who": "this archive",
+   "date": "2024-11-22",
+   "url": "https://www.usaid.gov/files/fmi-engagement-content-a-aid-e40fd4113259.pdf",
+   "topic": "Post-election FMI messaging",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The tasker, due Nov 22, 2024, asks for 'eye-popping examples and stats' on foreign malign influence against USAID, and the content includes monitoring of Zimbabwean online sentiment. Taken with the Dec 2024 'keep fires alive' transition email, it shows the IRC trying to raise its public profile after the election, a reversal of its earlier low-profile approach.",
+   "evidence": [
+    {
+     "doc": "publication-107",
+     "quote": "Raise the public alarm bells about information manipulation"
+    },
+    {
+     "doc": "publication-107",
+     "quote": "Allegations of USAID Supporting Regime Change"
+    }
+   ],
+   "entities": {
+    "people": [],
+    "orgs": [
+     "usaid"
+    ]
+   }
+  },
+  {
+   "id": "f088",
+   "claim": "At Power's request, the IRC audited USAID-funded research on information manipulation: 86% was unclassified and 14% was SBU. Zakem recommended sharing findings with Jake Sullivan and Jon Finer.",
+   "who": "this archive",
+   "date": "2023-09-19",
+   "url": "https://www.usaid.gov/files/Info%20Memo%20for%20A_AID%20-%20Information%20Manipulation%20Reporting.pdf",
+   "topic": "NSC / GEC research sharing",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The Sept 19, 2023 memo followed Power's June 14 meeting with GEC Special Envoy James Rubin. It adds a concrete link between the IRC's work and the top of the NSC in the FMI strategy process. Coverage has cited the GEC meeting briefer but not this memo.",
+   "evidence": [
+    {
+     "doc": "batch-2-016",
+     "quote": "86 percent of USAID- sponsored research on information manipulation is unclassified and available for broad distribution, while 14 percent is SBU"
+    },
+    {
+     "doc": "batch-2-016",
+     "quote": "we recommend that the FO share the findings of this preliminary assessment with National Security Advisor Jake Sullivan and Deputy National Security Advisor Jon Finer"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem",
+     "Samantha Power",
+     "Shannon Green"
+    ],
+    "orgs": [
+     "usaid",
+     "gec",
+     "nsc"
+    ]
+   }
+  },
+  {
+   "id": "f089",
+   "claim": "GDI was still recruiting in-country partners in 2023 to rate local news sites for 'defunding and downranking,' six months after Zakem deferred its pitch, and the call sits in USAID's files.",
+   "who": "this archive",
+   "date": "2023-03",
+   "url": "https://www.usaid.gov/files/gdi-call-for-country-partners-media-market-reports-23-redacted-b35de7477abf.pdf",
+   "topic": "GDI",
+   "kind": "new_lead",
+   "status": "extended",
+   "our_analysis": "The March 2023 'Call for Country Partners' says partners would 'contribute to defunding and downranking news websites.' The archive does not show who sent it to USAID or whether USAID acted on it. It is a lead for whether any USAID implementer answered the call, which the files do not resolve.",
+   "evidence": [
+    {
+     "doc": "publication-082",
+     "quote": "Contribute to defunding and downranking news websites that are at high risk of spreading disinformation"
+    },
+    {
+     "doc": "publication-063",
+     "quote": "we're at least 3 to 6 months off from something like this"
+    }
+   ],
+   "entities": {
+    "people": [
+     "Vera Zakem"
+    ],
+    "orgs": [
+     "gdi",
+     "usaid"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USAID Files · Research Terminal</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Browse the 459 internal USAID records released Nov–Dec 2026: full-text search, people, organizations, who talked to whom, dated timelines with quotes. AI agents: see /llms.txt; this page also exposes WebMCP tools.">
+  <link rel="alternate" type="text/markdown" title="Guide for AI agents" href="llms.txt">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <noscript>
+    <h1>USAID Files Explorer</h1>
+    <p>This explorer needs JavaScript. AI agents and scripts: read <a href="llms.txt">llms.txt</a> for the data files
+      (<a href="data/docs.json">docs.json</a>, <a href="data/entities.json">entities.json</a>,
+      <a href="data/contexts.json">contexts.json</a>, <a href="data/texts.json">texts.json</a>) and the URL scheme.</p>
+  </noscript>
+  <script src="elm.js"></script>
+  <script>
+    const KEY = "usaid-explorer-notes";
+    let notes = {};
+    try { notes = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { notes = {}; }
+    const app = Elm.Main.init({ flags: notes });
+    app.ports.saveNotes.subscribe(v => localStorage.setItem(KEY, JSON.stringify(v)));
+    window.__usaidApp = app;
+    // Keep "/" and ":" (command-bar hotkeys) from being typed into the bar
+    // as it gains focus. Elm still receives the keydown.
+    document.addEventListener("keydown", e => {
+      const t = e.target, tag = (t && t.tagName) || "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable);
+      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "/" || e.key === ":")) e.preventDefault();
+    }, true);
+  </script>
+  <script src="webmcp.js"></script>
+</body>
+</html>

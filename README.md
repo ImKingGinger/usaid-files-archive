@@ -25,3 +25,55 @@ Machine-readable text of the internal USAID records the U.S. government publishe
 - Redactions in the originals are kept as they are. Nothing was added, edited, or summarized.
 
 **Always cite and verify against the official file at its `source_url`.** This archive is a convenience copy, not the record of authority.
+
+## Explorer site (Elm)
+
+A local browser for the archive. For any person or organization it shows:
+- who they are, with titles quoted from the documents
+- when they were active
+- who they dealt with
+- a dated timeline of every document, with quoted passages
+
+It is laid out as a dense, keyboard-driven research terminal (`/` for the command bar, `?` for keys). It has these pages:
+- **Dashboard** (`#/terminal`)
+- **Full-text search** with person, org, date, type and "on the header" filters, kept in the URL
+- **Force-directed network graph**
+- **Org × org heatmap**
+- **Monthly swimlanes**
+- **Money-flow Sankey**: private funders → org ← federal awards
+- **Shared funders and board interlocks**
+- **Findings**: public claims about the files, checked against the documents
+- **Leads**: machine-ranked anomalies
+
+There is also a "money trail" notebook.
+
+```sh
+site/build.sh --serve      # extracts entities, compiles Elm, serves http://localhost:8137
+```
+
+Needs Python 3 and Elm 0.19.2. Pipeline (run by `site/build.sh`):
+
+| Script | Writes | Notes |
+|---|---|---|
+| `scripts/build_data.py` | docs, entities, contexts, texts JSON | about 20 s |
+| `scripts/analyze.py` | `analysis.json`, `usaid.sqlite` | network metrics, communities, spikes, term trends, ranked leads, an FTS5 database; about 10 s |
+| `scripts/enrich_orgs.py` | `data/enriched/orgs.json` | USAspending awards, 990s, funders, lobbying, leaders and interlocks, each with a source; `--offline` rebuilds from cache |
+| `scripts/enrich_people.py` | `data/enriched/people.json` | public professional background only |
+| `scripts/check_data.py`, `scripts/check_orgs.py` | — | regression checks |
+| `scripts/query.py` | — | SQL and full-text CLI over the database (`person`, `org`, `between`, `leads`, `spikes`, `term`, `fts`, `sql` …) |
+
+Notes on the research:
+- `research/analysis-notes.md` explains the methods and lists the top leads.
+- `research/x-findings.md` checks 75 claims made on X and in the news against the documents, and adds 14 new leads.
+
+- **People** come from email and chat headers (From/To/Cc, Google Vault sender lines, "On … X wrote:"), then their names are matched across all document bodies. Titles come from signatures and introductions ("Name, the Co-Founder and Executive Director at …").
+- **Connections** link two people who appear on the same message header. That's co-presence, not proof of a relationship. Every link shows its source documents.
+- **Organizations** come from email domains plus a curated keyword list (`ORGS`, `ORG_DOMAINS` and `ORG_KEYWORDS` in the script).
+- **Fixes**: `scripts/aliases.json` merges name variants ("Rob" → "Robert"), adds extra spellings to match in text, maps or ignores email domains.
+- **Follow the money**: org and person pages link out to USAspending, ProPublica 990s, OpenSecrets, FEC, LittleSis, InfluenceWatch, ICIJ Offshore Leaks, OpenCorporates, and SEC EDGAR. Nothing is fetched automatically.
+- **Notes & funders** are saved in browser localStorage. You can export and import them as JSON.
+
+### For AI agents
+
+- **WebMCP**: `site/public/webmcp.js` registers 14 tools with `document.modelContext` (falling back to `navigator.modelContext`): search (AND / "phrase" / OR / -exclude, whole words), read or search within a document, person and org profiles with sourced background, relationships (person, person + org, org + org), findings, leads, trends, money overview with shared funders and interlocks, navigate the UI, and read or record notes. They're also callable as `window.usaidExplorer.call(name, args)`.
+- **No browser**: `site/public/llms.txt` documents the JSON data files and URL scheme for agents that only fetch URLs.
