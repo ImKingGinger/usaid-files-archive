@@ -345,11 +345,21 @@ viewGraph model ents q =
                           else
                             Svg.text ""
                         , Svg.rect [ SA.x (f (x - s / 2)), SA.y (f (y - s / 2)), SA.width (f s), SA.height (f s), SA.fill (colorOf n) ] []
-                        , if showLabel then
-                            Svg.text_ [ SA.x (f (x + s / 2 + 3)), SA.y (f (y + 3)), SA.class "gl" ] [ Svg.text name ]
+                        , Svg.text_
+                            [ SA.x (f (x + s / 2 + 3))
+                            , SA.y (f (y + 3))
 
-                          else
-                            Svg.text ""
+                            -- unlabelled names are drawn too but only shown once
+                            -- you zoom in far enough for them to fit (graphzoom.js)
+                            , SA.class
+                                (if showLabel then
+                                    "gl"
+
+                                 else
+                                    "gl gx"
+                                )
+                            ]
+                            [ Svg.text name ]
                         ]
 
                 Nothing ->
@@ -468,9 +478,15 @@ viewGraph model ents q =
                     )
                 , SE.on "pointerdown" (D.map SetPointer (D.oneOf [ D.field "pointerType" D.string, D.succeed "mouse" ]))
                 , SE.onClick (SelectNode "")
+                , SA.id "gcanvas"
+
+                -- graphzoom.js pans/zooms the "gvp" group and resets when the key changes
+                , Html.Attributes.attribute "data-key" l.key
                 ]
                 (if settled then
-                    List.map edgeSvg l.edges ++ List.indexedMap nodeSvg nodes
+                    [ Svg.rect [ SA.x "0", SA.y "0", SA.width (f gw), SA.height (f gh), SA.class "gbg" ] []
+                    , Svg.g [ SA.class "gvp" ] (List.map edgeSvg l.edges ++ List.indexedMap nodeSvg nodes)
+                    ]
 
                  else
                     -- the layout runs off-screen; show progress, not thrashing nodes
@@ -534,8 +550,16 @@ viewGraph model ents q =
           else
             text ""
         , div [ class "grid" ]
-            [ panel "s9 flush" "GRPH" "Force-directed layout" [ span [ class "hint on-fine" ] [ text "size = weighted degree · click = open" ], span [ class "hint on-coarse" ] [ text "size = weighted degree · tap = select" ] ]
-                [ canvas ]
+            [ panel "s9 flush" "GRPH" "Force-directed layout" [ span [ class "hint on-fine" ] [ text "drag = pan · ctrl+scroll / pinch = zoom · click = open" ], span [ class "hint on-coarse" ] [ text "drag = pan · pinch = zoom · tap = select" ] ]
+                [ div [ class "gwrap" ]
+                    [ canvas
+                    , div [ class "gzoom", attribute "role" "group", attribute "aria-label" "Zoom" ]
+                        [ button [ attribute "data-zoom" "in", title "Zoom in", attribute "aria-label" "Zoom in" ] [ text "+" ]
+                        , button [ attribute "data-zoom" "out", title "Zoom out", attribute "aria-label" "Zoom out" ] [ text "−" ]
+                        , button [ attribute "data-zoom" "fit", title "Reset view", attribute "aria-label" "Reset view" ] [ text "FIT" ]
+                        ]
+                    ]
+                ]
             , div [ class "s3 stack" ]
                 [ infoPanel
                 , panel "" "COMM" "Communities" [ sourceTag model "communities" ] (if List.isEmpty commLegend then [ empty "No communities." ] else commLegend)

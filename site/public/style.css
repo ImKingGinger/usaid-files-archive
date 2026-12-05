@@ -754,3 +754,27 @@ button.chip { font: 11.5px var(--sans); text-transform: none; letter-spacing: 0;
   .gsel-b .chip { flex: none; }
   .page:has(.gsheet) { padding-bottom: 52vh; }
 }
+
+/* ---- graph pan / zoom (graphzoom.js) ---- */
+.gwrap { position: relative; }
+svg.graph { --gk: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+svg.graph.zoomed { touch-action: none; cursor: grab; }
+svg.graph.zoomed:active { cursor: grabbing; }
+.gbg { fill: transparent; }
+.gvp .ge { vector-effect: non-scaling-stroke; }
+.gvp .gn rect { vector-effect: non-scaling-stroke; }
+.gvp .gsel { vector-effect: non-scaling-stroke; }
+/* labels grow a little as you zoom, not with the full zoom factor */
+.gvp .gl { font-size: calc(10px * (1 + (var(--gk) - 1) * 0.12) / var(--gk)); stroke-width: calc(3px / var(--gk)); }
+.gvp .gl.gx { display: none; }
+svg.graph.zk2 .gvp .gl.gx { display: inline; }
+.gzoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+.gzoom button { width: 34px; height: 34px; padding: 0; background: #0d1116; color: var(--amber); border: 1px solid #2a323c; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
+.gzoom button[data-zoom="fit"] { font-size: 10px; letter-spacing: .06em; }
+.gzoom button:hover, .gzoom button:focus-visible { background: var(--amber-bg); border-color: var(--amber); }
+@media (max-width: 760px) {
+  svg.graph.m .gvp .gl { font-size: calc(15px * (1 + (var(--gk) - 1) * 0.06) / var(--gk)); stroke-width: calc(4px / var(--gk)); }
+  svg.graph.m { max-height: 72vh; }
+  .gzoom button { width: 44px; height: 44px; font-size: 20px; }
+  .gzoom button[data-zoom="fit"] { font-size: 11px; }
+}
