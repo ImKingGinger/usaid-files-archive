@@ -235,7 +235,7 @@ stacked cfg =
                         ]
                     )
     in
-    Svg.svg [ SA.viewBox ("0 0 " ++ f cfg.w ++ " " ++ f cfg.h), SA.class "chart" ]
+    Svg.svg [ SA.viewBox ("0 0 " ++ f cfg.w ++ " " ++ f cfg.h), SA.class "chart", fontScale cfg.w ]
         (bandSvg
             ++ grid
             ++ [ Svg.line [ SA.x1 (f padL), SA.x2 (f (cfg.w - cfg.padR)), SA.y1 (f (padT + plotH)), SA.y2 (f (padT + plotH)), SA.class "axis" ] [] ]
@@ -341,7 +341,7 @@ line cfg =
                             Svg.text ""
                     )
     in
-    Svg.svg [ SA.viewBox ("0 0 " ++ f cfg.w ++ " " ++ f cfg.h), SA.class "chart" ]
+    Svg.svg [ SA.viewBox ("0 0 " ++ f cfg.w ++ " " ++ f cfg.h), SA.class "chart", fontScale cfg.w ]
         (grid ++ xlabels ++ List.map seriesSvg cfg.series)
 
 
@@ -562,10 +562,18 @@ scatter cfg =
                             ]
                     )
     in
-    Svg.svg [ SA.viewBox ("0 0 " ++ f cfg.w ++ " " ++ f cfg.h), SA.class "chart" ]
+    Svg.svg [ SA.viewBox ("0 0 " ++ f cfg.w ++ " " ++ f cfg.h), SA.class "chart", fontScale cfg.w ]
         (grid
             ++ [ Svg.text_ [ SA.x (f (cfg.w - padR)), SA.y (f (cfg.h - 2)), SA.textAnchor "end", SA.class "axt" ] [ Svg.text (cfg.xLabel ++ " (log) →") ]
                , Svg.text_ [ SA.x "2", SA.y "9", SA.class "axt" ] [ Svg.text ("↑ " ++ cfg.yLabel) ]
                ]
             ++ pts
         )
+
+
+{-| On phones a chart is drawn about 360px wide, so its labels are scaled by
+viewBox width / 360 to stay legible (style.css reads --k; desktop ignores it).
+-}
+fontScale : Float -> Svg.Attribute msg
+fontScale w =
+    SA.style ("--k:" ++ String.fromFloat (toFloat (round (w / 360 * 100)) / 100))

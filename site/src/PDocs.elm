@@ -136,7 +136,10 @@ viewDocs model ents docs f =
             [ input
                 [ type_ "search"
                 , placeholder
-                    (if textReady then
+                    (if model.mobile then
+                        "Search titles and full text…"
+
+                     else if textReady then
                         "Search titles and full text: whole words · \"exact phrase\" · a OR b · -exclude"
 
                      else
@@ -230,7 +233,7 @@ viewDocs model ents docs f =
                         (List.take 8 typeCounts)
                     )
                 ]
-            , panel "s8 flush" "LIST" "Documents" [ span [ class "hint" ] [ text "j/k move · ⏎ open" ] ]
+            , panel "s8 flush m-first" "LIST" "Documents" [ span [ class "hint on-fine" ] [ text "j/k move · ⏎ open" ] ]
                 [ div [ class "tw" ]
                     [ table [ class "t docs" ]
                         [ thead [] [ tr [] [ tht "Date", tht "Type", tht "Title", tht "Orgs", thn "Pp", thn "Ppl" ] ]
@@ -376,98 +379,177 @@ viewDoc model ents d =
                 |> List.filter (\( _, s ) -> s >= 3)
                 |> List.sortBy (Tuple.second >> negate)
                 |> List.take 8
-    in
-    div [ class "page" ]
-        [ crumbs [ ( "#/docs", "Documents" ) ] d.id
-        , div [ class "pagehead" ]
-            [ h1 [] [ text d.title ] ]
-        , div [ class "metaline" ]
-            [ span [ class "ty" ] [ swatch (typeColor d.type_), text d.type_ ]
-            , span [] [ text (prettyDate d.date) ]
-            , if d.dateLast /= "" then
-                span [ class "warnfg", title "Email/chat thread: the first message is the document date; later replies run to this date" ] [ text ("thread runs to " ++ prettyDate d.dateLast) ]
+
+        peopleBody =
+            [ group "Sent" d.from
+            , group "Received / cc" (List.filter (\x -> not (List.member x d.from)) d.to)
+            , if List.isEmpty d.toAddrs then
+                text ""
+
+              else
+                div [ class "small muted" ] [ text ("Also addressed to: " ++ String.join "; " d.toAddrs) ]
+            , group "Named in the text" mentioned
+            ]
+
+        orgsBody =
+            [ div [ class "chips" ] (List.filterMap (\oid -> Dict.get oid ents.orgs |> Maybe.map orgChip) d.orgs) ]
+
+        citingBody =
+            List.map
+                (\fd ->
+                    div [ class "fmini" ]
+                        [ statusChip fd.status
+                        , a [ href ("#/findings?id=" ++ fd.id) ] [ text (clip 140 fd.claim) ]
+                        , div [] (List.filter (\e -> e.doc == d.id && e.quote /= "") fd.evidence |> List.map (\e -> blockquote [] [ text e.quote ]))
+                        ]
+                )
+                citing
+
+        relatedBody =
+            if List.isEmpty related then
+                [ empty "None with much overlap." ]
+
+            else
+                [ ul [ class "plain dense" ]
+                    (List.map
+                        (\( x, _ ) ->
+                            li [] [ span [ class "date" ] [ text (orDash x.date) ], text " ", a [ href (docHref x.id) ] [ text (clip 70 x.title) ], span [ class "docid" ] [ text x.id ] ]
+                        )
+                        related
+                    )
+                ]
+
+        textBlock =
+            [ div [ class "controls" ]
+                [ input [ type_ "search", placeholder (if model.mobile then "Highlight words in this document…" else "Highlight in this document: whole words, \"phrase\", a OR b…"), value model.highlight, onInput SetHighlight, class "grow" ] []
+                , if hits > 0 then
+                    span [ class "count" ] [ text (String.fromInt hits ++ " matches") ]
+
+                  else
+                    text ""
+                ]
+            , case model.texts of
+                Loaded _ ->
+                    if body == "" then
+                        p [ class "warn" ] [ text "No text for this document (original could not be retrieved)." ]
+
+                    else
+                        pre [ class "doctext" ] (Search.highlight hlQuery body)
+
+                Failed e ->
+                    p [ class "warn" ] [ text e ]
+
+                Loading ->
+                    p [ class "loading" ] [ text "Loading full text (7 MB)…" ]
+            ]
+
+        names ids =
+            let
+                ns =
+                    List.map (personName ents) ids
+            in
+            String.join ", " (List.take 2 ns)
+                ++ (if List.length ns > 2 then
+                        " +" ++ String.fromInt (List.length ns - 2)
+
+                    else
+                        ""
+                   )
+
+        orgNames =
+            let
+                ns =
+                    List.filterMap (\oid -> Dict.get oid ents.orgs |> Maybe.map .name) d.orgs
+            in
+            String.join ", " (List.take 2 ns)
+                ++ (if List.length ns > 2 then
+                        " +" ++ String.fromInt (List.length ns - 2)
+
+                    else
+                        ""
+                   )
+
+        position =
+            List.indexedMap Tuple.pair model.docOrder
+                |> List.filter (\( _, x ) -> x == d.id)
+                |> List.head
+                |> Maybe.map (\( i, _ ) -> String.fromInt (i + 1) ++ " / " ++ String.fromInt (List.length model.docOrder))
+                |> Maybe.withDefault ""
+
+        barLink lbl m =
+            case m of
+                Just x ->
+                    a [ href (docHref x), class "btn" ] [ text lbl ]
+
+                Nothing ->
+                    span [ class "btn off" ] [ text lbl ]
+
+        header_ =
+            [ crumbs [ ( "#/docs", "Documents" ) ] d.id
+            , div [ class "pagehead" ]
+                [ h1 [] [ text d.title ] ]
+            , div [ class "metaline" ]
+                [ span [ class "ty" ] [ swatch (typeColor d.type_), text d.type_ ]
+                , span [] [ text (prettyDate d.date) ]
+                , if d.dateLast /= "" then
+                    span [ class "warnfg", title "Email/chat thread: the first message is the document date; later replies run to this date" ] [ text ("thread runs to " ++ prettyDate d.dateLast) ]
+
+                  else
+                    text ""
+                , span [] [ text ("Batch " ++ String.fromInt d.batch) ]
+                , span [] [ text (String.fromInt d.pages ++ " pp") ]
+                , span [] [ text (thousands d.words ++ " words") ]
+                , span [] [ text ("text: " ++ d.method) ]
+                , a [ href d.sourceUrl, target "_blank", rel "noopener", class "source" ] [ text "OFFICIAL FILE AT USAID.GOV ↗" ]
+                ]
+            , if machine then
+                p [ class "warn" ] [ text ("Text via " ++ d.method ++ ": expect recognition errors, check the original before quoting.") ]
 
               else
                 text ""
-            , span [] [ text ("Batch " ++ String.fromInt d.batch) ]
-            , span [] [ text (String.fromInt d.pages ++ " pp") ]
-            , span [] [ text (thousands d.words ++ " words") ]
-            , span [] [ text ("text: " ++ d.method) ]
-            , a [ href d.sourceUrl, target "_blank", rel "noopener", class "source" ] [ text "OFFICIAL FILE AT USAID.GOV ↗" ]
             ]
-        , if machine then
-            p [ class "warn" ] [ text ("Text via " ++ d.method ++ ": expect recognition errors, check the original before quoting.") ]
+    in
+    if model.mobile then
+        -- phones: the text is what you came for, so the side panels fold
+        -- into one-line sections above it and prev/next sit in a bottom bar
+        div [ class "page docpage-m" ]
+            (header_
+                ++ [ div [ class "folds" ]
+                        [ fold "PPL" ("People · " ++ String.fromInt (List.length d.people)) (names (d.from ++ List.filter (\x -> not (List.member x d.from)) d.to ++ mentioned)) False peopleBody
+                        , fold "ORGS" ("Orgs · " ++ String.fromInt (List.length d.orgs)) orgNames False orgsBody
+                        , if List.isEmpty citing then
+                            text ""
 
-          else
-            text ""
-        , div [ class "docnavs" ] [ navDoc "prev" "[" prev, navDoc "next" "]" next ]
-        , div [ class "grid" ]
-            [ div [ class "s4 stack" ]
-                [ panel "" "PPL" ("People · " ++ String.fromInt (List.length d.people)) []
-                    [ group "Sent" d.from
-                    , group "Received / cc" (List.filter (\x -> not (List.member x d.from)) d.to)
-                    , if List.isEmpty d.toAddrs then
-                        text ""
-
-                      else
-                        div [ class "small muted" ] [ text ("Also addressed to: " ++ String.join "; " d.toAddrs) ]
-                    , group "Named in the text" mentioned
-                    ]
-                , panel "" "ORGS" ("Organizations · " ++ String.fromInt (List.length d.orgs)) []
-                    [ div [ class "chips" ] (List.filterMap (\oid -> Dict.get oid ents.orgs |> Maybe.map orgChip) d.orgs) ]
-                , if List.isEmpty citing then
-                    text ""
-
-                  else
-                    panel "" "FIND" ("Findings citing this · " ++ String.fromInt (List.length citing)) []
-                        (List.map
-                            (\fd ->
-                                div [ class "fmini" ]
-                                    [ statusChip fd.status
-                                    , a [ href ("#/findings?id=" ++ fd.id) ] [ text (clip 140 fd.claim) ]
-                                    , div [] (List.filter (\e -> e.doc == d.id && e.quote /= "") fd.evidence |> List.map (\e -> blockquote [] [ text e.quote ]))
-                                    ]
-                            )
-                            citing
-                        )
-                , panel "" "REL" "Related documents" [ span [ class "hint" ] [ text "shared people & orgs" ] ]
-                    (if List.isEmpty related then
-                        [ empty "None with much overlap." ]
-
-                     else
-                        [ ul [ class "plain dense" ]
-                            (List.map
-                                (\( x, _ ) ->
-                                    li [] [ span [ class "date" ] [ text (orDash x.date) ], text " ", a [ href (docHref x.id) ] [ text (clip 70 x.title) ], span [ class "docid" ] [ text x.id ] ]
-                                )
-                                related
-                            )
+                          else
+                            fold "FIND" ("Findings · " ++ String.fromInt (List.length citing)) (citing |> List.head |> Maybe.map (.claim >> clip 60) |> Maybe.withDefault "") False citingBody
+                        , fold "REL" ("Related · " ++ String.fromInt (List.length related)) "shared people & orgs" False relatedBody
                         ]
-                    )
-                ]
-            , div [ class "s8" ]
-                [ div [ class "controls" ]
-                    [ input [ type_ "search", placeholder "Highlight in this document: whole words, \"phrase\", a OR b…", value model.highlight, onInput SetHighlight, class "grow" ] []
-                    , if hits > 0 then
-                        span [ class "count" ] [ text (String.fromInt hits ++ " matches") ]
+                   ]
+                ++ textBlock
+                ++ [ nav [ class "docbar", attribute "aria-label" "Previous and next document" ]
+                        [ barLink "‹ Prev" prev
+                        , span [ class "docbar-pos" ] [ text position ]
+                        , barLink "Next ›" next
+                        ]
+                   ]
+            )
 
-                      else
-                        text ""
+    else
+    div [ class "page" ]
+        (header_
+            ++ [ div [ class "docnavs" ] [ navDoc "prev" "[" prev, navDoc "next" "]" next ]
+               , div [ class "grid" ]
+                    [ div [ class "s4 stack" ]
+                        [ panel "" "PPL" ("People · " ++ String.fromInt (List.length d.people)) [] peopleBody
+                        , panel "" "ORGS" ("Organizations · " ++ String.fromInt (List.length d.orgs)) [] orgsBody
+                        , if List.isEmpty citing then
+                            text ""
+
+                          else
+                            panel "" "FIND" ("Findings citing this · " ++ String.fromInt (List.length citing)) [] citingBody
+                        , panel "" "REL" "Related documents" [ span [ class "hint" ] [ text "shared people & orgs" ] ] relatedBody
+                        ]
+                    , div [ class "s8" ] textBlock
                     ]
-                , case model.texts of
-                    Loaded _ ->
-                        if body == "" then
-                            p [ class "warn" ] [ text "No text for this document (original could not be retrieved)." ]
-
-                        else
-                            pre [ class "doctext" ] (Search.highlight hlQuery body)
-
-                    Failed e ->
-                        p [ class "warn" ] [ text e ]
-
-                    Loading ->
-                        p [ class "loading" ] [ text "Loading full text (7 MB)…" ]
-                ]
-            ]
-        ]
-
+               ]
+        )

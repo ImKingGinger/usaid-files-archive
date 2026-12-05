@@ -21,6 +21,7 @@ import Graph
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Html.Events exposing (..)
+import Json.Decode as D
 import Money
 import Set exposing (Set)
 import Svg
@@ -114,10 +115,24 @@ graphSpec model ents q =
                 |> List.filter (\e -> Set.member e.a chosenSet && Set.member e.b chosenSet)
                 |> List.map (\e -> ( e.a, e.b, toFloat (List.length e.docs) ))
 
+        -- filter params plus a fingerprint of exactly which people (and
+        -- which community each sits in) are laid out; never load-progress
+        -- counts, so a reload of the same data keeps the same picture
+        fingerprint =
+            nodes
+                |> List.foldl (\nd h -> fnv (fnv h nd.id) nd.group) 2166136261
+
         key =
-            org ++ "|" ++ comm ++ "|" ++ String.fromInt cap ++ "|" ++ String.fromInt (Dict.size model.an.metrics) ++ "|" ++ String.fromInt (List.length model.an.communities) ++ String.join "," (List.take 3 (List.map .id model.an.communities))
+            org ++ "|" ++ comm ++ "|" ++ String.fromInt cap ++ "|" ++ String.fromInt (List.length nodes) ++ "|" ++ String.fromInt (List.length edges) ++ "|" ++ String.fromInt fingerprint
     in
     ( key, nodes, edges )
+
+
+{-| A deterministic string hash folded into an accumulator.
+-}
+fnv : Int -> String -> Int
+fnv h0 str =
+    String.foldl (\c h -> modBy 4294967291 (h * 33 + Char.toCode c)) (modBy 4294967291 (h0 * 31 + 7)) str
 
 
 {-| People whose email domain puts them at the org (and who have contacts).
@@ -169,8 +184,16 @@ viewGraph model ents q =
         maxW =
             nodes |> List.map .weight |> List.maximum |> Maybe.withDefault 1
 
+        settled =
+            Graph.done l && List.length nodes > 0
+
+        -- mouse hover wins; on touch a tapped node stays selected
         hovered =
-            model.hoverNode
+            if model.hoverNode /= "" then
+                model.hoverNode
+
+            else
+                model.selNode
 
         hoverNbrs =
             if hovered == "" then
@@ -186,7 +209,7 @@ viewGraph model ents q =
                 |> List.take 60
                 |> List.foldl
                     (\( n, ( x, y ) ) acc ->
-                        if List.length acc >= 34 || List.any (\( _, ( ax, ay ) ) -> abs (ax - x) < 95 && abs (ay - y) < 13) acc then
+                        if List.length acc >= maxLabels || List.any (\( _, ( ax, ay ) ) -> abs (ax - x) < labelW && abs (ay - y) < labelH) acc then
                             acc
 
                         else
@@ -195,6 +218,38 @@ viewGraph model ents q =
                     []
                 |> List.map Tuple.first
                 |> Set.fromList
+
+        -- phone canvas: bigger labels (see .graph.m .gl), so fewer of them
+        ( maxLabels, labelW, labelH ) =
+            if model.mobile then
+                ( 22, 150, 22 )
+
+            else
+                ( 34, 95, 13 )
+
+        -- touch hit areas: up to 31 units, but never past half the way to
+        -- the nearest other node, so a tap selects the closest node
+        hitR i =
+            case Array.get i pos of
+                Just ( x, y ) ->
+                    let
+                        d2 =
+                            Array.foldl
+                                (\( ox, oy ) ( best, j ) ->
+                                    if j == i then
+                                        ( best, j + 1 )
+
+                                    else
+                                        ( Basics.min best ((ox - x) * (ox - x) + (oy - y) * (oy - y)), j + 1 )
+                                )
+                                ( 31 * 31 * 4, 0 )
+                                pos
+                                |> Tuple.first
+                    in
+                    Basics.max 4 (Basics.min 31 (sqrt d2 / 2))
+
+                Nothing ->
+                    4
 
         colorOf n =
             if colorBy == "org" then
@@ -254,11 +309,19 @@ viewGraph model ents q =
                         isHot =
                             n.id == hovered || Set.member n.id hoverNbrs
 
+                        -- phones: neighbours' labels would bury the canvas;
+                        -- they stay lit, only the selected node is named
                         showLabel =
-                            Set.member n.id labelled || isHot
+                            Set.member n.id labelled
+                                || (if model.mobile then
+                                        n.id == hovered
+
+                                    else
+                                        isHot
+                                   )
                     in
                     Svg.g
-                        [ SE.onClick (GoTo (personHref n.id))
+                        [ SE.stopPropagationOn "click" (D.succeed ( NodeClick n.id, True ))
                         , SE.onMouseOver (HoverNode n.id)
                         , SE.onMouseOut (HoverNode "")
                         , SA.class
@@ -270,6 +333,17 @@ viewGraph model ents q =
                             )
                         ]
                         [ Svg.title [] [ Svg.text (name ++ " · " ++ (Dict.get n.id ents.people |> Maybe.andThen (Data.orgOf ents) |> Maybe.map .name |> Maybe.withDefault "?") ++ " · weighted degree " ++ f n.weight) ]
+                        , if model.mobile then
+                            -- a finger-sized invisible hit area
+                            Svg.circle [ SA.cx (f x), SA.cy (f y), SA.r (f (hitR i)), SA.class "ghit" ] []
+
+                          else
+                            Svg.text ""
+                        , if n.id == model.selNode then
+                            Svg.rect [ SA.x (f (x - s / 2 - 4)), SA.y (f (y - s / 2 - 4)), SA.width (f (s + 8)), SA.height (f (s + 8)), SA.class "gsel" ] []
+
+                          else
+                            Svg.text ""
                         , Svg.rect [ SA.x (f (x - s / 2)), SA.y (f (y - s / 2)), SA.width (f s), SA.height (f s), SA.fill (colorOf n) ] []
                         , if showLabel then
                             Svg.text_ [ SA.x (f (x + s / 2 + 3)), SA.y (f (y + 3)), SA.class "gl" ] [ Svg.text name ]
@@ -309,25 +383,118 @@ viewGraph model ents q =
         hoverInfo =
             case Dict.get hovered ents.people of
                 Just p ->
+                    let
+                        contacts =
+                            Dict.get p.id ents.neighbors
+                                |> Maybe.withDefault []
+                                |> List.map (Tuple.mapSecond List.length)
+                                |> List.sortBy (Tuple.second >> negate)
+                    in
                     div [ class "ginfo" ]
-                        [ div [] [ strong [] [ text p.name ] ]
+                        [ div [ class "ginfo-h" ]
+                            [ strong [] [ text p.name ]
+                            , if model.selNode == p.id then
+                                button [ class "x", onClick (SelectNode ""), title "Clear selection" ] [ text "×" ]
+
+                              else
+                                text ""
+                            ]
                         , div [ class "muted small" ] [ text (mainTitle p |> Maybe.withDefault "") ]
                         , div [ class "small" ] [ text (Data.orgOf ents p |> Maybe.map .name |> Maybe.withDefault "") ]
                         , div [ class "small" ] [ text (String.fromInt (Set.size hoverNbrs) ++ " contacts · " ++ String.fromInt (docCount p) ++ " docs") ]
+                        , if model.selNode == p.id then
+                            div [ class "gsel-b" ]
+                                [ a [ href (personHref p.id), class "btn primary" ] [ text ("Open " ++ p.name ++ " →") ]
+                                , div [ class "k" ] [ text "CONTACTS (SHARED HEADERS)" ]
+                                , div [ class "chips" ]
+                                    (contacts
+                                        |> List.take 12
+                                        |> List.map
+                                            (\( cid, c ) ->
+                                                if List.any (\nd -> nd.id == cid) nodes then
+                                                    button [ class "chip", onClick (SelectNode cid) ] [ text (personName ents cid ++ " · " ++ String.fromInt c) ]
+
+                                                else
+                                                    a [ class "chip", href (personHref cid) ] [ text (personName ents cid ++ " · " ++ String.fromInt c) ]
+                                            )
+                                    )
+                                ]
+
+                          else
+                            text ""
                         ]
 
                 Nothing ->
-                    div [ class "ginfo muted small" ] [ text "Hover a node to see its contacts; click to open the person." ]
+                    div [ class "ginfo muted small" ]
+                        [ span [ class "on-fine" ] [ text "Hover a node to see its contacts; click to open the person." ]
+                        , span [ class "on-coarse" ] [ text "Tap a node to see its contacts, then open the person." ]
+                        ]
 
         qWith k v =
             withQ "#/graph" (Dict.insert k v q)
 
         progress =
-            if Graph.done l then
+            if model.analysisFile == Pending then
+                "waiting for analysis.json…"
+
+            else if settled then
                 "settled"
+
+            else if l.key == "" || List.isEmpty nodes then
+                "laying out…"
 
             else
                 "laying out " ++ String.fromInt (100 * l.iter // Graph.maxIter) ++ "%"
+
+        ( gw, gh ) =
+            if settled then
+                ( l.w, l.h )
+
+            else if model.mobile then
+                ( Graph.mobileWidth, Graph.mobileHeight )
+
+            else
+                ( Graph.width, Graph.height )
+
+        canvas =
+            Svg.svg
+                [ SA.viewBox ("0 0 " ++ f gw ++ " " ++ f gh)
+                , SA.class
+                    (if model.mobile then
+                        "graph m"
+
+                     else
+                        "graph"
+                    )
+                , SE.on "pointerdown" (D.map SetPointer (D.oneOf [ D.field "pointerType" D.string, D.succeed "mouse" ]))
+                , SE.onClick (SelectNode "")
+                ]
+                (if settled then
+                    List.map edgeSvg l.edges ++ List.indexedMap nodeSvg nodes
+
+                 else
+                    -- the layout runs off-screen; show progress, not thrashing nodes
+                    [ Svg.text_ [ SA.x (f (gw / 2)), SA.y (f (gh / 2)), SA.textAnchor "middle", SA.class "gwait" ] [ Svg.text progress ] ]
+                )
+
+        infoPanel =
+            if model.mobile then
+                -- phones: a selected node's details slide up as a bottom
+                -- sheet, so they show without scrolling past the canvas
+                panel
+                    (if model.selNode /= "" then
+                        "gsheet"
+
+                     else
+                        ""
+                    )
+                    "INFO"
+                    "Selected"
+                    []
+                    [ hoverInfo ]
+
+            else
+                panel "" "INFO" "Hover" [] [ hoverInfo ]
     in
     div [ class "page" ]
         [ div [ class "pagehead" ]
@@ -367,12 +534,10 @@ viewGraph model ents q =
           else
             text ""
         , div [ class "grid" ]
-            [ panel "s9 flush" "GRPH" "Force-directed layout" [ span [ class "hint" ] [ text "size = weighted degree · click = open" ] ]
-                [ Svg.svg [ SA.viewBox ("0 0 " ++ f Graph.width ++ " " ++ f Graph.height), SA.class "graph" ]
-                    (List.map edgeSvg l.edges ++ List.indexedMap nodeSvg nodes)
-                ]
+            [ panel "s9 flush" "GRPH" "Force-directed layout" [ span [ class "hint on-fine" ] [ text "size = weighted degree · click = open" ], span [ class "hint on-coarse" ] [ text "size = weighted degree · tap = select" ] ]
+                [ canvas ]
             , div [ class "s3 stack" ]
-                [ panel "" "INFO" "Hover" [] [ hoverInfo ]
+                [ infoPanel
                 , panel "" "COMM" "Communities" [ sourceTag model "communities" ] (if List.isEmpty commLegend then [ empty "No communities." ] else commLegend)
                 , panel "" "ORG" "Filter: org + its contacts" [] [ div [ class "chips" ] orgFilters ]
                 , if colorBy == "org" then
@@ -658,7 +823,13 @@ viewMatrix model ents q =
             ]
         , div [ class "grid" ]
             [ panel "s8 flush" "MTRX" ("Adjacency heatmap · " ++ mode) [ span [ class "hint" ] [ text "click a cell" ] ]
-                [ div [ class "matrix-wrap" ] [ matrixSvg model ents mode orgIds False ] ]
+                [ div [ class "matrix-wrap xs" ] [ matrixSvg model ents mode orgIds False ]
+                , if model.mobile then
+                    xsHint
+
+                  else
+                    text ""
+                ]
             , panel "s4 flush" "LIFT" "Strongest pairings by lift (≥3 docs)" [ sourceTag model "org_cooccurrence" ]
                 [ tbl [ tht "Org A", tht "Org B", thn "Docs", thn "Lift" ]
                     (List.map
@@ -1285,7 +1456,8 @@ orgFlow model ents orgIds sqrtScale h =
 
             else
                 div []
-                    [ sankey
+                    [ div [ class "sankey-w xs" ]
+                        [ sankey
                         { w = 1500
                         , h = h
                         , left = left
@@ -1296,6 +1468,12 @@ orgFlow model ents orgIds sqrtScale h =
                         , sqrtScale = sqrtScale
                         , leftNote = leftNote
                         }
+                        ]
+                    , if model.mobile then
+                        xsHint
+
+                      else
+                        text ""
                     , div [ class "legend" ]
                         [ span [] [ swatch (nthColor 2), text "Foundation" ]
                         , span [] [ swatch (nthColor 1), text "Corporate" ]
