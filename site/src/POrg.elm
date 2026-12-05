@@ -602,7 +602,7 @@ viewOrg model ents _ o =
                                 , tdn [ text (fixed 1 c.lift ++ "×") ]
                                 , td []
                                     [ if Dict.member ( Basics.min o.id other, Basics.max o.id other ) ents.orgPairs then
-                                        a [ href (pairHref o.id other), class "hint" ] [ text "contacts →" ]
+                                        a [ href (pairHref ents o.id other), class "hint" ] [ text "contacts →" ]
 
                                       else
                                         text ""
@@ -880,7 +880,7 @@ viewOrg model ents _ o =
                           else
                             div [ class "chips pad" ]
                                 (List.filterMap
-                                    (\( other, es ) -> Dict.get other ents.orgs |> Maybe.map (\oo -> a [ href (pairHref o.id oo.id), class "chip", title ("Every person-to-person contact between " ++ o.name ++ " and " ++ oo.name) ] [ swatch (catColor oo.category), text (oo.name ++ " · " ++ plural (List.length es) "link") ]))
+                                    (\( other, es ) -> Dict.get other ents.orgs |> Maybe.map (\oo -> a [ href (pairHref ents o.id oo.id), class "chip", title ("Every person-to-person contact between " ++ o.name ++ " and " ++ oo.name) ] [ swatch (catColor oo.category), text (oo.name ++ " · " ++ plural (List.length es) "link") ]))
                                     crossOrg
                                 )
                         , if List.isEmpty outside then
@@ -1247,10 +1247,10 @@ viewNetwork model ents =
                         , tbody []
                             (List.indexedMap
                                 (\i ( ( x, y ), es ) ->
-                                    tr [ onClick (GoTo (pairHref x y)), classList [ ( "clk", True ), ( "cur", i == model.cursor ) ], id ("row-" ++ String.fromInt i) ]
+                                    tr [ onClick (GoTo (pairHref ents x y)), classList [ ( "clk", True ), ( "cur", i == model.cursor ) ], id ("row-" ++ String.fromInt i) ]
                                         [ td [] [ orgChipId ents x ]
                                         , td [] [ orgChipId ents y ]
-                                        , tdn [ a [ href (pairHref x y) ] [ text (String.fromInt (List.length es)) ] ]
+                                        , tdn [ a [ href (pairHref ents x y) ] [ text (String.fromInt (List.length es)) ] ]
                                         , td [ class "mcell" ] [ Chart.meter (toFloat (List.length es)) maxPair ]
                                         , tdn [ text (String.fromInt (docsIn es)) ]
                                         ]

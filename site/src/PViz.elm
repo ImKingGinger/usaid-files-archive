@@ -705,7 +705,7 @@ matrixSvg model ents mode allOrgIds compact =
 
                     href_ =
                         if mode == "links" then
-                            pairHref a b
+                            pairHref ents a b
 
                         else
                             docsHref { emptyFilters | org = a, org2 = b, sort = "date-asc" }

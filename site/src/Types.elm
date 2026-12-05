@@ -286,7 +286,7 @@ routePath r =
             Just "/network/"
 
         PairR x y ->
-            Just (pairHref x y)
+            Just (pairPath Data.emptySlugs x y)
 
         BetweenR x y ->
             Just (betweenHref x y)
@@ -440,12 +440,67 @@ explorerOrgHref id =
     "/orgs/" ++ seg id ++ "/"
 
 
-{-| Pairs are unordered: the URL has the two ids in sorted order, the order
-their pages are pre-rendered in (scripts/page_index.py).
+{-| Pairs are unordered: the URL names the two orgs by slug (path-safe, the
+id itself for most orgs; "dom:ogilvy.com" is "dom-ogilvy-com") in sorted
+order, the order their pages are pre-rendered in (scripts/page_index.py).
 -}
-pairHref : String -> String -> String
-pairHref x y =
-    "/network/" ++ seg (Basics.min x y) ++ "/" ++ seg (Basics.max x y) ++ "/"
+pairHref : Entities -> String -> String -> String
+pairHref ents x y =
+    pairPath ents.slugs x y
+
+
+pairPath : Data.Slugs -> String -> String -> String
+pairPath slugs x y =
+    let
+        a =
+            orgSlug slugs x
+
+        b =
+            orgSlug slugs y
+    in
+    "/network/" ++ seg (Basics.min a b) ++ "/" ++ seg (Basics.max a b) ++ "/"
+
+
+{-| The org's slug, for URLs; the id when it has none.
+-}
+orgSlug : Data.Slugs -> String -> String
+orgSlug slugs id =
+    Dict.get id slugs.orgs |> Maybe.withDefault id
+
+
+{-| The org a URL segment names: its id, or its slug.
+-}
+orgIdOf : Data.Slugs -> String -> String
+orgIdOf slugs s =
+    if Dict.member s slugs.orgs then
+        s
+
+    else
+        Dict.foldl
+            (\id slug found ->
+                if slug == s then
+                    id
+
+                else
+                    found
+            )
+            s
+            slugs.orgs
+
+
+{-| A route with the orgs it names (by slug or id in the URL) as ids.
+-}
+resolveOrgs : Data.Slugs -> Route -> Route
+resolveOrgs slugs r =
+    case r of
+        OrgR id ->
+            OrgR (orgIdOf slugs id)
+
+        PairR x y ->
+            PairR (orgIdOf slugs x) (orgIdOf slugs y)
+
+        _ ->
+            r
 
 
 betweenHref : String -> String -> String

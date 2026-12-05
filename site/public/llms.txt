@@ -66,7 +66,7 @@ Every page of the explorer has its own URL on https://usaidfiles.net/; options a
 - `https://usaidfiles.net/person/<slug>/`: a person with a researched profile. Everyone else is at `https://usaidfiles.net/people/<personId>/` (that URL also works for profiled people: it moves to their page). `data/slugs.json` maps person and org ids to slugs.
 - `https://usaidfiles.net/org/<slug>/` (or `https://usaidfiles.net/orgs/<orgId>/`)
 - `https://usaidfiles.net/between/<personId>/<personId>/`: everything two people share, with quotes
-- `https://usaidfiles.net/network/<orgId>/<orgId>/`: all contacts between two orgs
+- `https://usaidfiles.net/network/<orgSlug>/<orgSlug>/`: all contacts between two orgs. Orgs are named by their slug from `data/slugs.json` (the id itself for most orgs; `dom:ogilvy.com` is `dom-ogilvy-com`); a raw id also works and redirects.
 - `https://usaidfiles.net/docs/?q=<text>&person=<id>&org=<id>&org2=<id>&from=YYYY-MM&to=YYYY-MM&type=<Type>&sort=date-asc|newest`: filtered search (`org2` means the doc names both orgs). Without a query, `/docs/` lists every document, person and organization.
 - `https://usaidfiles.net/graph/?org=<id>&comm=<n>&n=100|200|all&color=community|org`: force-directed people network
 - `https://usaidfiles.net/matrix/?mode=cooc|lift|links`: org × org heatmap
@@ -77,7 +77,7 @@ Every page of the explorer has its own URL on https://usaidfiles.net/; options a
 - `https://usaidfiles.net/network/`: which orgs corresponded
 - `https://usaidfiles.net/people/`, `https://usaidfiles.net/orgs/`, `https://usaidfiles.net/money/` (the user's notebook)
 
-Pairs are unordered: the canonical URL lists the two ids in sorted order (`/network/meta/usaid/`), and the other order redirects to it. Old hash links (`https://usaidfiles.net/#/network/meta/usaid`, `#/graph?org=meta`) still work and redirect to these URLs.
+Pairs are unordered: the canonical URL lists the two in sorted order (`/network/meta/usaid/`; org pairs by slug), and the other order redirects to it. Old hash links (`https://usaidfiles.net/#/network/meta/usaid`, `#/graph?org=meta`) still work and redirect to these URLs.
 
 ## Example
 

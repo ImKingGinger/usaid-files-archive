@@ -240,8 +240,16 @@ own), a path without its trailing slash, a pair in the other order,
 /person/<slug>/. Unknown URLs stay where they are and show "Not found".
 -}
 redirect : Model -> Model
-redirect model =
+redirect model0 =
     let
+        -- the URL may name orgs by slug (or by an old id): the page uses ids
+        model =
+            if model0.slugsDone then
+                { model0 | route = resolveOrgs model0.slugs model0.route }
+
+            else
+                model0
+
         query =
             case model.legacy of
                 Just q ->
@@ -267,6 +275,14 @@ redirect model =
 
                 OrgR id ->
                     entity orgPath id
+
+                PairR x y ->
+                    -- the URL names orgs by slug: wait for slugs.json
+                    if model.slugsDone then
+                        Just (pairPath model.slugs x y)
+
+                    else
+                        Nothing
 
                 r ->
                     routePath r
@@ -303,7 +319,7 @@ view can replace a pre-rendered placeholder.
 -}
 ready : Model -> Bool
 ready model =
-    settled model.docs && settled model.entities
+    settled model.docs && settled model.entities && model.slugsDone
 
 
 settled : Status a -> Bool
@@ -544,7 +560,7 @@ navList model =
                             []
 
                 NetworkR ->
-                    ents.orgPairs |> Dict.toList |> List.sortBy (Tuple.second >> List.length >> negate) |> List.map (\( ( x, y ), _ ) -> pairHref x y)
+                    ents.orgPairs |> Dict.toList |> List.sortBy (Tuple.second >> List.length >> negate) |> List.map (\( ( x, y ), _ ) -> pairHref ents x y)
 
                 FindingsR q ->
                     PFind.filteredFindings model q

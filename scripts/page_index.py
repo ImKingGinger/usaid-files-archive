@@ -483,14 +483,12 @@ def explorer_pages(docs, docs_by_id, entities, pid_to_slug, oid_to_slug):
     all_dates = [d["date"] for d in docs] + [d["dateLast"] for d in docs]
     out = {}
 
-    skipped = []
-
     def add(segs, title, description, ld, lastmod, og_type="website"):
-        # elm-pages can't route a path with ":" (org ids like "dom:ogilvy.com");
-        # those pages are left to 404.html, which renders them in the browser
-        if not all(SAFE_ID.match(seg) for seg in segs):
-            skipped.append("/".join(segs))
-            return
+        # elm-pages can't route a path with ":" and the like: orgs are named by
+        # slug, so every segment here must already be path-safe
+        bad = [seg for seg in segs if not SAFE_ID.match(seg)]
+        if bad:
+            sys.exit(f"page_index: unsafe explorer path segment {bad[0]!r} in /{'/'.join(segs)}/")
         path = "/" + "/".join(segs) + "/"
         meta = page_meta(path, f"{title} · The USAID Files", description, og_type, ld)
         meta["lastmod"] = lastmod
@@ -529,9 +527,17 @@ def explorer_pages(docs, docs_by_id, entities, pid_to_slug, oid_to_slug):
         oa, ob = primary(e["a"]), primary(e["b"])
         if oa and ob and oa != ob and oa in orgs and ob in orgs:
             mail.setdefault((min(oa, ob), max(oa, ob)), []).append(e)
-    for a, b in sorted(set(co) | set(mail)):
-        named = co.get((a, b), set())
-        es = mail.get((a, b), [])
+    def org_slug(oid):
+        return oid_to_slug.get(oid, oid)
+
+    # named in the URL by slug ("dom:ogilvy.com" is "dom-ogilvy-com"), the two
+    # in slug order: the explorer's pairPath (site/src/Types.elm) builds the same
+    pairs = sorted((tuple(sorted((x, y), key=org_slug)) for x, y in set(co) | set(mail)),
+                   key=lambda xy: (org_slug(xy[0]), org_slug(xy[1])))
+    for a, b in pairs:
+        key = (min(a, b), max(a, b))
+        named = co.get(key, set())
+        es = mail.get(key, [])
         emails = set(i for e in es for i in e["docs"])
         na, nb = orgs[a]["name"], orgs[b]["name"]
         bits = [f"{plural(len(named), 'released USAID record')} name both {na} and {nb}"]
@@ -540,8 +546,9 @@ def explorer_pages(docs, docs_by_id, entities, pid_to_slug, oid_to_slug):
         span = date_span(dates_of(named | emails))
         desc = clip("; ".join(bits) + (f", {span}" if span else "") + ". Who talked to whom, and the documents they share.", 300)
         title = f"{na} ↔ {nb}"
-        add(["network", a, b], title, desc,
-            web_page(f"/network/{a}/{b}/", title, desc, [org_ref(a), org_ref(b)]),
+        sa, sb = org_slug(a), org_slug(b)
+        add(["network", sa, sb], title, desc,
+            web_page(f"/network/{sa}/{sb}/", title, desc, [org_ref(a), org_ref(b)]),
             lastmod_for(dates_of(named | emails)))
 
     # person pairs: on the same message header
@@ -588,10 +595,6 @@ def explorer_pages(docs, docs_by_id, entities, pid_to_slug, oid_to_slug):
                     + (f", {span}" if span else "") + ". Its people, contacts and documents.", 300)
         add(["orgs", oid], o["name"], desc,
             web_page(f"/orgs/{oid}/", o["name"], desc, [org_ref(oid)]), lastmod_for(dates_of(ids)), "profile")
-
-    if skipped:
-        print(f"page_index: {len(skipped)} explorer pages left to 404.html (ids elm-pages can't route): "
-              + ", ".join(skipped[:5]) + (" …" if len(skipped) > 5 else ""), file=sys.stderr)
 
     out["404"] = {
         "path": "/404/",

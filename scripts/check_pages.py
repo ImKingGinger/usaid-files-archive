@@ -160,6 +160,26 @@ def check_analytics(label, raw, problems, by_elm):
         problems.append(f"{label}: gtag config call missing")
 
 
+def org_pair_paths():
+    """network/<slug>/<slug>/ for every two orgs named in one document or whose
+    people emailed each other (by primary org), recomputed from the data."""
+    data = ROOT / "site" / "public" / "data"
+    docs = json.loads((data / "docs.json").read_text(encoding="utf-8"))
+    ents = json.loads((data / "entities.json").read_text(encoding="utf-8"))
+    slugs = json.loads((data / "slugs.json").read_text(encoding="utf-8"))["orgs"]
+    orgs = {o["id"] for o in ents.get("orgs") or []}
+    people = {p["id"]: p for p in ents.get("people") or []}
+    pairs = set()
+    for d in docs:
+        ids = sorted(set(o for o in d.get("orgs") or [] if o in orgs))
+        pairs |= {(a, b) for i, a in enumerate(ids) for b in ids[i + 1:]}
+    for e in ents.get("edges") or []:
+        oa, ob = [((people.get(x) or {}).get("orgs") or [None])[0] for x in (e["a"], e["b"])]
+        if oa and ob and oa != ob and oa in orgs and ob in orgs:
+            pairs.add((oa, ob))
+    return {"network/" + "/".join(sorted(slugs.get(x, x) for x in xy)) for xy in pairs}
+
+
 def main():
     dist = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site" / "dist"
     pages = json.loads((ROOT / "site" / "gen" / "pages.json").read_text(encoding="utf-8"))
@@ -170,6 +190,17 @@ def main():
 
     def page_file(meta):
         return dist / meta["path"].strip("/") / "index.html"
+
+    # every org pair in the data is pre-rendered, named by slug in slug order
+    expected_pairs = org_pair_paths()
+    got_pairs = {k for k in views if k.startswith("network/")}
+    for k in sorted(expected_pairs - got_pairs)[:10]:
+        problems.append(f"/{k}/: org pair not pre-rendered")
+    for k in sorted(got_pairs - expected_pairs)[:10]:
+        problems.append(f"/{k}/: pre-rendered org pair not in the data")
+    for k in views:
+        if ":" in k or "%" in k:
+            problems.append(f"/{k}/: explorer path is not path-safe")
 
     every = [("doc", m) for m in pages["docs"]] + [("person", m) for m in pages["people"]] + \
         [("org", m) for m in pages["orgs"]] + [("index", pages["index"])]
@@ -279,7 +310,7 @@ def main():
             print("  " + msg, file=sys.stderr)
         return 1
     print(f"check_pages: ok ({len(pages['docs'])} documents, {len(pages['people'])} people, "
-          f"{len(pages['orgs'])} orgs, /docs/, /, {len(explorer)} explorer pages, 404.html, "
+          f"{len(pages['orgs'])} orgs, /docs/, /, {len(explorer)} explorer pages ({len(expected_pairs)} org pairs), 404.html, "
           f"sitemap.xml {len(expected)} urls)")
     return 0
 

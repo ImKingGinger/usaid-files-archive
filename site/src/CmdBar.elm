@@ -273,7 +273,7 @@ suggestions model =
             else if List.member verb [ "net", "pair", "oo", "orgs" ] && List.length restWords >= 2 then
                 case twoWay (orgItems ents) restWords of
                     Just ( x, y ) ->
-                        [ Item "PAIR" (x.label ++ " ↔ " ++ y.label) "all person-to-person contacts between the two orgs" (pairHref (idOf ents "org" x.href) (idOf ents "org" y.href)) 10000
+                        [ Item "PAIR" (x.label ++ " ↔ " ++ y.label) "all person-to-person contacts between the two orgs" (pairHref ents (idOf ents "org" x.href) (idOf ents "org" y.href)) 10000
                         , Item "DOC" (x.label ++ " + " ++ y.label ++ " named together") "documents naming both" (docsHref { emptyFilters | org = idOf ents "org" x.href, org2 = idOf ents "org" y.href, sort = "date-asc" }) 9000
                         ]
 

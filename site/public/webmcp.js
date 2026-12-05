@@ -19,7 +19,7 @@
 
   // Explorer URLs (the same as site/src/Types.elm builds). People and orgs
   // with a researched profile have a page under /person/<slug>/ and
-  // /org/<slug>/ (data/slugs.json); pairs list their two ids sorted.
+  // /org/<slug>/ (data/slugs.json); pairs list their two ids sorted (org pairs by slug).
   const seg = (id) => enc(id).replace(/%3A/g, ":");
   const sorted2 = (a, b) => (a < b ? [a, b] : [b, a]);
   const paths = {
@@ -27,7 +27,7 @@
     person: (id) => (D.slugs.people[id] ? `/person/${D.slugs.people[id]}/` : `/people/${seg(id)}/`),
     org: (id) => (D.slugs.orgs[id] ? `/org/${D.slugs.orgs[id]}/` : `/orgs/${seg(id)}/`),
     between: (a, b) => sorted2(a, b).reduce((acc, id) => acc + seg(id) + "/", "/between/"),
-    network: (a, b) => sorted2(a, b).reduce((acc, id) => acc + seg(id) + "/", "/network/"),
+    network: (a, b) => sorted2(D.slugs.orgs[a] || a, D.slugs.orgs[b] || b).reduce((acc, s) => acc + seg(s) + "/", "/network/"),
     search: (q) => `/docs/?q=${enc(q || "")}&sort=date-asc`,
   };
 
