@@ -6,6 +6,9 @@ module Data exposing
     , Entities
     , Org
     , Person
+    , Slugs
+    , emptySlugs
+    , slugsDecoder
     , allDocs
     , categoryLabel
     , contextsDecoder
@@ -89,8 +92,30 @@ type alias Edge =
     }
 
 
+{-| Person id / org id -> slug of its pre-rendered page (data/slugs.json,
+written by scripts/page_index.py).
+-}
+type alias Slugs =
+    { people : Dict String String
+    , orgs : Dict String String
+    }
+
+
+emptySlugs : Slugs
+emptySlugs =
+    { people = Dict.empty, orgs = Dict.empty }
+
+
+slugsDecoder : D.Decoder Slugs
+slugsDecoder =
+    D.map2 Slugs
+        (D.field "people" (D.dict D.string))
+        (D.field "orgs" (D.dict D.string))
+
+
 type alias Entities =
-    { people : Dict String Person
+    { slugs : Slugs
+    , people : Dict String Person
     , orgs : Dict String Org
     , edges : List Edge
     , neighbors : Dict String (List ( String, List String ))
@@ -224,7 +249,8 @@ build people orgs edges =
                 Dict.empty
                 edges
     in
-    { people = peopleDict
+    { slugs = emptySlugs
+    , people = peopleDict
     , orgs = Dict.fromList (List.map (\o -> ( o.id, o )) orgs)
     , edges = edges
     , neighbors = neighbors

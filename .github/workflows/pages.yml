@@ -27,13 +27,24 @@ jobs:
       - name: Python deps (analysis uses networkx/numpy when present)
         run: pip install networkx numpy scipy
 
-      - name: Install Elm 0.19.2
-        run: |
-          curl -fsSL -o elm.gz https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-linux-x64.gz
-          gunzip elm.gz && chmod +x elm && sudo mv elm /usr/local/bin/elm
-          elm --version
+      # elm-pages and the Lamdera compiler it uses come from site/package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
 
-      - name: Build data + Elm bundle
+      - name: Cache Elm packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.elm
+          key: elm-${{ hashFiles('site/elm.json') }}
+
+      - name: Install site tooling
+        working-directory: site
+        run: npm ci
+
+      - name: Build data + site (elm-pages build -> site/dist, then check_pages.py)
         run: site/build.sh
 
       - name: Check data
@@ -45,7 +56,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/public
+          path: site/dist
 
   deploy:
     needs: build

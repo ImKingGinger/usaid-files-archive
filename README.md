@@ -47,17 +47,21 @@ It is laid out as a dense, keyboard-driven research terminal (`/` for the comman
 
 There is also a "money trail" notebook.
 
+The site is built with [elm-pages](https://elm-pages.com) v3. Every document (`/doc/<id>/`), every researched person (`/person/<slug>/`) and organization (`/org/<slug>/`), and the `/docs/` index are pre-rendered to static HTML from the explorer's own Elm views, then hydrate into the interactive explorer. The rest of the explorer (dashboard, search, graph, matrix, lanes, money, flow, findings, leads) stays hash-routed on `/` (`/#/docs?q=…`), so old links keep working; old `#/doc/<id>` links move to the document's page.
+
 ```sh
-site/build.sh --serve      # extracts entities, compiles Elm, serves http://localhost:8137
+site/build.sh --serve      # extracts entities, builds site/dist with elm-pages, serves http://localhost:8137
 ```
 
-Needs Python 3 and Elm 0.19.2. Pipeline (run by `site/build.sh`):
+Needs Python 3 and Node 22 (`npm ci` in `site/` installs elm-pages and the Lamdera compiler it uses). Pipeline (run by `site/build.sh`):
 
 | Script | Writes | Notes |
 |---|---|---|
 | `scripts/build_data.py` | docs, entities, contexts, texts JSON | about 20 s |
 | `scripts/analyze.py` | `analysis.json`, `usaid.sqlite` | network metrics, communities, spikes, term trends, ranked leads, an FTS5 database; about 10 s |
-| `scripts/prerender_pages.py` | `doc/`, `person/`, `org/`, `docs/`, `sitemap.xml`, `404.html` | crawlable HTML for every document plus enriched people and orgs; stdlib only |
+| `scripts/page_index.py` | `site/gen/pages.json`, `data/slugs.json`, `sitemap.xml` | which pages exist (person/org slugs, profile-to-person matching), each page's title, description and JSON-LD; stdlib only |
+| `npx elm-pages build` (in `site/`) | `site/dist/` | the deployed site: every page pre-rendered from the Elm views in `site/src` and `site/app`, plus `404.html`; about 1–2 min |
+| `scripts/check_pages.py` | — | checks every built page's head tags, text, links, the sitemap and 404 |
 | `scripts/enrich_orgs.py` | `data/enriched/orgs.json` | USAspending awards, 990s, funders, lobbying, leaders and interlocks, each with a source; `--offline` rebuilds from cache |
 | `scripts/enrich_people.py` | `data/enriched/people.json` | public professional background only |
 | `scripts/check_data.py`, `scripts/check_orgs.py` | — | regression checks |

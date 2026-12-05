@@ -121,8 +121,8 @@ viewPeople model ents =
                                     m =
                                         metricOf model x.id
                                 in
-                                tr [ onClick (GoTo (personHref x.id)), classList [ ( "clk", True ), ( "cur", i == model.cursor ) ], id ("row-" ++ String.fromInt i) ]
-                                    [ td [ class "nm" ] [ swatch (catColor (personCat ents x)), a [ href (personHref x.id) ] [ text x.name ] ]
+                                tr [ onClick (GoTo (personHref ents x.id)), classList [ ( "clk", True ), ( "cur", i == model.cursor ) ], id ("row-" ++ String.fromInt i) ]
+                                    [ td [ class "nm" ] [ swatch (catColor (personCat ents x)), a [ href (personHref ents x.id) ] [ text x.name ] ]
                                     , td [ class "small clipcell hm" ] [ text (mainTitle x |> Maybe.withDefault "") ]
                                     , td [ class "small clipcell" ] [ text (Data.orgOf ents x |> Maybe.map .name |> Maybe.withDefault "") ]
                                     , tdn [ numLink (docsHref { emptyFilters | person = x.id, sort = "date-asc" }) (String.fromInt (docCount x)) ]
@@ -337,17 +337,17 @@ viewPerson model ents _ person =
                 (case m of
                     Just mm ->
                         [ tbl [ tht "Metric", thn "Value", thn "Rank" ]
-                            [ tr [] [ td [] [ text "Degree (contacts)" ], tdn [ text (fixed 0 mm.degree) ], tdn [ text (rankText (rankOn model .degree person.id)) ] ]
-                            , tr [] [ td [] [ text "Weighted degree" ], tdn [ text (fixed 0 mm.weighted) ], tdn [ text (rankText (rankOn model .weighted person.id)) ] ]
-                            , tr [] [ td [] [ text "PageRank ×1000" ], tdn [ text (fixed 2 (mm.pagerank * 1000)) ], tdn [ text (rankText (rankOn model .pagerank person.id)) ] ]
-                            , tr [] [ td [] [ text "Betweenness" ], tdn [ text (mm.betweenness |> Maybe.map (fixed 4) |> Maybe.withDefault "n/a") ], tdn [ text (if mm.betweenness == Nothing then "—" else rankText (rankOn model (.betweenness >> Maybe.withDefault 0) person.id)) ] ]
-                            , tr [ title brokerageTip ] [ td [] [ text "Brokerage (unlinked contact pairs)" ], tdn [ text (thousands (round mm.brokerage)) ], tdn [ text (rankText (rankOn model .brokerage person.id)) ] ]
+                            [ tr [] [ td [] [ text "Degree (contacts)" ], tdn [ text (fixed 0 mm.degree) ], tdn [ text (rankText (rankOn model "degree" person.id)) ] ]
+                            , tr [] [ td [] [ text "Weighted degree" ], tdn [ text (fixed 0 mm.weighted) ], tdn [ text (rankText (rankOn model "weighted" person.id)) ] ]
+                            , tr [] [ td [] [ text "PageRank ×1000" ], tdn [ text (fixed 2 (mm.pagerank * 1000)) ], tdn [ text (rankText (rankOn model "pagerank" person.id)) ] ]
+                            , tr [] [ td [] [ text "Betweenness" ], tdn [ text (mm.betweenness |> Maybe.map (fixed 4) |> Maybe.withDefault "n/a") ], tdn [ text (if mm.betweenness == Nothing then "—" else rankText (rankOn model "betweenness" person.id)) ] ]
+                            , tr [ title brokerageTip ] [ td [] [ text "Brokerage (unlinked contact pairs)" ], tdn [ text (thousands (round mm.brokerage)) ], tdn [ text (rankText (rankOn model "brokerage" person.id)) ] ]
                             ]
                         , case comm of
                             Just c ->
                                 div [ class "sub" ]
                                     [ div [ class "k" ] [ text ("COMMUNITY · " ++ String.fromInt c.size ++ " PEOPLE") ]
-                                    , a [ href ("#/graph?comm=" ++ c.id), class "chip", title (communityTip c) ] [ swatch (communityColor model c.id), text c.label ]
+                                    , a [ href ("/#/graph?comm=" ++ c.id), class "chip", title (communityTip c) ] [ swatch (communityColor model c.id), text c.label ]
                                     , div [ class "chips" ] (c.people |> List.filter ((/=) person.id) |> List.take 10 |> List.map (personChipId model ents))
                                     ]
 
@@ -396,7 +396,7 @@ viewPerson model ents _ person =
                                 ]
                         )
                         spikes
-                        ++ List.map (\l -> div [ class "lead-mini" ] [ span [ class "tag" ] [ text l.kind ], a [ href ("#/leads?id=" ++ l.id) ] [ text l.title ] ]) leads
+                        ++ List.map (\l -> div [ class "lead-mini" ] [ span [ class "tag" ] [ text l.kind ], a [ href ("/#/leads?id=" ++ l.id) ] [ text l.title ] ]) leads
                 )
 
         egoP sp =
@@ -444,7 +444,7 @@ viewPerson model ents _ person =
 
     in
     div [ class "page" ]
-        [ crumbs [ ( "#/people", "People" ) ] person.name
+        [ crumbs [ ( "/#/people", "People" ) ] person.name
         , div [ class "pagehead" ]
             [ h1 [] [ swatch (catColor (personCat ents person)), text person.name ]
             , span [ class "pagesub" ]
@@ -452,13 +452,13 @@ viewPerson model ents _ person =
                 , text " "
                 , case org of
                     Just o ->
-                        orgChip o
+                        orgChip ents o
 
                     Nothing ->
                         text ""
                 , case comm of
                     Just c ->
-                        a [ href ("#/graph?comm=" ++ c.id), class "chip", title (communityTip c) ] [ swatch (communityColor model c.id), text ("community " ++ c.label ++ " · " ++ String.fromInt c.size) ]
+                        a [ href ("/#/graph?comm=" ++ c.id), class "chip", title (communityTip c) ] [ swatch (communityColor model c.id), text ("community " ++ c.label ++ " · " ++ String.fromInt c.size) ]
 
                     Nothing ->
                         text ""
@@ -481,12 +481,12 @@ viewPerson model ents _ person =
             , kpi "named in text" (String.fromInt (List.length person.mentionDocs)) (docsHref pf)
             , kpi "contacts" (String.fromInt (List.length nbrs)) "#contacts"
             , kpi "weighted degree" (m |> Maybe.map (.weighted >> round >> String.fromInt) |> Maybe.withDefault "—") ""
-            , kpi "pagerank rank" (rankText (rankOn model .pagerank person.id)) "#/leads"
-            , kpi "betweenness" (m |> Maybe.andThen .betweenness |> Maybe.map (fixed 3) |> Maybe.withDefault "—") "#/leads"
+            , kpi "pagerank rank" (rankText (rankOn model "pagerank" person.id)) "/#/leads"
+            , kpi "betweenness" (m |> Maybe.andThen .betweenness |> Maybe.map (fixed 3) |> Maybe.withDefault "—") "/#/leads"
             , kpiT "brokerage" (m |> Maybe.map (.brokerage >> round >> thousands) |> Maybe.withDefault "—") brokerageTip "#net"
             , kpi "first seen" (Maybe.map (Tuple.first >> String.left 7) span_ |> Maybe.withDefault "—") (Maybe.map (\( x, _ ) -> monthDocsHref pf (String.left 7 x)) span_ |> Maybe.withDefault "")
             , kpi "last seen" (Maybe.map (Tuple.second >> String.left 7) span_ |> Maybe.withDefault "—") (Maybe.map (\( _, y ) -> monthDocsHref pf (String.left 7 y)) span_ |> Maybe.withDefault "")
-            , kpi "findings" (String.fromInt (List.length findings)) (if List.isEmpty findings then "" else "#/findings?q=" ++ person.name)
+            , kpi "findings" (String.fromInt (List.length findings)) (if List.isEmpty findings then "" else "/#/findings?q=" ++ person.name)
             ]
         , div [ class "grid" ]
             ([ panel "s5" "WHO" "Who is this" []
@@ -525,7 +525,7 @@ viewPerson model ents _ person =
                                 roles
                             )
                         ]
-                , div [ class "kv" ] [ span [ class "k" ] [ text "ORG" ], span [] (List.filterMap (\o -> Dict.get o ents.orgs |> Maybe.map orgChip) person.orgs |> List.intersperse (text " ")), span [ class "muted small" ] [ text " from email domain" ] ]
+                , div [ class "kv" ] [ span [ class "k" ] [ text "ORG" ], span [] (List.filterMap (\o -> Dict.get o ents.orgs |> Maybe.map (orgChip ents)) person.orgs |> List.intersperse (text " ")), span [ class "muted small" ] [ text " from email domain" ] ]
                 , div [ class "kv" ] [ span [ class "k" ] [ text "ACTIVE" ], text (Maybe.map (\( x, y ) -> prettyDate x ++ " → " ++ prettyDate y) span_ |> Maybe.withDefault "no dated documents") ]
                 , case enr of
                     Just e ->
@@ -607,7 +607,7 @@ contactOrgs ents nbrs =
             , div [ class "bars" ]
                 (List.map
                     (\( o, ( c, d ) ) ->
-                        a [ class "bar-row", href (orgHref o), title (String.fromInt c ++ " contacts at " ++ orgName ents o ++ ", " ++ String.fromInt d ++ " shared header docs") ]
+                        a [ class "bar-row", href (orgHref ents o), title (String.fromInt c ++ " contacts at " ++ orgName ents o ++ ", " ++ String.fromInt d ++ " shared header docs") ]
                             [ span [ class "bl" ] [ swatch (catColor (orgCat ents o)), text (orgName ents o) ]
                             , Chart.meter (toFloat c) mx
                             , span [ class "bn" ] [ text (String.fromInt c ++ "/" ++ String.fromInt d) ]
@@ -675,9 +675,9 @@ viewBetween model ents px py =
 
         who person =
             panel "s6" "WHO" person.name
-                [ a [ href (personHref person.id), class "hint" ] [ text "profile →" ] ]
+                [ a [ href (personHref ents person.id), class "hint" ] [ text "profile →" ] ]
                 [ div [ class "kv" ] [ span [ class "k" ] [ text "TITLE" ], text (mainTitle person |> Maybe.withDefault "—") ]
-                , div [ class "kv" ] [ span [ class "k" ] [ text "ORG" ], Data.orgOf ents person |> Maybe.map orgChip |> Maybe.withDefault (text "—") ]
+                , div [ class "kv" ] [ span [ class "k" ] [ text "ORG" ], Data.orgOf ents person |> Maybe.map (orgChip ents) |> Maybe.withDefault (text "—") ]
                 , div [ class "kv" ] [ span [ class "k" ] [ text "DOCS" ], numLink (docsHref { emptyFilters | person = person.id }) (String.fromInt (docCount person)) ]
                 ]
 
@@ -690,7 +690,7 @@ viewBetween model ents px py =
                 |> List.take 8
     in
     div [ class "page" ]
-        [ crumbs [ ( "#/people", "People" ), ( personHref px.id, px.name ) ] py.name
+        [ crumbs [ ( "/#/people", "People" ), ( personHref ents px.id, px.name ) ] py.name
         , div [ class "pagehead" ] [ h1 [] [ text (px.name ++ " ↔ " ++ py.name) ] ]
         , div [ class "kpis" ]
             [ kpi "shared documents" (String.fromInt (List.length entries)) ""

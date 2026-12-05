@@ -1,10 +1,34 @@
-port module Main exposing (main)
+module Explorer exposing
+    ( Model
+    , Msg
+    , emptyModel
+    , init
+    , initPage
+    , onUrl
+    , reenter
+    , refresh
+    , subscriptions
+    , takeNav
+    , trackPageView
+    , update
+    , view
+    )
+
+{-| The interactive explorer: hash-routed pages over the JSON in /data/.
+
+It used to be the whole app (Browser.application). Now elm-pages hosts it:
+Shared keeps one fully loaded explorer for the hash routes on / (so its state
+survives a trip to a document page and back), and each pre-rendered route
+(/doc/<id>/, /person/<slug>/, /org/<slug>/) runs its own copy over just the
+data that page needs (see Snapshot.elm). The host owns the navigation key, so
+navigation goes out through `takeNav`.
+
+-}
 
 import Analysis
 import Browser
 import Browser.Dom
 import Browser.Events
-import Browser.Navigation as Nav
 import CmdBar
 import Data exposing (Doc, Entities)
 import Dict exposing (Dict)
@@ -25,6 +49,7 @@ import PFind
 import POrg
 import PPerson
 import PViz
+import Ports
 import Set
 import Task
 import Terminal
@@ -33,116 +58,192 @@ import Ui
 import Url exposing (Url)
 
 
-port saveNotes : E.Value -> Cmd msg
+type alias Model =
+    Types.Model
 
 
-{-| Notes changed outside Elm (e.g. an agent used the WebMCP tool).
+type alias Msg =
+    Types.Msg
+
+
+{-| Nothing loaded yet; `path` is the page part of the URL, for analytics.
 -}
-port notesChanged : (D.Value -> msg) -> Sub msg
+emptyModel : D.Value -> Route -> String -> Model
+emptyModel flags route path =
+    { navOut = []
+    , prerendered = False
+    , reporting = True
+    , slugs = Data.emptySlugs
+    , route = route
+    , viewPath = path
+    , sentPath = ""
+    , docs = Loading
+    , docIndex = Dict.empty
+    , docOrder = []
+    , entities = Loading
+    , texts = Loading
+    , lowerTexts = Dict.empty
+    , contexts = Loading
+    , eOrgs = Pending
+    , interlocks = []
+    , ePeople = Pending
+    , findings = Pending
+    , analysisFile = Pending
+    , fallback = Analysis.empty
+    , an = Analysis.empty
+    , personByName = Dict.empty
+    , notes = D.decodeValue Notes.decoder flags |> Result.withDefault Dict.empty
+    , docQuery =
+        case route of
+            DocsR f ->
+                f.q
+
+            _ ->
+                ""
+    , peopleQuery = ""
+    , peopleOrg = ""
+    , orgQuery = ""
+    , highlight = ""
+    , tlFilter = "all"
+    , showAll = Set.empty
+    , draft = Notes.emptyFunder
+    , flash = ""
+    , cmdText = ""
+    , cmdSlash = False
+    , cmdOpen = False
+    , cmdSel = 0
+    , cursor = -1
+    , gPending = False
+    , help = False
+    , actMode = "org"
+    , layout = Graph.emptyLayout
+    , layoutCache = Dict.empty
+    , hoverNode = ""
+    , selNode = ""
+    , pointer = ""
+    , mobile = False
+    }
 
 
-{-| One page view per page visited; index.html forwards it to GA4. -}
-port pageView : { path : String, title : String } -> Cmd msg
-
-
-
--- MAIN
-
-
-main : Program D.Value Model Msg
-main =
-    Browser.application
-        { init = init
-        , view = view
-        , update = update
-        , subscriptions = subscriptions
-        , onUrlRequest = LinkClicked
-        , onUrlChange = UrlChanged
-        }
-
-
-init : D.Value -> Url -> Nav.Key -> ( Model, Cmd Msg )
-init flags url key =
+{-| The hash-routed explorer on /: start fetching everything.
+-}
+init : D.Value -> Url -> ( Model, Cmd Msg )
+init flags url =
     let
         route =
             parseRoute url
     in
-    ( { key = key
-      , route = route
-      , viewPath = pagePath url
-      , sentPath = ""
-      , docs = Loading
-      , docIndex = Dict.empty
-      , docOrder = []
-      , entities = Loading
-      , texts = Loading
-      , lowerTexts = Dict.empty
-      , contexts = Loading
-      , eOrgs = Pending
-      , interlocks = []
-      , ePeople = Pending
-      , findings = Pending
-      , analysisFile = Pending
-      , fallback = Analysis.empty
-      , an = Analysis.empty
-      , personByName = Dict.empty
-      , notes = D.decodeValue Notes.decoder flags |> Result.withDefault Dict.empty
-      , docQuery =
-            case route of
-                DocsR f ->
-                    f.q
-
-                _ ->
-                    ""
-      , peopleQuery = ""
-      , peopleOrg = ""
-      , orgQuery = ""
-      , highlight = ""
-      , tlFilter = "all"
-      , showAll = Set.empty
-      , draft = Notes.emptyFunder
-      , flash = ""
-      , cmdText = ""
-      , cmdSlash = False
-      , cmdOpen = False
-      , cmdSel = 0
-      , cursor = -1
-      , gPending = False
-      , help = False
-      , actMode = "org"
-      , layout = Graph.emptyLayout
-      , layoutCache = Dict.empty
-      , hoverNode = ""
-      , selNode = ""
-      , pointer = ""
-      , mobile = False
-      }
+    ( emptyModel flags route (pagePath url) |> redirectStatic url route
     , Cmd.batch
         [ Task.perform (\vp -> Resized (round vp.viewport.width)) Browser.Dom.getViewport
         , revealActiveTab route
-        , Http.get { url = "data/docs.json", expect = Http.expectJson GotDocs Data.docsDecoder }
-        , Http.get { url = "data/entities.json", expect = Http.expectJson GotEntities Data.entitiesDecoder }
-        , Http.get { url = "data/contexts.json", expect = Http.expectJson GotContexts Data.contextsDecoder }
-        , Http.get { url = "data/texts.json", expect = Http.expectJson GotTexts Data.textsDecoder }
+        , Http.get { url = "/data/docs.json", expect = Http.expectJson GotDocs Data.docsDecoder }
+        , Http.get { url = "/data/entities.json", expect = Http.expectJson GotEntities Data.entitiesDecoder }
+        , Http.get { url = "/data/contexts.json", expect = Http.expectJson GotContexts Data.contextsDecoder }
+        , Http.get { url = "/data/texts.json", expect = Http.expectJson GotTexts Data.textsDecoder }
+        , Http.get { url = "/data/slugs.json", expect = Http.expectJson GotSlugs Data.slugsDecoder }
         , fetchEnriched
         ]
     )
 
 
+{-| A pre-rendered page (its model built by Snapshot.toModel): the page view
+is reported right away, since the title is already known.
+-}
+initPage : Model -> ( Model, Cmd Msg )
+initPage model =
+    trackPageView
+        ( model
+        , Cmd.batch
+            [ Task.perform (\vp -> Resized (round vp.viewport.width)) Browser.Dom.getViewport
+            , revealActiveTab model.route
+            ]
+        )
+
+
+{-| Back on / after visiting another page: same data, new page view.
+-}
+reenter : Url -> Model -> ( Model, Cmd Msg )
+reenter url model =
+    let
+        ( m2, cmd ) =
+            update (UrlChanged url) { model | sentPath = "", reporting = True }
+    in
+    ( m2, Cmd.batch [ cmd, revealActiveTab m2.route ] )
+
+
+{-| Navigation requests made since the last call; the host performs them.
+-}
+takeNav : Model -> ( Model, List NavReq )
+takeNav model =
+    ( { model | navOut = [] }, model.navOut )
+
+
+go : NavReq -> Model -> Model
+go req model =
+    { model | navOut = model.navOut ++ [ req ] }
+
+
+{-| Old links to the hash routes that now have their own page (#/doc/x,
+#/person/<id> with a profile, #/org/<id>) move to that page.
+-}
+redirectStatic : Url -> Route -> Model -> Model
+redirectStatic url route model =
+    let
+        hashRoute =
+            Maybe.withDefault "" url.fragment |> String.startsWith "/"
+
+        slugged pick id mk =
+            case model.entities of
+                Loaded ents ->
+                    if Dict.member id (pick ents.slugs) then
+                        go (Replace (mk ents id)) model
+
+                    else
+                        model
+
+                _ ->
+                    model
+    in
+    if not hashRoute then
+        model
+
+    else
+        case route of
+            DocR id ->
+                go (Replace (docHref id)) model
+
+            PersonR id ->
+                slugged .people id personHref
+
+            OrgR id ->
+                slugged .orgs id orgHref
+
+            _ ->
+                model
+
+
+{-| The host saw the URL change (hash navigation on /).
+-}
+onUrl : Url -> Model -> ( Model, Cmd Msg )
+onUrl url model =
+    update (UrlChanged url) model
+
+
 fetchEnriched : Cmd Msg
 fetchEnriched =
     Cmd.batch
-        [ Http.get { url = "data/enriched/orgs.json", expect = Http.expectJson GotEOrgs Enriched.orgsDecoder }
-        , Http.get { url = "data/enriched/people.json", expect = Http.expectJson GotEPeople Enriched.peopleDecoder }
-        , Http.get { url = "data/enriched/findings.json", expect = Http.expectJson GotFindings Enriched.findingsDecoder }
-        , Http.get { url = "data/analysis.json", expect = Http.expectJson GotAnalysis Analysis.decoder }
+        [ Http.get { url = "/data/enriched/orgs.json", expect = Http.expectJson GotEOrgs Enriched.orgsDecoder }
+        , Http.get { url = "/data/enriched/people.json", expect = Http.expectJson GotEPeople Enriched.peopleDecoder }
+        , Http.get { url = "/data/enriched/findings.json", expect = Http.expectJson GotFindings Enriched.findingsDecoder }
+        , Http.get { url = "/data/analysis.json", expect = Http.expectJson GotAnalysis Analysis.decoder }
         ]
 
 
 subscriptions : Model -> Sub Msg
 subscriptions model =
     Sub.batch
-        [ notesChanged NotesReplaced
+        [ Ports.notesChanged NotesReplaced
         , Browser.Events.onKeyDown keyDecoder
         , Browser.Events.onResize (\w _ -> Resized w)
         , case model.route of
@@ -214,7 +315,7 @@ optError e =
 
 withNotes : Dict String Notes.Note -> Model -> ( Model, Cmd Msg )
 withNotes notes model =
-    ( { model | notes = notes }, saveNotes (Notes.encode notes) )
+    ( { model | notes = notes }, Ports.saveNotes (Notes.encode notes) )
 
 
 currentFilters : Model -> Filters
@@ -233,8 +334,11 @@ with analysis.json.
 refresh : Model -> Model
 refresh model =
     case ( model.docs, model.entities ) of
-        ( Loaded docs, Loaded ents ) ->
+        ( Loaded docs, Loaded ents0 ) ->
             let
+                ents =
+                    { ents0 | slugs = model.slugs }
+
                 fb0 =
                     if List.isEmpty model.fallback.monthly then
                         Analysis.fallback docs ents
@@ -268,7 +372,8 @@ refresh model =
                         fb0
             in
             { model
-                | fallback = fb
+                | entities = Loaded ents
+                , fallback = fb
                 , an =
                     -- communities come from analysis.json when it exists; until it has
                     -- answered, show none rather than a browser-computed partition
@@ -320,10 +425,10 @@ navList model =
                             else
                                 List.take 200
                            )
-                        |> List.map (.id >> personHref)
+                        |> List.map (.id >> personHref ents)
 
                 OrgsR ->
-                    POrg.filteredOrgs model ents |> List.map (.id >> orgHref)
+                    POrg.filteredOrgs model ents |> List.map (.id >> orgHref ents)
 
                 PersonR id ->
                     case Dict.get id ents.people of
@@ -365,10 +470,10 @@ navList model =
                                             docHref e.doc
 
                                         else
-                                            "#/findings?id=" ++ fd.id
+                                            "/#/findings?id=" ++ fd.id
 
                                     Nothing ->
-                                        "#/findings?id=" ++ fd.id
+                                        "/#/findings?id=" ++ fd.id
                             )
 
                 LeadsR q ->
@@ -415,60 +520,46 @@ gTarget : String -> Maybe String
 gTarget k =
     case k of
         "t" ->
-            Just "#/terminal"
+            Just "/#/terminal"
 
         "h" ->
-            Just "#/terminal"
+            Just "/#/terminal"
 
         "d" ->
-            Just "#/docs"
+            Just "/#/docs"
 
         "p" ->
-            Just "#/people"
+            Just "/#/people"
 
         "o" ->
-            Just "#/orgs"
+            Just "/#/orgs"
 
         "g" ->
-            Just "#/graph"
+            Just "/#/graph"
 
         "m" ->
-            Just "#/matrix"
+            Just "/#/matrix"
 
         "s" ->
-            Just "#/timeline"
+            Just "/#/timeline"
 
         "w" ->
-            Just "#/flow"
+            Just "/#/flow"
 
         "f" ->
-            Just "#/findings"
+            Just "/#/findings"
 
         "l" ->
-            Just "#/leads"
+            Just "/#/leads"
 
         "n" ->
-            Just "#/network"
+            Just "/#/network"
 
         "$" ->
-            Just "#/money"
+            Just "/#/money"
 
         _ ->
             Nothing
-
-
-{-| Crawlable HTML is served at these paths. The hash router must not swallow the click. -}
-isStaticPage : Url -> Bool
-isStaticPage url =
-    let
-        path =
-            url.path
-    in
-    path == "/docs"
-        || String.startsWith "/docs/" path
-        || String.startsWith "/doc/" path
-        || String.startsWith "/person/" path
-        || String.startsWith "/org/" path
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -485,9 +576,9 @@ the search box only changes the query string, so it is not a new page.
 -}
 trackPageView : ( Model, Cmd Msg ) -> ( Model, Cmd Msg )
 trackPageView ( model, cmd ) =
-    if model.viewPath /= model.sentPath && titleReady model then
+    if model.reporting && model.viewPath /= model.sentPath && titleReady model then
         ( { model | sentPath = model.viewPath }
-        , Cmd.batch [ cmd, pageView { path = model.viewPath, title = pageTitle model ++ "The USAID Files" } ]
+        , Cmd.batch [ cmd, Ports.pageView { path = model.viewPath, title = pageTitle model ++ "The USAID Files" } ]
         )
 
     else
@@ -508,7 +599,8 @@ titleReady model =
     settled model.entities && settled model.docs
 
 
-{-| "/#/doc/batch-2-001" from ".../#/doc/batch-2-001?x=y"; in-page anchors keep the page they are on. -}
+{-| "/#/doc/batch-2-001" from ".../#/doc/batch-2-001?x=y"; in-page anchors keep the page they are on.
+-}
 pagePath : Url -> String
 pagePath url =
     case url.fragment of
@@ -528,17 +620,6 @@ updateRoute msg model =
     case msg of
         NoOp ->
             ( model, Cmd.none )
-
-        LinkClicked (Browser.Internal url) ->
-            -- /doc/, /person/, /org/ and /docs/ are static HTML, not hash routes.
-            if isStaticPage url then
-                ( model, Nav.load (Url.toString url) )
-
-            else
-                ( model, Nav.pushUrl model.key (Url.toString url) )
-
-        LinkClicked (Browser.External href) ->
-            ( model, Nav.load href )
 
         UrlChanged url ->
             let
@@ -577,46 +658,46 @@ updateRoute msg model =
                 )
 
             else
-                ( syncGraph
+                ( (syncGraph >> redirectStatic url route)
                     { model
-                    | route = route
-                    , viewPath = pagePath url
-                    , docQuery = docQuery
-                    , flash = ""
-                    , cmdText =
-                        if model.cmdOpen then
-                            model.cmdText
+                        | route = route
+                        , viewPath = pagePath url
+                        , docQuery = docQuery
+                        , flash = ""
+                        , cmdText =
+                            if model.cmdOpen then
+                                model.cmdText
 
-                        else
-                            ""
-                    , cmdSel = 0
-                    , cursor =
-                        if samePage then
-                            model.cursor
-
-                        else
-                            -1
-                    , hoverNode = ""
-                    , selNode =
-                        case route of
-                            GraphR _ ->
-                                model.selNode
-
-                            _ ->
+                            else
                                 ""
-                    , tlFilter =
-                        if samePage then
-                            model.tlFilter
+                        , cmdSel = 0
+                        , cursor =
+                            if samePage then
+                                model.cursor
 
-                        else
-                            "all"
-                    , showAll =
-                        if samePage then
-                            model.showAll
+                            else
+                                -1
+                        , hoverNode = ""
+                        , selNode =
+                            case route of
+                                GraphR _ ->
+                                    model.selNode
 
-                        else
-                            Set.empty
-                  }
+                                _ ->
+                                    ""
+                        , tlFilter =
+                            if samePage then
+                                model.tlFilter
+
+                            else
+                                "all"
+                        , showAll =
+                            if samePage then
+                                model.showAll
+
+                            else
+                                Set.empty
+                    }
                 , if samePage then
                     revealActiveTab route
 
@@ -631,7 +712,11 @@ updateRoute msg model =
             ( { model | docs = Failed (httpError e) }, Cmd.none )
 
         GotEntities (Ok ents) ->
-            ( refresh { model | entities = Loaded ents }, Cmd.none )
+            let
+                m2 =
+                    refresh { model | entities = Loaded ents }
+            in
+            ( redirectStatic (currentUrl m2) m2.route m2, Cmd.none )
 
         GotEntities (Err e) ->
             ( { model | entities = Failed (httpError e) }, Cmd.none )
@@ -660,6 +745,17 @@ updateRoute msg model =
         GotAnalysis r ->
             ( refresh { model | analysisFile = optResult r }, Cmd.none )
 
+        GotSlugs (Ok slugs) ->
+            -- links to the pre-rendered pages; the current #/person/<id> may now have one
+            let
+                m2 =
+                    refresh { model | slugs = slugs }
+            in
+            ( redirectStatic (currentUrl m2) m2.route m2, Cmd.none )
+
+        GotSlugs (Err _) ->
+            ( model, Cmd.none )
+
         Reload ->
             ( { model | flash = "Reloading enrichment files…" }, fetchEnriched )
 
@@ -668,10 +764,10 @@ updateRoute msg model =
                 f =
                     currentFilters model
             in
-            ( { model | docQuery = s, cursor = -1 }, Nav.replaceUrl model.key (docsHref { f | q = String.trim s }) )
+            ( go (Replace (docsHref { f | q = String.trim s })) { model | docQuery = s, cursor = -1 }, Cmd.none )
 
         SetFilters f ->
-            ( { model | cursor = -1 }, Nav.replaceUrl model.key (docsHref f) )
+            ( go (Replace (docsHref f)) { model | cursor = -1 }, Cmd.none )
 
         SetPeopleQuery s ->
             ( { model | peopleQuery = s, cursor = -1 }, Cmd.none )
@@ -692,17 +788,13 @@ updateRoute msg model =
             ( { model | showAll = Set.insert k model.showAll }, Cmd.none )
 
         OpenDoc id ->
-            ( { model | highlight = String.trim model.docQuery }, Nav.pushUrl model.key (docHref id) )
+            ( go (Push (docHref id)) { model | highlight = String.trim model.docQuery }, Cmd.none )
 
         GoTo href ->
-            if String.startsWith "#/doc/" href && model.route /= DocsR (currentFilters model) then
-                ( model, Nav.pushUrl model.key href )
-
-            else
-                ( model, Nav.pushUrl model.key href )
+            ( go (Push href) model, Cmd.none )
 
         ReplaceUrl href ->
-            ( { model | cursor = -1 }, Nav.replaceUrl model.key href )
+            ( go (Replace href) { model | cursor = -1 }, Cmd.none )
 
         SetNoteText key txt ->
             let
@@ -867,7 +959,7 @@ updateRoute msg model =
                     ( { closed | flash = "Reloading enrichment files…" }, Cmd.batch [ blur, fetchEnriched ] )
 
                 _ ->
-                    ( closed, Cmd.batch [ blur, Nav.pushUrl model.key href ] )
+                    ( go (Push href) closed, blur )
 
         KeyDown ev ->
             handleKey ev model
@@ -922,7 +1014,7 @@ updateRoute msg model =
                 ( { model | selNode = id, hoverNode = "" }, Cmd.none )
 
             else
-                ( model, Nav.pushUrl model.key (personHref id) )
+                ( go (Push (personHrefIn model id)) model, Cmd.none )
 
         SelectNode id ->
             ( { model | selNode = id, hoverNode = "" }, Cmd.none )
@@ -981,7 +1073,7 @@ handleKey ev model =
     else if model.gPending then
         case gTarget ev.key of
             Just href ->
-                ( { model | gPending = False }, Nav.pushUrl model.key href )
+                ( go (Push href) { model | gPending = False }, Cmd.none )
 
             Nothing ->
                 ( { model | gPending = False }, Cmd.none )
@@ -1039,7 +1131,7 @@ handleKey ev model =
                 case List.drop model.cursor items |> List.head of
                     Just href ->
                         if model.cursor >= 0 then
-                            ( model, Nav.pushUrl model.key href )
+                            ( go (Push href) model, Cmd.none )
 
                         else
                             ( model, Cmd.none )
@@ -1051,14 +1143,14 @@ handleKey ev model =
                 handleKey { ev | key = "Enter" } model
 
             "h" ->
-                ( model, Nav.back model.key 1 )
+                ( go Back model, Cmd.none )
 
             "]" ->
                 case model.route of
                     DocR id ->
                         case PDocs.neighbors model id of
                             ( _, Just next ) ->
-                                ( model, Nav.pushUrl model.key (docHref next) )
+                                ( go (Push (docHref next)) model, Cmd.none )
 
                             _ ->
                                 ( model, Cmd.none )
@@ -1071,7 +1163,7 @@ handleKey ev model =
                     DocR id ->
                         case PDocs.neighbors model id of
                             ( Just prev, _ ) ->
-                                ( model, Nav.pushUrl model.key (docHref prev) )
+                                ( go (Push (docHref prev)) model, Cmd.none )
 
                             _ ->
                                 ( model, Cmd.none )
@@ -1092,45 +1184,55 @@ view model =
     { title = pageTitle model ++ "The USAID Files"
     , body =
         [ header [ class "top" ]
-            [ a [ href "#/terminal", class "brand" ] [ span [ class "stamp" ] [ text "USAID//FILES" ], span [ class "brand-sub" ] [ text "research terminal" ] ]
+            [ a [ href "/#/terminal", class "brand" ] [ span [ class "stamp" ] [ text "USAID//FILES" ], span [ class "brand-sub" ] [ text "research terminal" ] ]
             , CmdBar.view model
             , button [ class "helpbtn", onClick ToggleHelp, title "Keyboard shortcuts (?)" ] [ text "?" ]
             ]
         , nav [ class "tabs", id "tabs" ]
-            [ tab "#/terminal" "t" "Terminal" (isRoute "terminal" model.route)
-            , tab "#/docs" "d" "Docs" (isDocs model.route)
-            , tab "#/people" "p" "People" (isPeople model.route)
-            , tab "#/orgs" "o" "Orgs" (isOrgs model.route)
-            , tab "#/graph" "g" "Graph" (isRoute "graph" model.route)
-            , tab "#/matrix" "m" "Matrix" (isRoute "matrix" model.route)
-            , tab "#/timeline" "s" "Lanes" (isRoute "timeline" model.route)
-            , tab "#/money" "$" "Money" (model.route == MoneyR)
-            , tab "#/flow" "w" "Flow" (isRoute "flow" model.route)
-            , tab "#/findings" "f" "Findings" (isRoute "findings" model.route)
-            , tab "#/leads" "l" "Leads" (isRoute "leads" model.route)
-            , tab "#/network" "n" "Who↔whom" (isNetwork model.route)
+            [ tab "/#/terminal" "t" "Terminal" (isRoute "terminal" model.route)
+            , tab "/#/docs" "d" "Docs" (isDocs model.route)
+            , tab "/#/people" "p" "People" (isPeople model.route)
+            , tab "/#/orgs" "o" "Orgs" (isOrgs model.route)
+            , tab "/#/graph" "g" "Graph" (isRoute "graph" model.route)
+            , tab "/#/matrix" "m" "Matrix" (isRoute "matrix" model.route)
+            , tab "/#/timeline" "s" "Lanes" (isRoute "timeline" model.route)
+            , tab "/#/money" "$" "Money" (model.route == MoneyR)
+            , tab "/#/flow" "w" "Flow" (isRoute "flow" model.route)
+            , tab "/#/findings" "f" "Findings" (isRoute "findings" model.route)
+            , tab "/#/leads" "l" "Leads" (isRoute "leads" model.route)
+            , tab "/#/network" "n" "Who↔whom" (isNetwork model.route)
             ]
         , main_ [] [ viewRoute model ]
         , footer [ class "statusbar" ]
-            [ statusItem "docs" (statusOf model.docs)
-            , statusItem "entities" (statusOf model.entities)
-            , statusItem "contexts" (statusOf model.contexts)
-            , statusItem "texts" (statusOf model.texts)
-            , statusItem2 "org profiles" "orgs.json: researched public-record profiles / organizations in the archive" (optStatusOf model.eOrgs Dict.size (entCount .orgs) model)
-            , statusItem2 "bios" "people.json: researched public-record bios / people in the archive" (optStatusOf model.ePeople Dict.size (entCount .people) model)
-            , statusItem2 "findings" "findings.json: claims checked + own leads" (optStatus model.findings List.length)
-            , statusItem2 "metrics" "analysis.json: people with network metrics" (optStatusOf model.analysisFile (\a -> Dict.size a.metrics) (entCount .people) model)
-            , button [ class "sb-btn", onClick Reload, title "Re-fetch the enrichment files" ] [ text "↻ reload" ]
-            , span [ class "sb-grow" ] []
-            , if model.gPending then
-                span [ class "sb-g" ] [ text "g…" ]
+            ((if model.prerendered then
+                -- a pre-rendered page holds only its own slice of the data
+                [ span [ class "sb-item ok", title "This page was rendered at build time with the data it shows" ] [ span [ class "sb-dot" ] [], text "page", span [ class "sb-v" ] [ text "static" ] ]
+                , a [ href "/#/terminal", class "sb-hint", title "The interactive explorer loads the whole archive" ] [ text "open the full explorer" ]
+                ]
 
               else
-                text ""
-            , span [ class "sb-hint" ] [ text "/ command · j k ⏎ · g+key jump · ? help" ]
-            , a [ href "/docs/", class "sb-hint", title "Static page for every document" ] [ text "all documents" ]
-            , a [ href "llms.txt", class "sb-hint" ] [ text "llms.txt" ]
-            ]
+                [ statusItem "docs" (statusOf model.docs)
+                , statusItem "entities" (statusOf model.entities)
+                , statusItem "contexts" (statusOf model.contexts)
+                , statusItem "texts" (statusOf model.texts)
+                , statusItem2 "org profiles" "orgs.json: researched public-record profiles / organizations in the archive" (optStatusOf model.eOrgs Dict.size (entCount .orgs) model)
+                , statusItem2 "bios" "people.json: researched public-record bios / people in the archive" (optStatusOf model.ePeople Dict.size (entCount .people) model)
+                , statusItem2 "findings" "findings.json: claims checked + own leads" (optStatus model.findings List.length)
+                , statusItem2 "metrics" "analysis.json: people with network metrics" (optStatusOf model.analysisFile (\a -> Dict.size a.metrics) (entCount .people) model)
+                , button [ class "sb-btn", onClick Reload, title "Re-fetch the enrichment files" ] [ text "↻ reload" ]
+                ]
+             )
+                ++ [ span [ class "sb-grow" ] []
+                   , if model.gPending then
+                        span [ class "sb-g" ] [ text "g…" ]
+
+                     else
+                        text ""
+                   , span [ class "sb-hint" ] [ text "/ command · j k ⏎ · g+key jump · ? help" ]
+                   , a [ href "/docs/", class "sb-hint", title "Static page for every document" ] [ text "all documents" ]
+                   , a [ href "/llms.txt", class "sb-hint" ] [ text "llms.txt" ]
+                   ]
+            )
         , if model.help then
             helpOverlay
 
@@ -1147,7 +1249,7 @@ tab href_ key label active =
 
 tabOf_ : String -> String
 tabOf_ href_ =
-    String.dropLeft 2 href_
+    String.dropLeft 3 href_
 
 
 statusOf : Status a -> ( String, String )
@@ -1545,4 +1647,31 @@ errorBox e =
 
 notFound : Html msg
 notFound =
-    div [ class "error" ] [ h2 [] [ text "Not found" ], a [ href "#/terminal" ] [ text "Back to the terminal" ] ]
+    div [ class "error" ] [ h2 [] [ text "Not found" ], a [ href "/#/terminal" ] [ text "Back to the terminal" ] ]
+
+
+{-| The URL the explorer is showing, rebuilt from its route path (enough for
+redirectStatic, which looks only at the fragment).
+-}
+currentUrl : Model -> Url
+currentUrl model =
+    let
+        base =
+            { protocol = Url.Https, host = "", port_ = Nothing, path = "/", query = Nothing, fragment = Nothing }
+    in
+    case String.split "#" model.viewPath of
+        [ _, frag ] ->
+            { base | fragment = Just frag }
+
+        _ ->
+            base
+
+
+personHrefIn : Model -> String -> String
+personHrefIn model id =
+    case model.entities of
+        Loaded ents ->
+            personHref ents id
+
+        _ ->
+            explorerPersonHref id

@@ -71,7 +71,7 @@ viewFindings model ents q =
             filteredFindings model q
 
         qWith k v =
-            withQ "#/findings" (Dict.insert k v (Dict.remove "id" q))
+            withQ "/#/findings" (Dict.insert k v (Dict.remove "id" q))
 
         countBy fn list =
             list |> List.foldl (\x -> Dict.update (fn x) (\m -> Just (1 + Maybe.withDefault 0 m))) Dict.empty
@@ -237,8 +237,8 @@ viewFindings model ents q =
             Have _ ->
                 div []
                     [ div [ class "kpis m-hide" ]
-                        (kpiT "external claims checked" (String.fromInt (List.length externalClaims)) "Claims made by others (on X, in the news) checked against the documents" "#/findings?kind=external"
-                            :: kpiT "own leads" (String.fromInt (List.length ownLeads)) "Leads this archive's own analysis turned up (who: this archive); not claims by anyone else" "#/findings?kind=new_lead"
+                        (kpiT "external claims checked" (String.fromInt (List.length externalClaims)) "Claims made by others (on X, in the news) checked against the documents" "/#/findings?kind=external"
+                            :: kpiT "own leads" (String.fromInt (List.length ownLeads)) "Leads this archive's own analysis turned up (who: this archive); not claims by anyone else" "/#/findings?kind=new_lead"
                             :: List.map
                                 (\s ->
                                     kpi
@@ -271,7 +271,7 @@ viewFindings model ents q =
                                 text ""
 
                               else
-                                a [ href "#/findings", class "clear btn" ] [ text "× clear" ]
+                                a [ href "/#/findings", class "clear btn" ] [ text "× clear" ]
                             ]
 
                       else
@@ -289,7 +289,7 @@ viewFindings model ents q =
                             text ""
 
                           else
-                            a [ href "#/findings", class "clear" ] [ text "× clear" ]
+                            a [ href "/#/findings", class "clear" ] [ text "× clear" ]
                         ]
                     , div [ class "grid" ]
                         [ div [ class "s9" ]
@@ -354,7 +354,7 @@ viewFindings model ents q =
 
 leadHref : Analysis.Lead -> String
 leadHref l =
-    "#/leads?id=" ++ l.id
+    "/#/leads?id=" ++ l.id
 
 
 sortedLeads : Model -> Q -> List Analysis.Lead
@@ -687,7 +687,7 @@ viewLeads model ents q =
                     (List.map
                         (\c ->
                             tr []
-                                [ td [] [ a [ href ("#/graph?comm=" ++ c.id), class "chip" ] [ swatch (communityColor model c.id), text c.label ] ]
+                                [ td [] [ a [ href ("/#/graph?comm=" ++ c.id), class "chip" ] [ swatch (communityColor model c.id), text c.label ] ]
                                 , tdn [ text (String.fromInt c.size) ]
                                 , td [ class "small" ] [ text (c.topOrgs |> List.take 4 |> List.map (orgName ents) |> String.join ", ") ]
                                 , td [ class "small" ] [ text (String.join ", " (List.take 5 c.topTerms)) ]

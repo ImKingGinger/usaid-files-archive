@@ -116,6 +116,11 @@ type alias Analysis =
 
     -- which fields came from analysis.json (the rest are computed in the browser)
     , fromFile : Set String
+
+    -- precomputed 1-based ranks, metric key -> person id -> rank. Empty in the
+    -- browser (Ui.rankOn ranks against `metrics`); pre-rendered pages carry
+    -- just their person's ranks instead of everyone's metrics.
+    , ranks : Dict String (Dict String Int)
     }
 
 
@@ -137,6 +142,7 @@ empty =
     , bridges = []
     , leads = []
     , fromFile = Set.empty
+    , ranks = Dict.empty
     }
 
 
@@ -308,6 +314,7 @@ decoder =
                 )
             )
         |> andMap (D.succeed Set.empty)
+        |> andMap (D.succeed Dict.empty)
 
 
 {-| Prefer analysis.json field by field; fall back to the computed value where
@@ -393,6 +400,7 @@ merge mFile fb =
             , bridges = bridges
             , leads = leads
             , fromFile = u14
+            , ranks = f.ranks
             }
 
 

@@ -475,20 +475,20 @@ catLegend =
 
 personChip : Entities -> Person -> Html msg
 personChip ents person =
-    a [ href (personHref person.id), class "chip", title (Data.orgOf ents person |> Maybe.map .name |> Maybe.withDefault "org unknown") ]
+    a [ href (personHref ents person.id), class "chip", title (Data.orgOf ents person |> Maybe.map .name |> Maybe.withDefault "org unknown") ]
         [ swatch (catColor (personCat ents person)), text person.name ]
 
 
-orgChip : Org -> Html msg
-orgChip o =
-    a [ href (orgHref o.id), class "chip", title (Data.categoryLabel o.category) ] [ swatch (catColor o.category), text o.name ]
+orgChip : Entities -> Org -> Html msg
+orgChip ents o =
+    a [ href (orgHref ents o.id), class "chip", title (Data.categoryLabel o.category) ] [ swatch (catColor o.category), text o.name ]
 
 
 orgChipId : Entities -> String -> Html msg
 orgChipId ents oid =
     case Dict.get oid ents.orgs of
         Just o ->
-            orgChip o
+            orgChip ents o
 
         Nothing ->
             span [ class "chip" ] [ text oid ]
@@ -1059,7 +1059,7 @@ viewTimeline model ents key emptyMsg entries =
             40
 
         shown =
-            if Set.member key model.showAll || model.cursor >= limit then
+            if model.prerendered || Set.member key model.showAll || model.cursor >= limit then
                 sorted
 
             else
@@ -1133,7 +1133,7 @@ correspondents : Entities -> Doc -> Html msg
 correspondents ents d =
     let
         link pid =
-            Dict.get pid ents.people |> Maybe.map (\x -> a [ href (personHref x.id) ] [ text x.name ])
+            Dict.get pid ents.people |> Maybe.map (\x -> a [ href (personHref ents x.id) ] [ text x.name ])
 
         senders =
             List.filterMap link (List.take 2 d.from)
@@ -1391,7 +1391,7 @@ orgLane ents base oid docs =
     { id = oid
     , label = orgName ents oid
     , color = catColor (orgCat ents oid)
-    , href = orgHref oid
+    , href = orgHref ents oid
     , docs = docs
     , cellHref = monthDocsHref { base | org = oid }
     }
@@ -1408,18 +1408,48 @@ metricOf model pid =
 
 {-| 1-based rank of a person on a metric (1 = highest).
 -}
-rankOn : Model -> (Analysis.Metric -> Float) -> String -> Maybe Int
-rankOn model fn pid =
-    case Dict.get pid model.an.metrics of
-        Just m ->
-            let
-                v =
-                    fn m
-            in
-            Just (1 + (model.an.metrics |> Dict.values |> List.filter (\x -> fn x > v) |> List.length))
+rankOn : Model -> String -> String -> Maybe Int
+rankOn model key pid =
+    case Dict.get key model.an.ranks |> Maybe.andThen (Dict.get pid) of
+        Just r ->
+            Just r
 
         Nothing ->
-            Nothing
+            rankAmong model.an.metrics key pid
+
+
+rankKeys : List String
+rankKeys =
+    [ "degree", "weighted", "pagerank", "betweenness", "brokerage" ]
+
+
+rankAmong : Dict String Analysis.Metric -> String -> String -> Maybe Int
+rankAmong metrics key pid =
+    let
+        fn =
+            metricValue key
+    in
+    Dict.get pid metrics
+        |> Maybe.map (\m -> 1 + (metrics |> Dict.values |> List.filter (\x -> fn x > fn m) |> List.length))
+
+
+metricValue : String -> Analysis.Metric -> Float
+metricValue key m =
+    case key of
+        "degree" ->
+            m.degree
+
+        "weighted" ->
+            m.weighted
+
+        "pagerank" ->
+            m.pagerank
+
+        "betweenness" ->
+            Maybe.withDefault 0 m.betweenness
+
+        _ ->
+            m.brokerage
 
 
 communityOf : Model -> String -> Maybe Analysis.Community
@@ -1484,7 +1514,7 @@ findingRow model fd =
               else
                 text ""
             ]
-        , a [ class "frow-c", href ("#/findings?id=" ++ fd.id) ] [ text (clip 220 fd.claim) ]
+        , a [ class "frow-c", href ("/#/findings?id=" ++ fd.id) ] [ text (clip 220 fd.claim) ]
         , div [ class "frow-e" ]
             (fd.evidence
                 |> List.foldl (\e acc -> if List.any (\x -> x.doc == e.doc) acc then acc else acc ++ [ e ]) []

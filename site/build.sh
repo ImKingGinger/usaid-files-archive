@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Rebuild data + Elm bundle. Usage: site/build.sh [--serve]
+# Rebuild the data and the site into site/dist. Usage: site/build.sh [--serve]
 set -euo pipefail
 cd "$(dirname "$0")"
 python3 ../scripts/build_data.py
 # analysis.json + usaid.sqlite (uses data/enriched/*.json when present)
 python3 ../scripts/analyze.py
-# crawlable HTML, sitemap.xml, 404.html (stdlib only)
-python3 ../scripts/prerender_pages.py
-elm make src/Main.elm --optimize --output=public/elm.js
+# which pages exist (slugs), their titles, descriptions and JSON-LD, sitemap.xml
+python3 ../scripts/page_index.py
+[[ -d node_modules ]] || npm ci
+# every page, rendered from the explorer's Elm views (Node + Lamdera compiler)
+npx elm-pages build
+python3 ../scripts/check_pages.py dist
 if [[ "${1:-}" == "--serve" ]]; then
   echo "Serving on http://localhost:8137"
-  python3 -m http.server 8137 --directory public
+  python3 -m http.server 8137 --directory dist
 fi

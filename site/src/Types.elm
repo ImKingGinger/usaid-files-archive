@@ -4,8 +4,6 @@ module Types exposing (..)
 -}
 
 import Analysis exposing (Analysis)
-import Browser
-import Browser.Navigation as Nav
 import Data exposing (Contexts, Doc, Entities)
 import Dict exposing (Dict)
 import Enriched
@@ -236,7 +234,7 @@ withQ path q =
 
 docsHref : Filters -> String
 docsHref f =
-    "#/docs" ++ qs [ ( "q", f.q ), ( "person", f.person ), ( "org", f.org ), ( "org2", f.org2 ), ( "from", f.from ), ( "to", f.to ), ( "type", f.docType ), ( "batch", f.batch ), ( "sort", f.sort ), ( "hdr", f.hdr ) ]
+    "/#/docs" ++ qs [ ( "q", f.q ), ( "person", f.person ), ( "org", f.org ), ( "org2", f.org2 ), ( "from", f.from ), ( "to", f.to ), ( "type", f.docType ), ( "batch", f.batch ), ( "sort", f.sort ), ( "hdr", f.hdr ) ]
 
 
 monthDocsHref : Filters -> String -> String
@@ -244,29 +242,53 @@ monthDocsHref f m =
     docsHref { f | from = m, to = m, sort = "date-asc" }
 
 
+{-| Every document has a pre-rendered page (elm-pages, app/Route/Doc/Id_.elm). -}
 docHref : String -> String
 docHref id =
-    "#/doc/" ++ Url.percentEncode id
+    "/doc/" ++ Url.percentEncode id ++ "/"
 
 
-personHref : String -> String
-personHref id =
-    "#/person/" ++ Url.percentEncode id
+{-| Enriched people have a pre-rendered page at /person/<slug>/ (slugs from
+data/slugs.json); everyone else opens in the explorer.
+-}
+personHref : Entities -> String -> String
+personHref ents id =
+    case Dict.get id ents.slugs.people of
+        Just slug ->
+            "/person/" ++ slug ++ "/"
+
+        Nothing ->
+            explorerPersonHref id
 
 
-orgHref : String -> String
-orgHref id =
-    "#/org/" ++ Url.percentEncode id
+explorerPersonHref : String -> String
+explorerPersonHref id =
+    "/#/person/" ++ Url.percentEncode id
+
+
+orgHref : Entities -> String -> String
+orgHref ents id =
+    case Dict.get id ents.slugs.orgs of
+        Just slug ->
+            "/org/" ++ slug ++ "/"
+
+        Nothing ->
+            explorerOrgHref id
+
+
+explorerOrgHref : String -> String
+explorerOrgHref id =
+    "/#/org/" ++ Url.percentEncode id
 
 
 pairHref : String -> String -> String
 pairHref x y =
-    "#/network/" ++ Url.percentEncode x ++ "/" ++ Url.percentEncode y
+    "/#/network/" ++ Url.percentEncode x ++ "/" ++ Url.percentEncode y
 
 
 betweenHref : String -> String -> String
 betweenHref x y =
-    "#/between/" ++ Url.percentEncode x ++ "/" ++ Url.percentEncode y
+    "/#/between/" ++ Url.percentEncode x ++ "/" ++ Url.percentEncode y
 
 
 routeKind : Route -> String
@@ -355,8 +377,21 @@ optToMaybe o =
             Nothing
 
 
+{-| A navigation the explorer asks its host for. The host (an elm-pages route
+or Shared) owns the Browser.Navigation.Key and performs these.
+-}
+type NavReq
+    = Push String
+    | Replace String
+    | Back
+    | Load String
+
+
 type alias Model =
-    { key : Nav.Key
+    { navOut : List NavReq
+    , prerendered : Bool -- a pre-rendered page's slice of the data, not the whole archive
+    , reporting : Bool -- send GA page views (off while another elm-pages route is showing)
+    , slugs : Data.Slugs
     , route : Route
     , viewPath : String -- the page part of the URL (no ?query), for analytics
     , sentPath : String -- the last viewPath reported as a page view
@@ -416,7 +451,6 @@ type alias KeyEvent =
 
 type Msg
     = NoOp
-    | LinkClicked Browser.UrlRequest
     | UrlChanged Url
     | GotDocs (Result Http.Error (List Doc))
     | GotEntities (Result Http.Error Entities)
@@ -426,6 +460,7 @@ type Msg
     | GotEPeople (Result Http.Error (Dict String Enriched.PersonE))
     | GotFindings (Result Http.Error (List Enriched.Finding))
     | GotAnalysis (Result Http.Error Analysis)
+    | GotSlugs (Result Http.Error Data.Slugs)
     | Reload
     | SetDocQuery String
     | SetFilters Filters
