@@ -1,0 +1,4 @@
+# Served at https://usaidfiles.net/robots.txt. The site is the host root, so crawlers honor this file.
+User-agent: *
+Allow: /
+Sitemap: https://usaidfiles.net/sitemap.xml

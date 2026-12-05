@@ -1011,7 +1011,7 @@ handleKey ev model =
 
 view : Model -> Browser.Document Msg
 view model =
-    { title = pageTitle model ++ "USAID Files · Research Terminal"
+    { title = pageTitle model ++ "The USAID Files"
     , body =
         [ header [ class "top" ]
             [ a [ href "#/terminal", class "brand" ] [ span [ class "stamp" ] [ text "USAID//FILES" ], span [ class "brand-sub" ] [ text "research terminal" ] ]
