@@ -1239,7 +1239,7 @@ notesPanel model key =
 
           else
             text ""
-        , p [ class "muted small" ] [ text "Saved in this browser. Export from the Money trail page (#/money) to back up or share." ]
+        , p [ class "muted small" ] [ text "Saved in this browser. Export from the Money trail page (/money/) to back up or share." ]
         ]
 
 
@@ -1514,7 +1514,7 @@ findingRow model fd =
               else
                 text ""
             ]
-        , a [ class "frow-c", href ("/#/findings?id=" ++ fd.id) ] [ text (clip 220 fd.claim) ]
+        , a [ class "frow-c", href ("/findings/?id=" ++ fd.id) ] [ text (clip 220 fd.claim) ]
         , div [ class "frow-e" ]
             (fd.evidence
                 |> List.foldl (\e acc -> if List.any (\x -> x.doc == e.doc) acc then acc else acc ++ [ e ]) []

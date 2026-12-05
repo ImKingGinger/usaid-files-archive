@@ -1,4 +1,4 @@
-// Pan / zoom for the network graph (#/graph), mouse and touch.
+// Pan / zoom for the network graph (/graph/), mouse and touch.
 //
 // Elm renders <svg id="gcanvas" data-key="…"><rect class="gbg"/><g class="gvp">…</g></svg>
 // and never sets a transform on g.gvp, so this script owns that attribute and

@@ -95,6 +95,7 @@ toModel notes route path s =
     in
     { m0
         | prerendered = True
+        , slugsDone = True
         , slugs = s.ents.slugs
         , docs = Loaded s.docs
         , docIndex = Dict.fromList (List.map (\x -> ( x.id, x )) s.docs)

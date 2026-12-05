@@ -347,7 +347,7 @@ viewPerson model ents _ person =
                             Just c ->
                                 div [ class "sub" ]
                                     [ div [ class "k" ] [ text ("COMMUNITY · " ++ String.fromInt c.size ++ " PEOPLE") ]
-                                    , a [ href ("/#/graph?comm=" ++ c.id), class "chip", title (communityTip c) ] [ swatch (communityColor model c.id), text c.label ]
+                                    , a [ href ("/graph/?comm=" ++ c.id), class "chip", title (communityTip c) ] [ swatch (communityColor model c.id), text c.label ]
                                     , div [ class "chips" ] (c.people |> List.filter ((/=) person.id) |> List.take 10 |> List.map (personChipId model ents))
                                     ]
 
@@ -396,7 +396,7 @@ viewPerson model ents _ person =
                                 ]
                         )
                         spikes
-                        ++ List.map (\l -> div [ class "lead-mini" ] [ span [ class "tag" ] [ text l.kind ], a [ href ("/#/leads?id=" ++ l.id) ] [ text l.title ] ]) leads
+                        ++ List.map (\l -> div [ class "lead-mini" ] [ span [ class "tag" ] [ text l.kind ], a [ href ("/leads/?id=" ++ l.id) ] [ text l.title ] ]) leads
                 )
 
         egoP sp =
@@ -444,7 +444,7 @@ viewPerson model ents _ person =
 
     in
     div [ class "page" ]
-        [ crumbs [ ( "/#/people", "People" ) ] person.name
+        [ crumbs [ ( "/people/", "People" ) ] person.name
         , div [ class "pagehead" ]
             [ h1 [] [ swatch (catColor (personCat ents person)), text person.name ]
             , span [ class "pagesub" ]
@@ -458,7 +458,7 @@ viewPerson model ents _ person =
                         text ""
                 , case comm of
                     Just c ->
-                        a [ href ("/#/graph?comm=" ++ c.id), class "chip", title (communityTip c) ] [ swatch (communityColor model c.id), text ("community " ++ c.label ++ " · " ++ String.fromInt c.size) ]
+                        a [ href ("/graph/?comm=" ++ c.id), class "chip", title (communityTip c) ] [ swatch (communityColor model c.id), text ("community " ++ c.label ++ " · " ++ String.fromInt c.size) ]
 
                     Nothing ->
                         text ""
@@ -481,12 +481,12 @@ viewPerson model ents _ person =
             , kpi "named in text" (String.fromInt (List.length person.mentionDocs)) (docsHref pf)
             , kpi "contacts" (String.fromInt (List.length nbrs)) "#contacts"
             , kpi "weighted degree" (m |> Maybe.map (.weighted >> round >> String.fromInt) |> Maybe.withDefault "—") ""
-            , kpi "pagerank rank" (rankText (rankOn model "pagerank" person.id)) "/#/leads"
-            , kpi "betweenness" (m |> Maybe.andThen .betweenness |> Maybe.map (fixed 3) |> Maybe.withDefault "—") "/#/leads"
+            , kpi "pagerank rank" (rankText (rankOn model "pagerank" person.id)) "/leads/"
+            , kpi "betweenness" (m |> Maybe.andThen .betweenness |> Maybe.map (fixed 3) |> Maybe.withDefault "—") "/leads/"
             , kpiT "brokerage" (m |> Maybe.map (.brokerage >> round >> thousands) |> Maybe.withDefault "—") brokerageTip "#net"
             , kpi "first seen" (Maybe.map (Tuple.first >> String.left 7) span_ |> Maybe.withDefault "—") (Maybe.map (\( x, _ ) -> monthDocsHref pf (String.left 7 x)) span_ |> Maybe.withDefault "")
             , kpi "last seen" (Maybe.map (Tuple.second >> String.left 7) span_ |> Maybe.withDefault "—") (Maybe.map (\( _, y ) -> monthDocsHref pf (String.left 7 y)) span_ |> Maybe.withDefault "")
-            , kpi "findings" (String.fromInt (List.length findings)) (if List.isEmpty findings then "" else "/#/findings?q=" ++ person.name)
+            , kpi "findings" (String.fromInt (List.length findings)) (if List.isEmpty findings then "" else "/findings/?q=" ++ person.name)
             ]
         , div [ class "grid" ]
             ([ panel "s5" "WHO" "Who is this" []
@@ -690,7 +690,7 @@ viewBetween model ents px py =
                 |> List.take 8
     in
     div [ class "page" ]
-        [ crumbs [ ( "/#/people", "People" ), ( personHref ents px.id, px.name ) ] py.name
+        [ crumbs [ ( "/people/", "People" ), ( personHref ents px.id, px.name ) ] py.name
         , div [ class "pagehead" ] [ h1 [] [ text (px.name ++ " ↔ " ++ py.name) ] ]
         , div [ class "kpis" ]
             [ kpi "shared documents" (String.fromInt (List.length entries)) ""

@@ -1,24 +1,22 @@
 module Route.Index exposing (ActionData, Data, Model, Msg, route)
 
-{-| / : the interactive explorer (dashboard, search, graph, matrix, lanes,
-money, flow, findings, leads, who-talks-to-whom). It stays hash-routed
-(/#/docs?q=…, /#/graph?…), so every old link keeps working; the explorer
-itself lives in Shared so it survives visits to the pre-rendered pages.
+{-| / : the explorer's dashboard (the terminal). The explorer itself lives in
+Shared, so it survives moving to its other pages (Route.SPLAT__, Route.Docs)
+and visits to the pre-rendered ones. Old hash links (/#/graph?org=meta) land
+here, and the explorer moves them to their path.
 -}
 
 import BackendTask exposing (BackendTask)
 import Effect exposing (Effect)
-import Explorer
+import ExplorerShell
 import FatalError exposing (FatalError)
 import Head
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Json.Encode as E
-import Pages.PageUrl
 import PagesMsg exposing (PagesMsg)
 import RouteBuilder exposing (App, StatefulRoute)
 import Shared
-import Url
 import UrlPath exposing (UrlPath)
 import View exposing (View)
 
@@ -27,9 +25,8 @@ type alias Model =
     {}
 
 
-type Msg
-    = Start
-    | FromExplorer Explorer.Msg
+type alias Msg =
+    ExplorerShell.Msg
 
 
 type alias RouteParams =
@@ -60,67 +57,19 @@ route =
 
 init : App Data ActionData RouteParams -> Shared.Model -> ( Model, Effect Msg )
 init _ _ =
-    ( {}, Effect.dispatch Start )
+    ExplorerShell.init
 
 
 update : App Data ActionData RouteParams -> Shared.Model -> Msg -> Model -> ( Model, Effect Msg, Maybe Shared.Msg )
 update app _ msg model =
-    case msg of
-        Start ->
-            ( model
-            , Effect.none
-            , app.url
-                |> Maybe.map Pages.PageUrl.toUrl
-                |> Maybe.map Shared.Boot
-            )
-
-        FromExplorer m ->
-            ( model, Effect.none, Just (Shared.ExplorerMsg m) )
+    ExplorerShell.update app.url msg model
 
 
 view : App Data ActionData RouteParams -> Shared.Model -> Model -> View (PagesMsg Msg)
 view _ shared _ =
-    let
-        doc =
-            Explorer.view shared.explorer
-    in
     { title = "The USAID Files · Search 459 Released Internal Documents"
-    , body =
-        noscript_
-            :: List.map (Html.map (FromExplorer >> PagesMsg.fromMsg)) doc.body
+    , body = ExplorerShell.noscript [ h1 [] [ text "USAID Files Explorer" ] ] :: ExplorerShell.view shared
     }
-
-
-{-| For readers and crawlers without JavaScript: the pre-rendered pages.
--}
-noscript_ : Html msg
-noscript_ =
-    node "noscript"
-        []
-        [ h1 [] [ text "USAID Files Explorer" ]
-        , p []
-            [ text "This explorer needs JavaScript. AI agents and scripts: read "
-            , a [ href "/llms.txt" ] [ text "llms.txt" ]
-            , text " for the data files ("
-            , a [ href "/data/docs.json" ] [ text "docs.json" ]
-            , text ", "
-            , a [ href "/data/entities.json" ] [ text "entities.json" ]
-            , text ", "
-            , a [ href "/data/contexts.json" ] [ text "contexts.json" ]
-            , text ", "
-            , a [ href "/data/texts.json" ] [ text "texts.json" ]
-            , text ") and the URL scheme."
-            ]
-        , p []
-            [ text "Every released document has a static page with its extracted text. "
-            , a [ href "/docs/" ] [ text "Browse all documents" ]
-            , text ", "
-            , a [ href "/docs/#people" ] [ text "people" ]
-            , text ", and "
-            , a [ href "/docs/#organizations" ] [ text "organizations" ]
-            , text "."
-            ]
-        ]
 
 
 head : App Data ActionData RouteParams -> List Head.Tag
