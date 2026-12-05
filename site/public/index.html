@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The USAID Files · Search 459 Released Internal Documents</title>
   <meta name="description" content="Search the full text of 459 internal USAID emails, memos, chat logs and briefings released Nov–Dec 2026 (3,273 pages, OCR'd), plus people, orgs and timelines.">
   <link rel="canonical" href="https://usaidfiles.net/">
@@ -69,6 +69,47 @@
       const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable);
       if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "/" || e.key === ":")) e.preventDefault();
     }, true);
+    // Phones: a table too wide for the screen becomes stacked rows
+    // (data-stack); each cell gets its column name as a label (data-l) for
+    // CSS to show. Elm never sets these attributes, so this only adds them
+    // and leaves Elm's DOM otherwise alone. Runs before paint.
+    (function () {
+      const mq = matchMedia("(max-width: 760px)");
+      const run = () => {
+        if (!mq.matches) { // desktop: plain tables, nothing to do
+          for (const t of document.querySelectorAll("table.t[data-stack]")) t.removeAttribute("data-stack");
+          return;
+        }
+        for (const t of document.querySelectorAll("table.t")) {
+          const head = t.tHead && t.tHead.rows[0];
+          const hs = head ? Array.from(head.cells, th => th.textContent.trim()) : [];
+          for (const body of t.tBodies) for (const tr of body.rows) {
+            const cells = tr.cells;
+            for (let i = 0; i < cells.length; i++) {
+              const l = hs[i] || "";
+              const c = cells[i];
+              if (c.getAttribute("data-l") !== l) c.setAttribute("data-l", l);
+              const blank = !c.textContent.trim() && !c.querySelector("svg, .sw, .meter, img");
+              if (blank !== c.hasAttribute("data-e")) blank ? c.setAttribute("data-e", "") : c.removeAttribute("data-e");
+            }
+          }
+          const sig = location.hash.split("?")[0] + "|" + hs.join("|");
+          if (t.getAttribute("data-sig") === sig) continue;
+          const box = t.closest(".tw") || t.parentElement;
+          if (!box || box.clientWidth === 0) continue; // hidden: decide when shown
+          t.removeAttribute("data-stack");
+          t.setAttribute("data-sig", sig);
+          if (!t.classList.contains("qterms") && t.getBoundingClientRect().width > box.clientWidth + 1)
+            t.setAttribute("data-stack", "");
+        }
+      };
+      new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
+      document.addEventListener("toggle", run, true);
+      mq.addEventListener("change", () => {
+        for (const t of document.querySelectorAll("table.t[data-sig]")) t.removeAttribute("data-sig");
+        run();
+      });
+    })();
   </script>
   <script src="webmcp.js"></script>
 </body>

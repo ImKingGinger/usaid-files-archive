@@ -570,6 +570,47 @@ panel cls code title_ extras body =
         ]
 
 
+{-| "Swipe sideways" under a drawing that scrolls inside its panel on phones.
+-}
+xsHint : Html msg
+xsHint =
+    div [ class "xs-hint" ] [ text "◂ swipe sideways for more ▸" ]
+
+
+{-| A collapsible section for phones: mnemonic code, title and a one-line
+summary that stays visible when closed.
+-}
+fold : String -> String -> String -> Bool -> List (Html msg) -> Html msg
+fold code title_ summaryLine open_ body =
+    details
+        (class "fold"
+            :: (if open_ then
+                    [ attribute "open" "" ]
+
+                else
+                    []
+               )
+        )
+        [ summary []
+            [ span [ class "pnl-code" ] [ text code ]
+            , span [ class "fold-t" ] [ text title_ ]
+            , span [ class "fold-s" ] [ text summaryLine ]
+            ]
+        , div [ class "fold-b" ] body
+        ]
+
+
+{-| A panel on desktop; on phones a folded section with a summary line.
+-}
+panelM : Bool -> String -> String -> String -> ( String, String ) -> List (Html msg) -> List (Html msg) -> Html msg
+panelM mobile cls code title_ ( shortTitle, summaryLine ) extras body =
+    if mobile then
+        fold code shortTitle summaryLine False body
+
+    else
+        panel cls code title_ extras body
+
+
 kpi : String -> String -> String -> Html msg
 kpi label value href_ =
     if href_ == "" then
@@ -762,7 +803,13 @@ the first top org each doc names ("org"); "" = a single series.
 -}
 activity : Model -> Entities -> String -> Filters -> List Doc -> Float -> Html Msg
 activity model ents mode base docs h =
-    activityWith { w = 760, padL = 34, padR = 4 } model ents mode base docs h
+    if model.mobile then
+        -- phones: a narrower drawing so it fits the screen at near 1:1 and
+        -- its labels stay legible
+        activityWith { w = 400, padL = 26, padR = 4 } model ents mode base docs (Basics.max 150 (h * 0.9))
+
+    else
+        activityWith { w = 760, padL = 34, padR = 4 } model ents mode base docs h
 
 
 {-| Shift a "YYYY-MM" month by n months.
@@ -939,7 +986,11 @@ activityWith geo model ents mode base docs h =
                             Nothing
 
                     else if String.endsWith "-01" m then
-                        Just (String.left 4 m)
+                        if model.mobile then
+                            Just ("'" ++ String.slice 2 4 m)
+
+                        else
+                            Just (String.left 4 m)
 
                     else
                         Nothing
@@ -1322,9 +1373,16 @@ swimlanes model lanes =
         empty "Nothing to plot."
 
     else
-        div [ class "lanes" ]
-            [ Svg.svg [ SA.viewBox ("0 0 " ++ f w ++ " " ++ f h), SA.class "chart" ]
-                (List.indexedMap row (List.map2 Tuple.pair lanes allCounts) ++ years)
+        div [ class "lanes-w" ]
+            [ div [ class "lanes xs" ]
+                [ Svg.svg [ SA.viewBox ("0 0 " ++ f w ++ " " ++ f h), SA.class "chart", SA.style "--k:1.1" ]
+                    (List.indexedMap row (List.map2 Tuple.pair lanes allCounts) ++ years)
+                ]
+            , if model.mobile then
+                xsHint
+
+              else
+                text ""
             ]
 
 

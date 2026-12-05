@@ -87,7 +87,7 @@ viewPeople model ents =
             , span [ class "pagesub" ] [ text (String.fromInt (List.length people) ++ " people · names from headers, titles quoted from signatures, org from email domain") ]
             ]
         , div [ class "controls" ]
-            [ input [ type_ "search", placeholder "Filter by name or title (e.g. \"policy\", \"advisor\")…", value model.peopleQuery, onInput SetPeopleQuery, class "grow" ] []
+            [ input [ type_ "search", placeholder (if model.mobile then "Filter by name or title…" else "Filter by name or title (e.g. \"policy\", \"advisor\")…"), value model.peopleQuery, onInput SetPeopleQuery, class "grow" ] []
             , select [ onInput SetPeopleOrg ]
                 (option [ value "" ] [ text "Any organization" ]
                     :: List.map (\o -> option [ value o.id, selected (o.id == model.peopleOrg) ] [ text (o.name ++ " (" ++ String.fromInt (List.length o.people) ++ ")") ]) orgOptions

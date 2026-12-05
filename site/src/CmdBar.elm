@@ -306,7 +306,17 @@ view model =
             , type_ "text"
             , autocomplete False
             , spellcheck False
-            , placeholder "Jump to person, org, doc… or a command: p zakem · org gdi · q trusted partner · between zakem rogers   [/]"
+            , placeholder
+                (if model.mobile then
+                    "People, orgs, docs…"
+
+                 else
+                    "Jump to person, org, doc… or a command: p zakem · org gdi · q trusted partner · between zakem rogers   [/]"
+                )
+            , attribute "inputmode" "search"
+            , attribute "enterkeyhint" "go"
+            , attribute "autocapitalize" "none"
+            , attribute "autocorrect" "off"
             , value model.cmdText
             , onInput CmdInput
             , onFocus (CmdFocus True)
@@ -329,7 +339,16 @@ view model =
                             ]
                     )
                     items
-                    ++ [ li [ class "cmd-foot" ] [ text "↑↓ select · ⏎ open · esc close · tab leaves · verbs: p o d q between net graph m f" ] ]
+                    ++ [ li [ class "cmd-foot" ]
+                            [ text
+                                (if model.mobile then
+                                    "verbs: p o d q between net graph m f"
+
+                                 else
+                                    "↑↓ select · ⏎ open · esc close · tab leaves · verbs: p o d q between net graph m f"
+                                )
+                            ]
+                       ]
                 )
 
           else

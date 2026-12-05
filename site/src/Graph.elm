@@ -1,7 +1,9 @@
-module Graph exposing (Layout, Node, done, emptyLayout, height, init, maxIter, step, width)
+module Graph exposing (Layout, Node, done, emptyLayout, height, init, maxIter, mobileHeight, mobileWidth, step, stepFrame, width)
 
 {-| A small Fruchterman–Reingold layout with a pull toward each community's
-anchor, run a few iterations per animation frame so the page stays live.
+anchor. It is deterministic (hash-seeded start, temperature cooling to 0), and
+the caller runs it off-screen, several iterations per animation frame, showing
+only the settled result.
 -}
 
 import Array exposing (Array)
@@ -19,6 +21,8 @@ type alias Layout =
     , edges : List ( Int, Int, Float )
     , anchors : Dict String ( Float, Float )
     , iter : Int
+    , w : Float
+    , h : Float
     }
 
 
@@ -32,6 +36,18 @@ height =
     820
 
 
+{-| Portrait canvas for phones: taller than wide, so labels stay legible.
+-}
+mobileWidth : Float
+mobileWidth =
+    600
+
+
+mobileHeight : Float
+mobileHeight =
+    860
+
+
 maxIter : Int
 maxIter =
     220
@@ -39,7 +55,7 @@ maxIter =
 
 emptyLayout : Layout
 emptyLayout =
-    { key = "", nodes = Array.empty, pos = Array.empty, edges = [], anchors = Dict.empty, iter = 0 }
+    { key = "", nodes = Array.empty, pos = Array.empty, edges = [], anchors = Dict.empty, iter = 0, w = width, h = height }
 
 
 done : Layout -> Bool
@@ -58,9 +74,21 @@ hash i =
     x - toFloat (floor x)
 
 
-init : String -> List Node -> List ( String, String, Float ) -> Layout
-init key nodes edges =
+init : String -> ( Float, Float ) -> List Node -> List ( String, String, Float ) -> Layout
+init key ( w, h ) nodes edges =
     let
+        -- scale relative to the desktop canvas; portrait canvases spread
+        -- the community anchors vertically instead of horizontally
+        sc =
+            Basics.min w h / height
+
+        ( sx, sy ) =
+            if w >= h then
+                ( 1.3, 1 )
+
+            else
+                ( 1, 1.3 )
+
         arr =
             Array.fromList nodes
 
@@ -78,10 +106,10 @@ init key nodes edges =
             List.length groups
 
         cx =
-            width / 2
+            w / 2
 
         cy =
-            height / 2
+            h / 2
 
         anchors =
             groups
@@ -102,7 +130,7 @@ init key nodes edges =
                                 a =
                                     2 * pi * toFloat i / toFloat (Basics.max 1 (Basics.min 6 (ng - 1))) + toFloat i * 0.37
                             in
-                            ( g, ( cx + ring * 1.3 * cos a, cy + ring * sin a ) )
+                            ( g, ( cx + ring * sc * sx * cos a, cy + ring * sc * sy * sin a ) )
                     )
                 |> Dict.fromList
 
@@ -114,18 +142,53 @@ init key nodes edges =
                             ( ax, ay ) =
                                 Dict.get n.group anchors |> Maybe.withDefault ( cx, cy )
                         in
-                        ( ax + (hash i - 0.5) * 160, ay + (hash (i + 7919) - 0.5) * 160 )
+                        ( ax + (hash i - 0.5) * 160 * sc, ay + (hash (i + 7919) - 0.5) * 160 * sc )
                     )
                 |> Array.fromList
 
         es =
             edges
                 |> List.filterMap
-                    (\( a, b, w ) ->
-                        Maybe.map2 (\i j -> ( i, j, w )) (Dict.get a index) (Dict.get b index)
+                    (\( a, b, wt ) ->
+                        Maybe.map2 (\i j -> ( i, j, wt )) (Dict.get a index) (Dict.get b index)
                     )
     in
-    { key = key, nodes = arr, pos = pos, edges = es, anchors = anchors, iter = 0 }
+    { key = key
+    , nodes = arr
+    , pos = pos
+    , edges = es
+    , anchors = anchors
+    , iter =
+        if List.isEmpty nodes then
+            maxIter
+
+        else
+            0
+    , w = w
+    , h = h
+    }
+
+
+{-| As many iterations as fit one animation frame for this many nodes
+(each costs about n² pair checks).
+-}
+stepFrame : Layout -> Layout
+stepFrame l =
+    let
+        n =
+            Basics.max 1 (Array.length l.pos)
+
+        k =
+            clamp 1 maxIter (400000 // (n * n))
+
+        go i acc =
+            if i <= 0 || done acc then
+                acc
+
+            else
+                go (i - 1) (step acc)
+    in
+    go k l
 
 
 step : Layout -> Layout
@@ -134,8 +197,20 @@ step l =
         n =
             Array.length l.pos
 
+        width_ =
+            l.w
+
+        height_ =
+            l.h
+
         area =
-            width * height
+            width_ * height_
+
+        sc =
+            Basics.min width_ height_ / height
+
+        cutoff =
+            40000 * sc * sc
 
         k =
             sqrt (area / toFloat (Basics.max 1 n)) * 0.42
@@ -143,8 +218,10 @@ step l =
         k2 =
             k * k
 
+        -- cools linearly to exactly 0 on the last iteration, so the
+        -- settled picture does not jitter
         temp =
-            45 * (1 - toFloat l.iter / toFloat maxIter) + 1
+            45 * sc * Basics.max 0 (1 - toFloat (l.iter + 1) / toFloat maxIter)
 
         plist =
             Array.toList l.pos
@@ -162,7 +239,7 @@ step l =
                         d2 =
                             dx * dx + dy * dy
                     in
-                    if d2 < 0.01 || d2 > 40000 then
+                    if d2 < 0.01 || d2 > cutoff then
                         ( fx, fy )
 
                     else
@@ -218,13 +295,13 @@ step l =
                         ( ax, ay ) =
                             Array.get i l.nodes
                                 |> Maybe.andThen (\nd -> Dict.get nd.group l.anchors)
-                                |> Maybe.withDefault ( width / 2, height / 2 )
+                                |> Maybe.withDefault ( width_ / 2, height_ / 2 )
 
                         gx =
-                            fx + (ax - x) * 0.05 + (width / 2 - x) * 0.04
+                            fx + (ax - x) * 0.05 + (width_ / 2 - x) * 0.04
 
                         gy =
-                            fy + (ay - y) * 0.05 + (height / 2 - y) * 0.05
+                            fy + (ay - y) * 0.05 + (height_ / 2 - y) * 0.05
 
                         len =
                             sqrt (gx * gx + gy * gy) + 0.001
@@ -232,8 +309,46 @@ step l =
                         s =
                             Basics.min len temp / len
                     in
-                    ( clamp 20 (width - 20) (x + gx * s), clamp 20 (height - 20) (y + gy * s) )
+                    ( clamp 20 (width_ - 20) (x + gx * s), clamp 20 (height_ - 20) (y + gy * s) )
                 )
                 l.pos
+        iter =
+            l.iter + 1
     in
-    { l | pos = moved, iter = l.iter + 1 }
+    if iter >= maxIter && height_ > width_ then
+        -- portrait (phone) canvas: stretch the settled picture to fill it,
+        -- leaving room on the right for labels
+        { l | pos = fit width_ height_ moved, iter = iter }
+
+    else
+        { l | pos = moved, iter = iter }
+
+
+fit : Float -> Float -> Array ( Float, Float ) -> Array ( Float, Float )
+fit w h pos =
+    let
+        xs =
+            Array.toList (Array.map Tuple.first pos)
+
+        ys =
+            Array.toList (Array.map Tuple.second pos)
+
+        lo l =
+            List.minimum l |> Maybe.withDefault 0
+
+        hi l =
+            List.maximum l |> Maybe.withDefault 1
+
+        ( x0, x1 ) =
+            ( lo xs, hi xs )
+
+        ( y0, y1 ) =
+            ( lo ys, hi ys )
+
+        sx =
+            (w - 24 - 130) / Basics.max 1 (x1 - x0)
+
+        sy =
+            (h - 30 - 30) / Basics.max 1 (y1 - y0)
+    in
+    Array.map (\( x, y ) -> ( 24 + (x - x0) * sx, 30 + (y - y0) * sy )) pos

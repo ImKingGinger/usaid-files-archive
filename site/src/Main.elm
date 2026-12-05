@@ -105,11 +105,16 @@ init flags url key =
       , help = False
       , actMode = "org"
       , layout = Graph.emptyLayout
+      , layoutCache = Dict.empty
       , hoverNode = ""
+      , selNode = ""
+      , pointer = ""
       , mobile = False
       }
     , Cmd.batch
-        [ Http.get { url = "data/docs.json", expect = Http.expectJson GotDocs Data.docsDecoder }
+        [ Task.perform (\vp -> Resized (round vp.viewport.width)) Browser.Dom.getViewport
+        , revealActiveTab route
+        , Http.get { url = "data/docs.json", expect = Http.expectJson GotDocs Data.docsDecoder }
         , Http.get { url = "data/entities.json", expect = Http.expectJson GotEntities Data.entitiesDecoder }
         , Http.get { url = "data/contexts.json", expect = Http.expectJson GotContexts Data.contextsDecoder }
         , Http.get { url = "data/texts.json", expect = Http.expectJson GotTexts Data.textsDecoder }
@@ -133,10 +138,11 @@ subscriptions model =
     Sub.batch
         [ notesChanged NotesReplaced
         , Browser.Events.onKeyDown keyDecoder
+        , Browser.Events.onResize (\w _ -> Resized w)
         , case model.route of
             GraphR _ ->
                 if Graph.done model.layout && model.layout.key /= "" then
-                    -- keep a slow tick so a filter change re-lays out
+                    -- settled; URL changes re-sync it in update
                     Sub.none
 
                 else
@@ -494,7 +500,8 @@ update msg model =
                 )
 
             else
-                ( { model
+                ( syncGraph
+                    { model
                     | route = route
                     , docQuery = docQuery
                     , flash = ""
@@ -505,18 +512,6 @@ update msg model =
                         else
                             ""
                     , cmdSel = 0
-                    , layout =
-                        case route of
-                            GraphR _ ->
-                                -- force a re-layout check on every graph URL change
-                                let
-                                    l =
-                                        model.layout
-                                in
-                                { l | key = "" }
-
-                            _ ->
-                                model.layout
                     , cursor =
                         if samePage then
                             model.cursor
@@ -524,6 +519,13 @@ update msg model =
                         else
                             -1
                     , hoverNode = ""
+                    , selNode =
+                        case route of
+                            GraphR _ ->
+                                model.selNode
+
+                            _ ->
+                                ""
                     , tlFilter =
                         if samePage then
                             model.tlFilter
@@ -538,10 +540,10 @@ update msg model =
                             Set.empty
                   }
                 , if samePage then
-                    Cmd.none
+                    revealActiveTab route
 
                   else
-                    Task.perform (\_ -> NoOp) (Browser.Dom.setViewport 0 0)
+                    Cmd.batch [ Task.perform (\_ -> NoOp) (Browser.Dom.setViewport 0 0), revealActiveTab route ]
                 )
 
         GotDocs (Ok docs) ->
@@ -802,29 +804,79 @@ update msg model =
             ( { model | cursor = i }, Cmd.none )
 
         Tick ->
-            case ( model.route, model.entities ) of
-                ( GraphR q, Loaded ents ) ->
-                    let
-                        ( key, nodes, edges ) =
-                            PViz.graphSpec model ents q
-                    in
-                    if key /= model.layout.key then
-                        ( { model | layout = Graph.init key nodes edges }, Cmd.none )
+            case model.route of
+                GraphR _ ->
+                    if model.layout.key /= "" && not (Graph.done model.layout) then
+                        -- iterate off-screen; only the settled picture is drawn
+                        let
+                            l2 =
+                                Graph.stepFrame model.layout
+                        in
+                        ( { model
+                            | layout = l2
+                            , layoutCache =
+                                if Graph.done l2 then
+                                    Dict.insert l2.key l2 model.layoutCache
 
-                    else if Graph.done model.layout then
-                        ( model, Cmd.none )
+                                else
+                                    model.layoutCache
+                          }
+                        , Cmd.none
+                        )
 
                     else
-                        ( { model | layout = model.layout |> Graph.step |> Graph.step |> Graph.step }, Cmd.none )
+                        ( syncGraph model, Cmd.none )
 
                 _ ->
                     ( model, Cmd.none )
 
         HoverNode id ->
-            ( { model | hoverNode = id }, Cmd.none )
+            if model.pointer == "touch" || model.pointer == "pen" then
+                -- touch browsers emulate mouseover on tap; selection
+                -- is handled by NodeClick instead
+                ( model, Cmd.none )
 
-        Resized _ ->
-            ( model, Cmd.none )
+            else
+                ( { model | hoverNode = id }, Cmd.none )
+
+        NodeClick id ->
+            if model.pointer == "touch" || model.pointer == "pen" then
+                ( { model | selNode = id, hoverNode = "" }, Cmd.none )
+
+            else
+                ( model, Nav.pushUrl model.key (personHref id) )
+
+        SelectNode id ->
+            ( { model | selNode = id, hoverNode = "" }, Cmd.none )
+
+        SetPointer t ->
+            ( { model
+                | pointer = t
+                , hoverNode =
+                    if t == "mouse" then
+                        model.hoverNode
+
+                    else
+                        ""
+              }
+            , Cmd.none
+            )
+
+        Resized w ->
+            let
+                mob =
+                    w <= 760
+
+                l =
+                    model.layout
+            in
+            if mob == model.mobile then
+                ( model, Cmd.none )
+
+            else
+                -- the graph canvas changes shape: look up / build the
+                -- layout for the new one
+                ( syncGraph { model | mobile = mob, layout = { l | key = "" } }, Cmd.none )
 
 
 optResult : Result Http.Error a -> Opt a
@@ -966,7 +1018,7 @@ view model =
             , CmdBar.view model
             , button [ class "helpbtn", onClick ToggleHelp, title "Keyboard shortcuts (?)" ] [ text "?" ]
             ]
-        , nav [ class "tabs" ]
+        , nav [ class "tabs", id "tabs" ]
             [ tab "#/terminal" "t" "Terminal" (isRoute "terminal" model.route)
             , tab "#/docs" "d" "Docs" (isDocs model.route)
             , tab "#/people" "p" "People" (isPeople model.route)
@@ -1011,7 +1063,12 @@ view model =
 
 tab : String -> String -> String -> Bool -> Html Msg
 tab href_ key label active =
-    a [ href href_, classList [ ( "tab", True ), ( "on", active ) ], title ("g " ++ key) ] [ span [ class "tk" ] [ text key ], text label ]
+    a [ href href_, id ("tab-" ++ tabOf_ href_), classList [ ( "tab", True ), ( "on", active ) ], title ("g " ++ key) ] [ span [ class "tk" ] [ text key ], text label ]
+
+
+tabOf_ : String -> String
+tabOf_ href_ =
+    String.dropLeft 2 href_
 
 
 statusOf : Status a -> ( String, String )
@@ -1075,6 +1132,101 @@ statusItem2 label tip ( v, cls ) =
 statusItem : String -> ( String, String ) -> Html msg
 statusItem label ( v, cls ) =
     span [ class ("sb-item " ++ cls), title (label ++ ": " ++ v) ] [ span [ class "sb-dot" ] [], text label, span [ class "sb-v" ] [ text v ] ]
+
+
+{-| Make model.layout match the graph route's people: reuse it when the spec
+is unchanged, take a finished layout from the cache, or start a new one
+(which Tick then iterates). Waits for analysis.json, whose weights and
+communities decide who is shown.
+-}
+syncGraph : Model -> Model
+syncGraph model =
+    case ( model.route, model.entities, model.docs ) of
+        ( GraphR q, Loaded ents, Loaded _ ) ->
+            if model.analysisFile == Pending then
+                model
+
+            else
+                let
+                    ( key0, nodes, edges ) =
+                        PViz.graphSpec model ents q
+
+                    key =
+                        key0
+                            ++ (if model.mobile then
+                                    "|m"
+
+                                else
+                                    "|d"
+                               )
+                in
+                if key == model.layout.key then
+                    model
+
+                else
+                    case Dict.get key model.layoutCache of
+                        Just cached ->
+                            { model | layout = cached }
+
+                        Nothing ->
+                            { model | layout = Graph.init key (graphDims model) nodes edges }
+
+        _ ->
+            model
+
+
+graphDims : Model -> ( Float, Float )
+graphDims model =
+    if model.mobile then
+        ( Graph.mobileWidth, Graph.mobileHeight )
+
+    else
+        ( Graph.width, Graph.height )
+
+
+{-| Scroll the (horizontally scrolling, on phones) tab strip so the active
+tab is in view.
+-}
+revealActiveTab : Route -> Cmd Msg
+revealActiveTab route =
+    Task.map2 Tuple.pair (Browser.Dom.getElement ("tab-" ++ tabOf route)) (Browser.Dom.getViewportOf "tabs")
+        |> Task.andThen
+            (\( el, nav ) ->
+                let
+                    left =
+                        el.element.x + nav.viewport.x
+
+                    target =
+                        left - (nav.viewport.width - el.element.width) / 2
+                in
+                if nav.scene.width <= nav.viewport.width + 1 then
+                    Task.succeed ()
+
+                else
+                    Browser.Dom.setViewportOf "tabs" (Basics.max 0 target) 0
+            )
+        |> Task.attempt (\_ -> NoOp)
+
+
+tabOf : Route -> String
+tabOf r =
+    if isDocs r then
+        "docs"
+
+    else if isPeople r then
+        "people"
+
+    else if isOrgs r then
+        "orgs"
+
+    else if isNetwork r then
+        "network"
+
+    else if r == MoneyR then
+        "money"
+
+    else
+        routeKind r
 
 
 helpOverlay : Html Msg

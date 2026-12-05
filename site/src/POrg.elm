@@ -61,7 +61,7 @@ viewOrgs model ents =
             , span [ class "pagesub" ] [ text (String.fromInt (List.length orgs) ++ " orgs · from email domains plus a curated list matched by name in the text · federal = USAspending prime awards: USAID + State + Other federal = Federal total") ]
             ]
         , div [ class "controls" ]
-            [ input [ type_ "search", placeholder "Filter by name, domain or kind (e.g. \"contractor\")…", value model.orgQuery, onInput SetOrgQuery, class "grow" ] []
+            [ input [ type_ "search", placeholder (if model.mobile then "Filter by name, domain, kind…" else "Filter by name, domain or kind (e.g. \"contractor\")…"), value model.orgQuery, onInput SetOrgQuery, class "grow" ] []
             , span [ class "hint" ] [ text "j/k move · ⏎ open" ]
             ]
         , panel "flush" "ORGS" "Directory" [ span [ class "prov" ] [ text "entities.json + orgs.json" ] ]

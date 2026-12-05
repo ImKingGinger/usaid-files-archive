@@ -174,7 +174,39 @@ viewFindings model ents q =
                       else
                         span [ class "src none" ] [ text "no claim URL" ]
                     ]
-                , div [ class "fcols" ]
+                , if model.mobile then
+                    -- phones: claim + status up front, the rest one tap away
+                    div [ class "fbody-m" ]
+                        [ p [ class "claim" ] [ text fd.claim ]
+                        , details
+                            (class "fold fmore"
+                                :: (if qget "id" q == fd.id then
+                                        [ attribute "open" "" ]
+
+                                    else
+                                        []
+                                   )
+                            )
+                            [ summary [] [ span [ class "fold-t" ] [ text ("Analysis & evidence · " ++ plural (List.length fd.evidence) "doc") ] ]
+                            , div [ class "fold-b" ]
+                                [ div [ class "k" ] [ text "OUR ANALYSIS" ]
+                                , p [] [ text fd.analysis ]
+                                , div [ class "chips" ]
+                                    (List.map (personChipId model ents) fd.people
+                                        ++ List.map (orgChipId ents) fd.orgs
+                                    )
+                                , div [ class "k" ] [ text ("EVIDENCE · " ++ String.fromInt (List.length fd.evidence) ++ " CITED") ]
+                                , if List.isEmpty fd.evidence then
+                                    empty "No documents cited."
+
+                                  else
+                                    div [] (List.map evidenceRow fd.evidence)
+                                ]
+                            ]
+                        ]
+
+                  else
+                  div [ class "fcols" ]
                     [ div [ class "fclaim" ]
                         [ div [ class "k" ] [ text "CLAIM" ]
                         , p [ class "claim" ] [ text fd.claim ]
@@ -204,7 +236,7 @@ viewFindings model ents q =
         , case model.findings of
             Have _ ->
                 div []
-                    [ div [ class "kpis" ]
+                    [ div [ class "kpis m-hide" ]
                         (kpiT "external claims checked" (String.fromInt (List.length externalClaims)) "Claims made by others (on X, in the news) checked against the documents" "#/findings?kind=external"
                             :: kpiT "own leads" (String.fromInt (List.length ownLeads)) "Leads this archive's own analysis turned up (who: this archive); not claims by anyone else" "#/findings?kind=new_lead"
                             :: List.map
@@ -224,7 +256,26 @@ viewFindings model ents q =
                                 statusKeys
                         )
                     , statusBar
-                    , div [ class "controls" ]
+                    , if model.mobile then
+                        let
+                            pick k opts =
+                                select [ onInput (\v -> ReplaceUrl (qWith k v)), class ("sel-" ++ k) ]
+                                    (List.map (\( v, lbl ) -> option [ value v, selected (qget k q == v) ] [ text lbl ]) opts)
+                        in
+                        div [ class "controls fctl-m" ]
+                            [ input [ type_ "search", placeholder "Filter claims, people, orgs…", value (qget "q" q), onInput (\v -> ReplaceUrl (qWith "q" v)), class "grow" ] []
+                            , pick "status" (( "", "Any status" ) :: List.map (\st -> ( st, Tuple.first (statusLabel st) ++ " · " ++ String.fromInt (Dict.get st byStatus |> Maybe.withDefault 0) )) statusKeys)
+                            , pick "kind" (( "", "All kinds" ) :: List.map (\( k, c ) -> ( k, String.replace "_" " " k ++ " · " ++ String.fromInt c )) kinds)
+                            , pick "topic" (( "", "Any topic" ) :: List.map (\( t, c ) -> ( t, t ++ " · " ++ String.fromInt c )) topics)
+                            , if Dict.isEmpty q then
+                                text ""
+
+                              else
+                                a [ href "#/findings", class "clear btn" ] [ text "× clear" ]
+                            ]
+
+                      else
+                      div [ class "controls" ]
                         [ input [ type_ "search", placeholder "Filter claims, people, orgs…", value (qget "q" q), onInput (\v -> ReplaceUrl (qWith "q" v)), class "grow" ] []
                         , div [ class "seg-group" ]
                             (segLink (qWith "status" "") (qget "status" q == "") "Any status"
@@ -242,14 +293,30 @@ viewFindings model ents q =
                         ]
                     , div [ class "grid" ]
                         [ div [ class "s9" ]
-                            [ p [ class "count" ] [ text (String.fromInt (List.length shown) ++ " shown · j/k move · ⏎ opens the first cited document") ]
+                            [ p [ class "count" ]
+                                [ text
+                                    (String.fromInt (List.length shown)
+                                        ++ (if model.mobile then
+                                                " shown · tap “Analysis & evidence” to expand"
+
+                                            else
+                                                " shown · j/k move · ⏎ opens the first cited document"
+                                           )
+                                    )
+                                ]
                             , if List.isEmpty shown then
                                 empty "No findings match."
 
                               else
                                 div [] (List.indexedMap card shown)
                             ]
-                        , div [ class "s3 stack" ]
+                        , if model.mobile then
+                            -- topics are in the filter row above; the status
+                            -- key repeats what the chips say
+                            text ""
+
+                          else
+                          div [ class "s3 stack" ]
                             [ panel "" "TOP" "Topics" []
                                 [ div [ class "bars" ]
                                     (List.map
@@ -314,7 +381,31 @@ leadItem model ents full i l =
             , span [ class "tag" ] [ text l.kind ]
             , a [ href (leadHref l), class "lead-t" ] [ text l.title ]
             ]
-        , if full then
+        , if full && model.mobile then
+            -- phones: one line of detail, the rest one tap away
+            details [ class "fold fmore" ]
+                [ summary [] [ span [ class "fold-t" ] [ text (clip 90 l.detail) ] ]
+                , div [ class "fold-b" ]
+                    [ p [ class "lead-d" ] [ text l.detail ]
+                    , div [ class "chips" ]
+                        (List.map (personChipId model ents) l.people
+                            ++ List.map (orgChipId ents) l.orgs
+                            ++ List.map
+                                (\d ->
+                                    a [ href (docHref d), class "evd", title (Dict.get d model.docIndex |> Maybe.map .title |> Maybe.withDefault d) ] [ text d ]
+                                )
+                                (List.take 8 l.evidence)
+                            ++ (if List.length l.evidence > 8 then
+                                    [ span [ class "muted small" ] [ text ("+" ++ String.fromInt (List.length l.evidence - 8) ++ " docs") ] ]
+
+                                else
+                                    []
+                               )
+                        )
+                    ]
+                ]
+
+          else if full then
             div []
                 [ p [ class "lead-d" ] [ text l.detail ]
                 , div [ class "chips" ]
@@ -423,15 +514,29 @@ viewLeads model ents q =
                 ]
             ]
         , div [ class "grid" ]
-            [ panel "s7 scroll tall" "LEAD" ("Leads · " ++ String.fromInt (List.length leads)) [ sourceTag model "leads" ]
+            [ panel
+                (if model.mobile then
+                    "s7"
+
+                 else
+                    "s7 scroll tall"
+                )
+                "LEAD"
+                ("Leads · " ++ String.fromInt (List.length leads))
+                [ sourceTag model "leads" ]
                 (if List.isEmpty leads then
                     [ empty "No leads." ]
+
+                 else if model.mobile && not (Set.member "leads-all" model.showAll) && List.length leads > 15 then
+                    -- phones: no scroll-in-scroll; the first 15, then a button
+                    List.indexedMap (leadItem model ents True) (List.take 15 leads)
+                        ++ [ button [ class "more", onClick (ShowAll "leads-all") ] [ text ("Show all " ++ String.fromInt (List.length leads)) ] ]
 
                  else
                     List.indexedMap (leadItem model ents True) leads
                 )
             , div [ class "s5 stack" ]
-                [ panel "flush scroll tall" "SPK" "Activity spikes (z-score vs. 2021–24 baseline)" [ sourceTag model "spikes" ]
+                [ panelM model.mobile "flush scroll tall" "SPK" "Activity spikes (z-score vs. 2021–24 baseline)" ( "Spikes", String.fromInt (List.length spikes) ++ " months that stand out" ) [ sourceTag model "spikes" ]
                     [ tbl [ tht "Month", tht "Entity", thn "Docs", thn "z", th [] [] ]
                         (List.map
                             (\s ->
@@ -447,7 +552,7 @@ viewLeads model ents q =
                         )
                     ]
                 ]
-            , panel "s6 flush" "BRKR" "Brokers: who connects otherwise separate groups" [ sourceTag model "brokers" ]
+            , panelM model.mobile "s6 flush" "BRKR" "Brokers: who connects otherwise separate groups" ( "Brokers", "who connects separate groups" ) [ sourceTag model "brokers" ]
                 [ tbl [ tht "Person", thn "Betweenness", thn "Orgs", tht "Bridges" ]
                     (List.map
                         (\b ->
@@ -461,7 +566,7 @@ viewLeads model ents q =
                         (List.take 25 an.brokers)
                     )
                 ]
-            , panel "s6 flush" "EXT" "External bridges: outsiders with USAID contacts" [ sourceTag model "external_bridges" ]
+            , panelM model.mobile "s6 flush" "EXT" "External bridges: outsiders with USAID contacts" ( "Bridges", "outsiders with USAID contacts" ) [ sourceTag model "external_bridges" ]
                 [ tbl [ tht "Person", tht "Org", thn "USAID contacts", thn "Docs" ]
                     (List.map
                         (\b ->
@@ -482,7 +587,7 @@ viewLeads model ents q =
                         (List.take 25 an.bridges)
                     )
                 ]
-            , panel "s6 flush" "TERM" "Watchlist terms · docs per month, 2021–24" [ sourceTag model "term_series" ]
+            , panelM model.mobile "s6 flush" "TERM" "Watchlist terms · docs per month, 2021–24" ( "Watchlist", "terms · docs per month" ) [ sourceTag model "term_series" ]
                 (if Dict.isEmpty an.termSeries then
                     [ empty
                         (if model.texts == Loading then
@@ -522,7 +627,7 @@ viewLeads model ents q =
                         )
                     ]
                 )
-            , panel "s6 flush" "TOPT" "Top terms" [ sourceTag model "terms" ]
+            , panelM model.mobile "s6 flush" "TOPT" "Top terms" ( "Top terms", "overall and by quarter" ) [ sourceTag model "terms" ]
                 (if List.isEmpty an.termsOverall && Dict.isEmpty an.termsByQuarter then
                     [ awaiting "data/analysis.json" model.analysisFile ]
 
@@ -560,7 +665,7 @@ viewLeads model ents q =
                             ]
                     ]
                 )
-            , panel "s6 flush" "LIFT" "Org co-occurrence lift (≥3 docs)" [ sourceTag model "org_cooccurrence" ]
+            , panelM model.mobile "s6 flush" "LIFT" "Org co-occurrence lift (≥3 docs)" ( "Lift", "org pairs named together (≥3 docs)" ) [ sourceTag model "org_cooccurrence" ]
                 [ tbl [ tht "Org A", tht "Org B", thn "Docs", thn "Lift" ]
                     (an.cooc
                         |> List.filter (\c -> c.docs >= 3)
@@ -577,7 +682,7 @@ viewLeads model ents q =
                             )
                     )
                 ]
-            , panel "s6 flush" "COMM" "Communities" [ sourceTag model "communities" ]
+            , panelM model.mobile "s6 flush" "COMM" "Communities" ( "Communities", String.fromInt (List.length an.communities) ++ " clusters" ) [ sourceTag model "communities" ]
                 [ tbl [ tht "Community", thn "Size", tht "Top orgs", tht "Top terms" ]
                     (List.map
                         (\c ->

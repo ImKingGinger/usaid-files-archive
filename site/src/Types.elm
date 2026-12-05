@@ -396,7 +396,10 @@ type alias Model =
 
     -- graph
     , layout : Graph.Layout
+    , layoutCache : Dict String Graph.Layout
     , hoverNode : String
+    , selNode : String
+    , pointer : String
     , mobile : Bool
     }
 
@@ -456,4 +459,7 @@ type Msg
     | SetCursor Int
     | Tick
     | HoverNode String
+    | NodeClick String
+    | SelectNode String
+    | SetPointer String
     | Resized Int
