@@ -28,7 +28,7 @@ Machine-readable text of the internal USAID records the U.S. government publishe
 
 ## Explorer site (Elm)
 
-A local browser for the archive. For any person or organization it shows:
+The public explorer is [https://usaidfiles.net/](https://usaidfiles.net/). For any person or organization it shows:
 - who they are, with titles quoted from the documents
 - when they were active
 - who they dealt with
@@ -76,4 +76,4 @@ Notes on the research:
 ### For AI agents
 
 - **WebMCP**: `site/public/webmcp.js` registers 14 tools with `document.modelContext` (falling back to `navigator.modelContext`): search (AND / "phrase" / OR / -exclude, whole words), read or search within a document, person and org profiles with sourced background, relationships (person, person + org, org + org), findings, leads, trends, money overview with shared funders and interlocks, navigate the UI, and read or record notes. They're also callable as `window.usaidExplorer.call(name, args)`.
-- **No browser**: `site/public/llms.txt` documents the JSON data files and URL scheme for agents that only fetch URLs.
+- **No browser**: [llms.txt](https://usaidfiles.net/llms.txt) (`site/public/llms.txt`) documents the JSON data files and URL scheme for agents that only fetch URLs.
