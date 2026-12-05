@@ -57,6 +57,7 @@ Needs Python 3 and Elm 0.19.2. Pipeline (run by `site/build.sh`):
 |---|---|---|
 | `scripts/build_data.py` | docs, entities, contexts, texts JSON | about 20 s |
 | `scripts/analyze.py` | `analysis.json`, `usaid.sqlite` | network metrics, communities, spikes, term trends, ranked leads, an FTS5 database; about 10 s |
+| `scripts/prerender_pages.py` | `doc/`, `person/`, `org/`, `docs/`, `sitemap.xml`, `404.html` | crawlable HTML for every document plus enriched people and orgs; stdlib only |
 | `scripts/enrich_orgs.py` | `data/enriched/orgs.json` | USAspending awards, 990s, funders, lobbying, leaders and interlocks, each with a source; `--offline` rebuilds from cache |
 | `scripts/enrich_people.py` | `data/enriched/people.json` | public professional background only |
 | `scripts/check_data.py`, `scripts/check_orgs.py` | — | regression checks |

@@ -451,6 +451,20 @@ gTarget k =
             Nothing
 
 
+{-| Crawlable HTML is served at these paths. The hash router must not swallow the click. -}
+isStaticPage : Url -> Bool
+isStaticPage url =
+    let
+        path =
+            url.path
+    in
+    path == "/docs"
+        || String.startsWith "/docs/" path
+        || String.startsWith "/doc/" path
+        || String.startsWith "/person/" path
+        || String.startsWith "/org/" path
+
+
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
@@ -458,7 +472,12 @@ update msg model =
             ( model, Cmd.none )
 
         LinkClicked (Browser.Internal url) ->
-            ( model, Nav.pushUrl model.key (Url.toString url) )
+            -- /doc/, /person/, /org/ and /docs/ are static HTML, not hash routes.
+            if isStaticPage url then
+                ( model, Nav.load (Url.toString url) )
+
+            else
+                ( model, Nav.pushUrl model.key (Url.toString url) )
 
         LinkClicked (Browser.External href) ->
             ( model, Nav.load href )
@@ -1050,6 +1069,7 @@ view model =
               else
                 text ""
             , span [ class "sb-hint" ] [ text "/ command · j k ⏎ · g+key jump · ? help" ]
+            , a [ href "/docs/", class "sb-hint", title "Static page for every document" ] [ text "all documents" ]
             , a [ href "llms.txt", class "sb-hint" ] [ text "llms.txt" ]
             ]
         , if model.help then

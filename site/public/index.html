@@ -3,6 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-31612W4W8F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-31612W4W8F');
+  </script>
+  <script>
+    // Routes are hashes (#/doc/…), and pushState does not fire hashchange.
+    // Enhanced measurement records history changes without the fragment, so
+    // send page_view with the hash included. Search-box edits stay on the
+    // same hash path and are debounced; a new route is sent on the next frame,
+    // after Elm has updated document.title.
+    (function () {
+      var lastSent = location.href;
+      var timer = 0;
+      function pathKey(href) {
+        try {
+          var u = new URL(href, location.origin);
+          var hash = u.hash || "";
+          var q = hash.indexOf("?");
+          return u.pathname + (q === -1 ? hash : hash.slice(0, q));
+        } catch (e) {
+          return href;
+        }
+      }
+      function send() {
+        var href = location.href;
+        if (href === lastSent || typeof gtag !== "function") return;
+        lastSent = href;
+        gtag("event", "page_view", {
+          page_title: document.title,
+          page_location: href,
+          page_path: location.pathname + location.search + location.hash
+        });
+      }
+      function schedule() {
+        var href = location.href;
+        if (href === lastSent) return;
+        var immediate = pathKey(href) !== pathKey(lastSent);
+        clearTimeout(timer);
+        var fire = function () { requestAnimationFrame(function () { setTimeout(send, 0); }); };
+        if (immediate) fire();
+        else timer = setTimeout(fire, 400);
+      }
+      ["pushState", "replaceState"].forEach(function (name) {
+        var orig = history[name];
+        history[name] = function () {
+          var result = orig.apply(this, arguments);
+          schedule();
+          return result;
+        };
+      });
+      window.addEventListener("popstate", schedule);
+      window.addEventListener("hashchange", schedule);
+    })();
+  </script>
   <title>The USAID Files · Search 459 Released Internal Documents</title>
   <meta name="description" content="Search the full text of 459 internal USAID emails, memos, chat logs and briefings released Nov–Dec 2026 (3,273 pages, OCR'd), plus people, orgs and timelines.">
   <link rel="canonical" href="https://usaidfiles.net/">
@@ -53,7 +110,16 @@
     <p>This explorer needs JavaScript. AI agents and scripts: read <a href="llms.txt">llms.txt</a> for the data files
       (<a href="data/docs.json">docs.json</a>, <a href="data/entities.json">entities.json</a>,
       <a href="data/contexts.json">contexts.json</a>, <a href="data/texts.json">texts.json</a>) and the URL scheme.</p>
+    <p>Every released document has a static page with its extracted text.
+      <a href="/docs/">Browse all documents</a>,
+      <a href="/docs/#people">people</a>, and
+      <a href="/docs/#organizations">organizations</a>.</p>
   </noscript>
+  <footer class="statusbar" id="static-index">
+    <span class="sb-item"><span class="sb-dot"></span><span>archive</span></span>
+    <span class="sb-grow"></span>
+    <a href="/docs/">All documents</a>
+  </footer>
   <script src="elm.js"></script>
   <script>
     const KEY = "usaid-explorer-notes";
