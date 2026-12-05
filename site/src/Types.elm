@@ -358,6 +358,8 @@ optToMaybe o =
 type alias Model =
     { key : Nav.Key
     , route : Route
+    , viewPath : String -- the page part of the URL (no ?query), for analytics
+    , sentPath : String -- the last viewPath reported as a page view
     , docs : Status (List Doc)
     , docIndex : Dict String Doc
     , docOrder : List String

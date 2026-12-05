@@ -8,57 +8,8 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-31612W4W8F');
-  </script>
-  <script>
-    // Routes are hashes (#/doc/…), and pushState does not fire hashchange.
-    // Enhanced measurement records history changes without the fragment, so
-    // send page_view with the hash included. Search-box edits stay on the
-    // same hash path and are debounced; a new route is sent on the next frame,
-    // after Elm has updated document.title.
-    (function () {
-      var lastSent = location.href;
-      var timer = 0;
-      function pathKey(href) {
-        try {
-          var u = new URL(href, location.origin);
-          var hash = u.hash || "";
-          var q = hash.indexOf("?");
-          return u.pathname + (q === -1 ? hash : hash.slice(0, q));
-        } catch (e) {
-          return href;
-        }
-      }
-      function send() {
-        var href = location.href;
-        if (href === lastSent || typeof gtag !== "function") return;
-        lastSent = href;
-        gtag("event", "page_view", {
-          page_title: document.title,
-          page_location: href,
-          page_path: location.pathname + location.search + location.hash
-        });
-      }
-      function schedule() {
-        var href = location.href;
-        if (href === lastSent) return;
-        var immediate = pathKey(href) !== pathKey(lastSent);
-        clearTimeout(timer);
-        var fire = function () { requestAnimationFrame(function () { setTimeout(send, 0); }); };
-        if (immediate) fire();
-        else timer = setTimeout(fire, 400);
-      }
-      ["pushState", "replaceState"].forEach(function (name) {
-        var orig = history[name];
-        history[name] = function () {
-          var result = orig.apply(this, arguments);
-          schedule();
-          return result;
-        };
-      });
-      window.addEventListener("popstate", schedule);
-      window.addEventListener("hashchange", schedule);
-    })();
+    // The Elm app reports each page it shows (pageView port, below), so no automatic page_view here.
+    gtag('config', 'G-31612W4W8F', { send_page_view: false });
   </script>
   <title>The USAID Files · Search 459 Released Internal Documents</title>
   <meta name="description" content="Search the full text of 459 internal USAID emails, memos, chat logs and briefings released Nov–Dec 2026 (3,273 pages, OCR'd), plus people, orgs and timelines.">
@@ -127,6 +78,11 @@
     try { notes = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { notes = {}; }
     const app = Elm.Main.init({ flags: notes });
     app.ports.saveNotes.subscribe(v => localStorage.setItem(KEY, JSON.stringify(v)));
+    // One GA4 page_view per page the app shows; Elm decides what counts as a new page.
+    app.ports.pageView.subscribe(p => {
+      if (typeof gtag === "function")
+        gtag("event", "page_view", { page_path: p.path, page_title: p.title, page_location: location.href });
+    });
     window.__usaidApp = app;
     // Keep "/" and ":" (command-bar hotkeys) from being typed into the bar
     // as it gains focus. Elm still receives the keydown.

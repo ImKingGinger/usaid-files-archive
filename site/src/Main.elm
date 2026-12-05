@@ -41,6 +41,10 @@ port saveNotes : E.Value -> Cmd msg
 port notesChanged : (D.Value -> msg) -> Sub msg
 
 
+{-| One page view per page visited; index.html forwards it to GA4. -}
+port pageView : { path : String, title : String } -> Cmd msg
+
+
 
 -- MAIN
 
@@ -65,6 +69,8 @@ init flags url key =
     in
     ( { key = key
       , route = route
+      , viewPath = pagePath url
+      , sentPath = ""
       , docs = Loading
       , docIndex = Dict.empty
       , docOrder = []
@@ -467,6 +473,58 @@ isStaticPage url =
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
+    updateRoute msg model |> trackPageView
+
+
+{-| Report a page view once the user is on a new page and its title is known.
+
+Runs after every update, so it covers navigation (`UrlChanged`) and the first
+load alike, and it waits for the data a deep link's title depends on. Typing in
+the search box only changes the query string, so it is not a new page.
+
+-}
+trackPageView : ( Model, Cmd Msg ) -> ( Model, Cmd Msg )
+trackPageView ( model, cmd ) =
+    if model.viewPath /= model.sentPath && titleReady model then
+        ( { model | sentPath = model.viewPath }
+        , Cmd.batch [ cmd, pageView { path = model.viewPath, title = pageTitle model ++ "The USAID Files" } ]
+        )
+
+    else
+        ( model, cmd )
+
+
+titleReady : Model -> Bool
+titleReady model =
+    let
+        settled s =
+            case s of
+                Loading ->
+                    False
+
+                _ ->
+                    True
+    in
+    settled model.entities && settled model.docs
+
+
+{-| "/#/doc/batch-2-001" from ".../#/doc/batch-2-001?x=y"; in-page anchors keep the page they are on. -}
+pagePath : Url -> String
+pagePath url =
+    case url.fragment of
+        Just fr ->
+            if String.startsWith "/" fr then
+                url.path ++ "#" ++ (String.split "?" fr |> List.head |> Maybe.withDefault fr)
+
+            else
+                url.path
+
+        Nothing ->
+            url.path
+
+
+updateRoute : Msg -> Model -> ( Model, Cmd Msg )
+updateRoute msg model =
     case msg of
         NoOp ->
             ( model, Cmd.none )
@@ -522,6 +580,7 @@ update msg model =
                 ( syncGraph
                     { model
                     | route = route
+                    , viewPath = pagePath url
                     , docQuery = docQuery
                     , flash = ""
                     , cmdText =
