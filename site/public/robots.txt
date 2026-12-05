@@ -1,0 +1,7 @@
+# Crawlers only read robots.txt at the host root
+# (https://imkingginger.github.io/robots.txt). This copy lives on a project-page
+# subpath, so it does not control crawling. It documents the sitemap and allows
+# everything if the site is later served from a host root.
+User-agent: *
+Allow: /
+Sitemap: https://imkingginger.github.io/usaid-files-archive/sitemap.xml
