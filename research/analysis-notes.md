@@ -8,7 +8,7 @@ A spike or a term count shows volume, not intent. Read the document and cite the
 
     python3 scripts/analyze.py              # ~8 s; writes analysis.json + usaid.sqlite
     python3 scripts/analyze.py --no-sqlite  # JSON only
-    site/build.sh                           # build_data.py -> analyze.py -> elm make
+    site/build.sh                           # build_data.py -> analyze.py -> page_index.py -> elm-pages build
     USAID_ENRICHED_DIR=/dir python3 scripts/analyze.py   # test with other enrichment files
 
 The script rebuilds everything from scratch on each run. Missing enrichment files are skipped with a log line.

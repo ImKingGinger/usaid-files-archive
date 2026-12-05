@@ -1,5 +1,11 @@
 elm-stuff/
-public/elm.js
 public/data/*
 !public/data/enriched/
 public/data/enriched/_cache/
+# Written by scripts/page_index.py during site/build.sh
+gen/
+public/sitemap.xml
+# elm-pages / npm
+node_modules/
+dist/
+.elm-pages/

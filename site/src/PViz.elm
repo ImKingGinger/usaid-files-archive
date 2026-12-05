@@ -375,7 +375,7 @@ viewGraph model ents q =
                 |> List.take 14
                 |> List.map
                     (\c ->
-                        a [ class "bar-row", href (withQ "#/graph" (Dict.fromList [ ( "comm", c.id ) ])) ]
+                        a [ class "bar-row", href (withQ "/#/graph" (Dict.fromList [ ( "comm", c.id ) ])) ]
                             [ span [ class "bl" ] [ swatch (communityColor model c.id), text (clip 30 c.label) ]
                             , span [ class "bn" ] [ text (String.fromInt c.size) ]
                             ]
@@ -386,7 +386,7 @@ viewGraph model ents q =
                 |> (::) "usaid"
                 |> List.map
                     (\o ->
-                        a [ classList [ ( "chip", True ), ( "on", qget "org" q == o ) ], href (withQ "#/graph" (Dict.fromList [ ( "org", o ), ( "color", qget "color" q ) ])) ]
+                        a [ classList [ ( "chip", True ), ( "on", qget "org" q == o ) ], href (withQ "/#/graph" (Dict.fromList [ ( "org", o ), ( "color", qget "color" q ) ])) ]
                             [ swatch (catColor (orgCat ents o)), text (orgName ents o) ]
                     )
 
@@ -414,7 +414,7 @@ viewGraph model ents q =
                         , div [ class "small" ] [ text (String.fromInt (Set.size hoverNbrs) ++ " contacts · " ++ String.fromInt (docCount p) ++ " docs") ]
                         , if model.selNode == p.id then
                             div [ class "gsel-b" ]
-                                [ a [ href (personHref p.id), class "btn primary" ] [ text ("Open " ++ p.name ++ " →") ]
+                                [ a [ href (personHref ents p.id), class "btn primary" ] [ text ("Open " ++ p.name ++ " →") ]
                                 , div [ class "k" ] [ text "CONTACTS (SHARED HEADERS)" ]
                                 , div [ class "chips" ]
                                     (contacts
@@ -425,7 +425,7 @@ viewGraph model ents q =
                                                     button [ class "chip", onClick (SelectNode cid) ] [ text (personName ents cid ++ " · " ++ String.fromInt c) ]
 
                                                 else
-                                                    a [ class "chip", href (personHref cid) ] [ text (personName ents cid ++ " · " ++ String.fromInt c) ]
+                                                    a [ class "chip", href (personHref ents cid) ] [ text (personName ents cid ++ " · " ++ String.fromInt c) ]
                                             )
                                     )
                                 ]
@@ -441,7 +441,7 @@ viewGraph model ents q =
                         ]
 
         qWith k v =
-            withQ "#/graph" (Dict.insert k v q)
+            withQ "/#/graph" (Dict.insert k v q)
 
         progress =
             if model.analysisFile == Pending then
@@ -528,7 +528,7 @@ viewGraph model ents q =
                 , segLink (qWith "n" "all") (qget "n" q == "all") "All"
                 ]
             , if qget "org" q /= "" || qget "comm" q /= "" then
-                a [ href "#/graph", class "clear" ] [ text "× clear filter" ]
+                a [ href "/#/graph", class "clear" ] [ text "× clear filter" ]
 
               else
                 text ""
@@ -681,7 +681,7 @@ matrixSvg model ents mode allOrgIds compact =
 
         cell r a c b =
             if a == b then
-                Svg.g [ SE.onClick (GoTo (orgHref a)), SA.class "mc" ]
+                Svg.g [ SE.onClick (GoTo (orgHref ents a)), SA.class "mc" ]
                     [ Svg.title [] [ Svg.text (orgName ents a ++ ": " ++ String.fromInt (Dict.get a single |> Maybe.withDefault 0) ++ " docs of its own") ]
                     , Svg.rect [ SA.x (f (lbl + toFloat c * cs)), SA.y (f (lbl + toFloat r * cs)), SA.width (f (cs - 1)), SA.height (f (cs - 1)), SA.class "diag" ] []
                     , if mode == "cooc" && not compact then
@@ -750,7 +750,7 @@ matrixSvg model ents mode allOrgIds compact =
         rowLabels =
             List.indexedMap
                 (\r a ->
-                    Svg.g [ SE.onClick (GoTo (orgHref a)), SA.class "ml" ]
+                    Svg.g [ SE.onClick (GoTo (orgHref ents a)), SA.class "ml" ]
                         [ Svg.rect [ SA.x "0", SA.y (f (lbl + toFloat r * cs + cs / 2 - 3.5)), SA.width "6", SA.height "6", SA.fill (catColor (orgCat ents a)) ] []
                         , Svg.text_ [ SA.x "9", SA.y (f (lbl + toFloat r * cs + cs / 2 + 3)), SA.class "axl lbl" ] [ Svg.text (clip (if compact then 13 else 22) (orgName ents a)) ]
                         ]
@@ -767,7 +767,7 @@ matrixSvg model ents mode allOrgIds compact =
                         y =
                             lbl - 4
                     in
-                    Svg.g [ SE.onClick (GoTo (orgHref a)), SA.class "ml" ]
+                    Svg.g [ SE.onClick (GoTo (orgHref ents a)), SA.class "ml" ]
                         [ Svg.text_ [ SA.x (f x), SA.y (f y), SA.transform ("rotate(-60 " ++ f x ++ " " ++ f y ++ ")"), SA.class "axl lbl" ] [ Svg.text (clip (if compact then 13 else 22) (orgName ents a)) ] ]
                 )
                 orgIds
@@ -783,7 +783,7 @@ matrixSvg model ents mode allOrgIds compact =
 -}
 orgMini : Entities -> String -> Html Msg
 orgMini ents oid =
-    a [ href (orgHref oid), title (orgName ents oid) ] [ swatch (catColor (orgCat ents oid)), text (" " ++ clip 22 (orgName ents oid)) ]
+    a [ href (orgHref ents oid), title (orgName ents oid) ] [ swatch (catColor (orgCat ents oid)), text (" " ++ clip 22 (orgName ents oid)) ]
 
 
 uniqL : List comparable -> List comparable
@@ -809,7 +809,7 @@ viewMatrix model ents q =
             ents.orgs |> Dict.values |> List.sortBy (\o -> negate (List.length o.docs)) |> List.take n |> List.map .id
 
         qWith k v =
-            withQ "#/matrix" (Dict.insert k v q)
+            withQ "/#/matrix" (Dict.insert k v q)
 
         topLift =
             model.an.cooc
@@ -913,7 +913,7 @@ viewTimelinePage model ents q =
                                 { id = p.id
                                 , label = p.name
                                 , color = catColor (personCat ents p)
-                                , href = personHref p.id
+                                , href = personHref ents p.id
                                 , docs = docsFor model (Data.allDocs p)
                                 , cellHref = monthDocsHref { emptyFilters | person = p.id }
                                 }
@@ -948,9 +948,9 @@ viewTimelinePage model ents q =
                                 { id = c.id
                                 , label = c.label
                                 , color = communityColor model c.id
-                                , href = "#/graph?comm=" ++ c.id
+                                , href = "/#/graph?comm=" ++ c.id
                                 , docs = docsFor model ids
-                                , cellHref = \m -> "#/graph?comm=" ++ c.id ++ "&m=" ++ m
+                                , cellHref = \m -> "/#/graph?comm=" ++ c.id ++ "&m=" ++ m
                                 }
                             )
 
@@ -958,7 +958,7 @@ viewTimelinePage model ents q =
                     chosenOrgs |> List.map (\o -> orgLane ents emptyFilters o (List.filter (\d -> List.member o d.orgs) docs))
 
         qWith k v =
-            withQ "#/timeline" (Dict.insert k v q)
+            withQ "/#/timeline" (Dict.insert k v q)
     in
     div [ class "page" ]
         [ div [ class "pagehead" ]
@@ -1436,7 +1436,7 @@ orgFlow model ents orgIds sqrtScale h =
                                 FlowNode fn lbl (funderHref ents fn) (funderKindColor kd)
                             )
                     )
-                        ++ [ FlowNode "~other" "Other funders" "#/flow" otherColor ]
+                        ++ [ FlowNode "~other" "Other funders" "/#/flow" otherColor ]
 
                 undisclosed =
                     parts |> List.concatMap (\( _, pt ) -> pt.undisclosed)
@@ -1470,10 +1470,10 @@ orgFlow model ents orgIds sqrtScale h =
                         |> List.concatMap (\( o, pt ) -> pt.federal |> List.filter (\( _, v ) -> v > 0) |> List.map (\( ag, v ) -> ( ag, o, v )))
 
                 right =
-                    rightFlows |> List.map (\( ag, _, _ ) -> ag) |> uniqL |> List.map (\ag -> FlowNode ag ag "#/flow" (agencyColor ag))
+                    rightFlows |> List.map (\( ag, _, _ ) -> ag) |> uniqL |> List.map (\ag -> FlowNode ag ag "/#/flow" (agencyColor ag))
 
                 mid =
-                    withData |> List.map (\( o, _ ) -> FlowNode o (orgName ents o) (orgHref o) (catColor (orgCat ents o)))
+                    withData |> List.map (\( o, _ ) -> FlowNode o (orgName ents o) (orgHref ents o) (catColor (orgCat ents o)))
             in
             if List.isEmpty leftFlows && List.isEmpty rightFlows then
                 empty "No funder or federal-award amounts recorded for these organizations yet."
@@ -1576,10 +1576,10 @@ funderHref : Entities -> String -> String
 funderHref ents fn =
     case Ui.resolveOrg ents (String.split "@" fn |> List.head |> Maybe.withDefault fn) of
         Just o ->
-            orgHref o.id
+            orgHref ents o.id
 
         Nothing ->
-            "#/flow"
+            "/#/flow"
 
 
 viewFlow : Model -> Entities -> Q -> Html Msg
@@ -1634,7 +1634,7 @@ viewFlow model ents q =
                     []
 
         qWith k v =
-            withQ "#/flow" (Dict.insert k v q)
+            withQ "/#/flow" (Dict.insert k v q)
 
         cell pick e =
             Money.federalCell money pick (Just e)

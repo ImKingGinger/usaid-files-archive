@@ -174,37 +174,37 @@ view model ents docs =
     in
     div [ class "page terminal" ]
         [ div [ class "kpis" ]
-            [ kpi "documents" (thousands (List.length docs)) "#/docs"
-            , kpi "pages" (thousands totalPages) "#/docs?sort=pages"
-            , kpi "words" (fixed 1 (toFloat totalWords / 1.0e6) ++ "M") "#/docs"
-            , kpi "people" (thousands (Dict.size ents.people)) "#/people"
-            , kpi "organizations" (thousands (Dict.size ents.orgs)) "#/orgs"
-            , kpi "header links" (thousands (List.length ents.edges)) "#/graph"
-            , kpiT "date span" (Maybe.map (\( a, b ) -> String.left 4 a ++ "–" ++ String.slice 2 4 b) span_ |> Maybe.withDefault "—") (Maybe.map (\( a, b ) -> "Dated documents run from " ++ prettyDate a ++ " to " ++ prettyDate b) span_ |> Maybe.withDefault "") "#/timeline"
+            [ kpi "documents" (thousands (List.length docs)) "/#/docs"
+            , kpi "pages" (thousands totalPages) "/#/docs?sort=pages"
+            , kpi "words" (fixed 1 (toFloat totalWords / 1.0e6) ++ "M") "/#/docs"
+            , kpi "people" (thousands (Dict.size ents.people)) "/#/people"
+            , kpi "organizations" (thousands (Dict.size ents.orgs)) "/#/orgs"
+            , kpi "header links" (thousands (List.length ents.edges)) "/#/graph"
+            , kpiT "date span" (Maybe.map (\( a, b ) -> String.left 4 a ++ "–" ++ String.slice 2 4 b) span_ |> Maybe.withDefault "—") (Maybe.map (\( a, b ) -> "Dated documents run from " ++ prettyDate a ++ " to " ++ prettyDate b) span_ |> Maybe.withDefault "") "/#/timeline"
             , kpi "undated" (String.fromInt (List.length undated)) "#undated"
-            , kpi "claims checked (ext.)" (if model.findings == Pending then "…" else String.fromInt (List.length externalClaims)) "#/findings?kind=external"
-            , kpi "own leads" (if model.findings == Pending then "…" else String.fromInt (List.length ownLeads)) "#/findings?kind=new_lead"
-            , kpi "✓ replicated" (String.fromInt (Dict.get "replicated" byStatus |> Maybe.withDefault 0)) "#/findings?status=replicated"
-            , kpi "✕ not supported" (String.fromInt (Dict.get "not" byStatus |> Maybe.withDefault 0)) "#/findings?status=not"
-            , kpi "leads" (String.fromInt (List.length an.leads)) "#/leads"
+            , kpi "claims checked (ext.)" (if model.findings == Pending then "…" else String.fromInt (List.length externalClaims)) "/#/findings?kind=external"
+            , kpi "own leads" (if model.findings == Pending then "…" else String.fromInt (List.length ownLeads)) "/#/findings?kind=new_lead"
+            , kpi "✓ replicated" (String.fromInt (Dict.get "replicated" byStatus |> Maybe.withDefault 0)) "/#/findings?status=replicated"
+            , kpi "✕ not supported" (String.fromInt (Dict.get "not" byStatus |> Maybe.withDefault 0)) "/#/findings?status=not"
+            , kpi "leads" (String.fromInt (List.length an.leads)) "/#/leads"
             ]
         , div [ class "grid" ]
             [ panel "s8" "ACTV" "Documents per month"
                 [ div [ class "seg-group" ] [ modeBtn "org" "by org", modeBtn "type" "by type", modeBtn "" "total" ] ]
                 [ activity model ents model.actMode emptyFilters docs 200 ]
-            , panel "s4 scroll short" "LEAD" "Leads" [ sourceTag model "leads", a [ href "#/leads", class "hint" ] [ text "all →" ] ]
+            , panel "s4 scroll short" "LEAD" "Leads" [ sourceTag model "leads", a [ href "/#/leads", class "hint" ] [ text "all →" ] ]
                 (if List.isEmpty leads then
                     [ empty "No leads yet." ]
 
                  else
                     List.indexedMap (PFind.leadItem model ents False) leads
                 )
-            , panel "s4 flush" "ORGS" "Top organizations" [ a [ href "#/orgs", class "hint" ] [ text "all →" ] ]
+            , panel "s4 flush" "ORGS" "Top organizations" [ a [ href "/#/orgs", class "hint" ] [ text "all →" ] ]
                 [ tbl [ tht "Org", thn "Docs", th [] [], tht "'21–'24" ]
                     (List.map
                         (\o ->
                             tr []
-                                [ td [ class "nm" ] [ swatch (catColor o.category), a [ href (orgHref o.id) ] [ text (clip 24 o.name) ] ]
+                                [ td [ class "nm" ] [ swatch (catColor o.category), a [ href (orgHref ents o.id) ] [ text (clip 24 o.name) ] ]
                                 , tdn [ numLink (docsHref { emptyFilters | org = o.id, sort = "date-asc" }) (String.fromInt (List.length o.docs)) ]
                                 , td [ class "mcell" ] [ Chart.meter (toFloat (List.length o.docs)) maxOrg ]
                                 , td [] [ Chart.spark 60 13 (qSpark o.docs) ]
@@ -213,12 +213,12 @@ view model ents docs =
                         topOrgs
                     )
                 ]
-            , panel "s4 flush" "PPL" "Most-present people" [ a [ href "#/people", class "hint" ] [ text "all →" ] ]
+            , panel "s4 flush" "PPL" "Most-present people" [ a [ href "/#/people", class "hint" ] [ text "all →" ] ]
                 [ tbl [ tht "Person", thn "Docs", th [] [], thn "Ctc" ]
                     (List.map
                         (\p ->
                             tr []
-                                [ td [ class "nm" ] [ swatch (catColor (personCat ents p)), a [ href (personHref p.id), title (mainTitle p |> Maybe.withDefault "") ] [ text (clip 22 p.name) ] ]
+                                [ td [ class "nm" ] [ swatch (catColor (personCat ents p)), a [ href (personHref ents p.id), title (mainTitle p |> Maybe.withDefault "") ] [ text (clip 22 p.name) ] ]
                                 , tdn [ numLink (docsHref { emptyFilters | person = p.id, sort = "date-asc" }) (String.fromInt (docCount p)) ]
                                 , td [ class "mcell" ] [ Chart.meter (toFloat (docCount p)) maxP ]
                                 , tdn [ text (metricOf model p.id |> Maybe.map (.degree >> round >> String.fromInt) |> Maybe.withDefault "") ]
@@ -227,9 +227,9 @@ view model ents docs =
                         topPeople
                     )
                 ]
-            , panel "s4" "MTRX" "Org × org co-mentions" [ a [ href "#/matrix", class "hint" ] [ text "full →" ] ]
+            , panel "s4" "MTRX" "Org × org co-mentions" [ a [ href "/#/matrix", class "hint" ] [ text "full →" ] ]
                 [ PViz.matrixSvg model ents "cooc" matrixOrgs True ]
-            , panel "s4 scroll" "FIND" "Findings feed" [ a [ href "#/findings", class "hint" ] [ text "all →" ] ]
+            , panel "s4 scroll" "FIND" "Findings feed" [ a [ href "/#/findings", class "hint" ] [ text "all →" ] ]
                 (case model.findings of
                     Have fs ->
                         if List.isEmpty fs then
@@ -247,7 +247,7 @@ view model ents docs =
                                                             ( lbl, cls ) =
                                                                 statusLabel s
                                                         in
-                                                        a [ href ("#/findings?status=" ++ s), class ("sb-seg " ++ cls), style "width" (String.fromFloat (100 * toFloat c / toFloat (Basics.max 1 (List.length externalClaims))) ++ "%"), title (lbl ++ ": " ++ String.fromInt c) ] [ text (String.fromInt c) ]
+                                                        a [ href ("/#/findings?status=" ++ s), class ("sb-seg " ++ cls), style "width" (String.fromFloat (100 * toFloat c / toFloat (Basics.max 1 (List.length externalClaims))) ++ "%"), title (lbl ++ ": " ++ String.fromInt c) ] [ text (String.fromInt c) ]
                                                     )
                                         )
                                 )
@@ -255,7 +255,7 @@ view model ents docs =
                                     (\fd ->
                                         div [ class "fline" ]
                                             [ statusChip fd.status
-                                            , a [ href ("#/findings?id=" ++ fd.id), title fd.claim ] [ text (clip 110 fd.claim) ]
+                                            , a [ href ("/#/findings?id=" ++ fd.id), title fd.claim ] [ text (clip 110 fd.claim) ]
                                             ]
                                     )
                                     (List.take 30 fs)
@@ -303,7 +303,7 @@ view model ents docs =
                         )
                     ]
                 ]
-            , panel "s4" "MNY" "Money vs. attention" [ a [ href "#/flow", class "hint" ] [ text "flow →" ] ]
+            , panel "s4" "MNY" "Money vs. attention" [ a [ href "/#/flow", class "hint" ] [ text "flow →" ] ]
                 (if List.isEmpty mpts then
                     [ case model.eOrgs of
                         Have _ ->
@@ -327,7 +327,7 @@ view model ents docs =
                                     , x = m.federal
                                     , y = toFloat m.docs
                                     , color = catColor (orgCat ents m.org)
-                                    , href = orgHref m.org
+                                    , href = orgHref ents m.org
                                     , labelled = List.member m.org trendOutliers
                                     }
                                 )
@@ -338,7 +338,7 @@ view model ents docs =
                         (List.map
                             (\m ->
                                 tr []
-                                    [ td [] [ a [ href (orgHref m.org) ] [ text (clip 22 (orgName ents m.org)) ] ]
+                                    [ td [] [ a [ href (orgHref ents m.org) ] [ text (clip 22 (orgName ents m.org)) ] ]
                                     , tdn [ text (money m.usaid) ]
                                     , tdn [ text (money m.federal) ]
                                     , tdn [ numLink (docsHref { emptyFilters | org = m.org }) (String.fromInt m.docs) ]
@@ -348,7 +348,7 @@ view model ents docs =
                         )
                     ]
                 )
-            , panel "s4 flush" "SPK" "Spikes" [ sourceTag model "spikes", a [ href "#/leads", class "hint" ] [ text "all →" ] ]
+            , panel "s4 flush" "SPK" "Spikes" [ sourceTag model "spikes", a [ href "/#/leads", class "hint" ] [ text "all →" ] ]
                 [ tbl [ tht "Month", tht "Who", thn "Docs", thn "z" ]
                     (List.map
                         (\s ->
@@ -370,10 +370,10 @@ view model ents docs =
                                 [ td [ class "date" ] [ a [ href h ] [ text s.month ] ]
                                 , td [ class "clipcell" ]
                                     [ if s.kind == "person" then
-                                        a [ href (personHref pid) ] [ text (personName ents pid) ]
+                                        a [ href (personHref ents pid) ] [ text (personName ents pid) ]
 
                                       else if s.kind == "org" then
-                                        a [ href (orgHref s.entity) ] [ text (orgName ents s.entity) ]
+                                        a [ href (orgHref ents s.entity) ] [ text (orgName ents s.entity) ]
 
                                       else
                                         a [ href h ] [ text ("“" ++ s.entity ++ "”") ]
@@ -398,13 +398,13 @@ view model ents docs =
                         (List.take 12 an.bridges)
                     )
                 ]
-            , panel "s4 flush" "COMM" "Communities · who clusters together" [ sourceTag model "communities", a [ href "#/graph", class "hint" ] [ text "graph →" ] ]
+            , panel "s4 flush" "COMM" "Communities · who clusters together" [ sourceTag model "communities", a [ href "/#/graph", class "hint" ] [ text "graph →" ] ]
                 [ tbl [ th [] [], tht "Community", thn "People", tht "Distinctive orgs" ]
                     (List.map
                         (\c ->
                             tr [ title (communityTip c) ]
                                 [ td [] [ swatch (communityColor model c.id) ]
-                                , td [ class "clipcell" ] [ a [ href ("#/graph?comm=" ++ c.id) ] [ text c.label ] ]
+                                , td [ class "clipcell" ] [ a [ href ("/#/graph?comm=" ++ c.id) ] [ text c.label ] ]
                                 , tdn [ text (String.fromInt c.size) ]
                                 , td [ class "small clipcell" ] [ text (c.topOrgs |> List.take 3 |> List.map (orgName ents) |> String.join ", ") ]
                                 ]
@@ -412,11 +412,11 @@ view model ents docs =
                         (List.take 13 an.communities)
                     )
                 ]
-            , panel "s12" "LANE" "Top organizations · by month" [ a [ href "#/timeline", class "hint" ] [ text "full →" ] ]
+            , panel "s12" "LANE" "Top organizations · by month" [ a [ href "/#/timeline", class "hint" ] [ text "full →" ] ]
                 [ swimlanes model (List.map (\o -> orgLane ents emptyFilters o (List.filter (\d -> List.member o d.orgs) docs)) (List.map .id (List.take 12 topOrgs))) ]
-            , panel "s6 flush" "RCNT" "Latest dated documents" [ a [ href "#/docs", class "hint" ] [ text "all →" ] ]
+            , panel "s6 flush" "RCNT" "Latest dated documents" [ a [ href "/#/docs", class "hint" ] [ text "all →" ] ]
                 [ tbl [ tht "Date", th [] [], tht "Title", thn "Pp" ] (List.map docRow recent) ]
-            , panel "s6 flush" "UNDT" ("Undated documents · " ++ String.fromInt (List.length undated)) [ a [ href "#/docs?sort=title", class "hint" ] [ text "all →" ] ]
+            , panel "s6 flush" "UNDT" ("Undated documents · " ++ String.fromInt (List.length undated)) [ a [ href "/#/docs?sort=title", class "hint" ] [ text "all →" ] ]
                 [ div [ id "undated" ] []
                 , tbl [ tht "Date", th [] [], tht "Title", thn "Pp" ] (List.map docRow (List.take 14 (List.sortBy (.pages >> negate) undated)))
                 ]

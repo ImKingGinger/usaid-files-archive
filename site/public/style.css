@@ -49,6 +49,8 @@ header.top {
 .brand:hover { text-decoration: none; }
 .stamp { font: 700 12px var(--mono); letter-spacing: .14em; color: var(--amber); border: 1px solid var(--amber); padding: 2px 6px; }
 .brand-sub { font: 10.5px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
+a.crawl-link { margin-left: auto; font: 10.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dim); white-space: nowrap; }
+a.crawl-link:hover { color: var(--amber); text-decoration: none; }
 .helpbtn { margin-left: auto; width: 28px; height: 28px; padding: 0; font: 700 13px var(--mono); }
 
 .cmd { position: relative; flex: 1 1 auto; max-width: 980px; display: flex; align-items: center; height: 28px; background: #0b0e11; border: 1px solid #343d47; }
@@ -101,6 +103,7 @@ main { padding: 10px 12px 44px; min-height: calc(100vh - 80px); }
 .page { max-width: 1880px; margin: 0 auto; }
 .pagehead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0 8px; }
 .pagehead h1 { display: flex; align-items: center; gap: 8px; font: 600 20px/1.2 var(--sans); color: var(--ink-hi); letter-spacing: -.01em; }
+.page.static .pagehead h1 { display: block; white-space: normal; overflow-wrap: anywhere; }
 .pagehead h1 .sw { width: 11px; height: 11px; }
 .pagesub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--dim); font-size: 12px; }
 .crumbs { font: 10.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-top: 2px; }

@@ -1,11 +1,13 @@
-module PDocs exposing (filteredDocs, neighbors, viewDoc, viewDocs)
+module PDocs exposing (citingFindings, filteredDocs, neighbors, relatedDocs, viewDoc, viewDocs)
 
 import Data exposing (Doc, Entities)
-import Dict
+import Dict exposing (Dict)
+import Enriched
 import Chart
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Html.Events exposing (..)
+import Json.Decode
 import Search
 import Set
 import Types exposing (..)
@@ -213,7 +215,7 @@ viewDocs model ents docs f =
 
                   else
                     text ""
-                , a [ href "#/docs", class "clear" ] [ text "Clear all" ]
+                , a [ href "/#/docs", class "clear" ] [ text "Clear all" ]
                 ]
 
           else
@@ -244,7 +246,8 @@ viewDocs model ents docs f =
                                         [ td [ class "date" ] [ text (orDash d.date) ]
                                         , td [] [ span [ class "ty" ] [ swatch (typeColor d.type_), text d.type_ ] ]
                                         , td [ class "ttl" ]
-                                            [ a [ href (docHref d.id), class "title" ] (if String.length q >= 2 then Search.highlight query d.title else [ text d.title ])
+                                            [ -- the row opens the document too; keep the click to one history entry
+                                              a [ href (docHref d.id), class "title", stopPropagationOn "click" (Json.Decode.succeed ( SetHighlight (String.trim model.docQuery), True )) ] (if String.length q >= 2 then Search.highlight query d.title else [ text d.title ])
                                             , span [ class "docid" ] [ text d.id ]
                                             , if String.length q >= 2 && Search.firstHit query (String.toLower d.title) == Nothing then
                                                 case Search.snippet query (Dict.get d.id model.lowerTexts |> Maybe.withDefault "") (textOf model d.id) of
@@ -363,22 +366,10 @@ viewDoc model ents d =
                     text ""
 
         citing =
-            findingsList model |> List.filter (\fd -> List.any (\e -> e.doc == d.id || e.doc == d.sourceUrl) fd.evidence)
+            citingFindings (findingsList model) d
 
         related =
-            model.docIndex
-                |> Dict.values
-                |> List.filter (\x -> x.id /= d.id)
-                |> List.map
-                    (\x ->
-                        ( x
-                        , List.length (List.filter (\p -> List.member p d.people) x.people) * 2
-                            + List.length (List.filter (\o -> o /= "usaid" && List.member o d.orgs) x.orgs)
-                        )
-                    )
-                |> List.filter (\( _, s ) -> s >= 3)
-                |> List.sortBy (Tuple.second >> negate)
-                |> List.take 8
+            relatedDocs model.docIndex d
 
         peopleBody =
             [ group "Sent" d.from
@@ -392,14 +383,14 @@ viewDoc model ents d =
             ]
 
         orgsBody =
-            [ div [ class "chips" ] (List.filterMap (\oid -> Dict.get oid ents.orgs |> Maybe.map orgChip) d.orgs) ]
+            [ div [ class "chips" ] (List.filterMap (\oid -> Dict.get oid ents.orgs |> Maybe.map (orgChip ents)) d.orgs) ]
 
         citingBody =
             List.map
                 (\fd ->
                     div [ class "fmini" ]
                         [ statusChip fd.status
-                        , a [ href ("#/findings?id=" ++ fd.id) ] [ text (clip 140 fd.claim) ]
+                        , a [ href ("/#/findings?id=" ++ fd.id) ] [ text (clip 140 fd.claim) ]
                         , div [] (List.filter (\e -> e.doc == d.id && e.quote /= "") fd.evidence |> List.map (\e -> blockquote [] [ text e.quote ]))
                         ]
                 )
@@ -485,7 +476,7 @@ viewDoc model ents d =
                     span [ class "btn off" ] [ text lbl ]
 
         header_ =
-            [ crumbs [ ( "#/docs", "Documents" ) ] d.id
+            [ crumbs [ ( "/#/docs", "Documents" ) ] d.id
             , div [ class "pagehead" ]
                 [ h1 [] [ text d.title ] ]
             , div [ class "metaline" ]
@@ -553,3 +544,29 @@ viewDoc model ents d =
                     ]
                ]
         )
+
+
+{-| Findings whose evidence cites this document.
+-}
+citingFindings : List Enriched.Finding -> Doc -> List Enriched.Finding
+citingFindings findings d =
+    findings |> List.filter (\fd -> List.any (\e -> e.doc == d.id || e.doc == d.sourceUrl) fd.evidence)
+
+
+{-| Up to 8 documents sharing the most people (x2) and non-USAID orgs.
+-}
+relatedDocs : Dict String Doc -> Doc -> List ( Doc, Int )
+relatedDocs docIndex d =
+    docIndex
+        |> Dict.values
+        |> List.filter (\x -> x.id /= d.id)
+        |> List.map
+            (\x ->
+                ( x
+                , List.length (List.filter (\p -> List.member p d.people) x.people) * 2
+                    + List.length (List.filter (\o -> o /= "usaid" && List.member o d.orgs) x.orgs)
+                )
+            )
+        |> List.filter (\( _, s ) -> s >= 3)
+        |> List.sortBy (Tuple.second >> negate)
+        |> List.take 8

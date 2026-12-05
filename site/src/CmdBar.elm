@@ -13,6 +13,7 @@ import Html.Events exposing (..)
 import Json.Decode as D
 import Types exposing (..)
 import Ui
+import Url
 
 
 type alias Item =
@@ -21,18 +22,18 @@ type alias Item =
 
 pages : List ( List String, String, String )
 pages =
-    [ ( [ "terminal", "home", "dash" ], "Terminal dashboard", "#/terminal" )
-    , ( [ "docs", "documents", "search" ], "Documents", "#/docs" )
-    , ( [ "people", "persons" ], "People", "#/people" )
-    , ( [ "orgs", "organizations" ], "Organizations", "#/orgs" )
-    , ( [ "graph", "network graph", "force" ], "Network graph", "#/graph" )
-    , ( [ "matrix", "heatmap", "adjacency" ], "Org × org matrix", "#/matrix" )
-    , ( [ "timeline", "swimlanes", "lanes" ], "Org swimlane timeline", "#/timeline" )
-    , ( [ "flow", "sankey", "money flow" ], "Flow: funders → orgs ← federal awards (Sankey)", "#/flow" )
-    , ( [ "findings", "claims", "fact check" ], "Findings: claims vs. evidence", "#/findings" )
-    , ( [ "leads", "analysis", "spikes", "brokers" ], "Leads & analysis", "#/leads" )
-    , ( [ "network", "who talks", "pairs" ], "Who talks to whom (tables)", "#/network" )
-    , ( [ "money", "notes", "money trail", "funders", "interlocks", "notebook", "board" ], "Money: shared funders, board interlocks, notebook", "#/money" )
+    [ ( [ "terminal", "home", "dash" ], "Terminal dashboard", "/#/terminal" )
+    , ( [ "docs", "documents", "search" ], "Documents", "/#/docs" )
+    , ( [ "people", "persons" ], "People", "/#/people" )
+    , ( [ "orgs", "organizations" ], "Organizations", "/#/orgs" )
+    , ( [ "graph", "network graph", "force" ], "Network graph", "/#/graph" )
+    , ( [ "matrix", "heatmap", "adjacency" ], "Org × org matrix", "/#/matrix" )
+    , ( [ "timeline", "swimlanes", "lanes" ], "Org swimlane timeline", "/#/timeline" )
+    , ( [ "flow", "sankey", "money flow" ], "Flow: funders → orgs ← federal awards (Sankey)", "/#/flow" )
+    , ( [ "findings", "claims", "fact check" ], "Findings: claims vs. evidence", "/#/findings" )
+    , ( [ "leads", "analysis", "spikes", "brokers" ], "Leads & analysis", "/#/leads" )
+    , ( [ "network", "who talks", "pairs" ], "Who talks to whom (tables)", "/#/network" )
+    , ( [ "money", "notes", "money trail", "funders", "interlocks", "notebook", "board" ], "Money: shared funders, board interlocks, notebook", "/#/money" )
     , ( [ "help", "keys", "shortcuts" ], "Keyboard shortcuts & commands", "!help" )
     , ( [ "reload", "refresh" ], "Reload enrichment files", "!reload" )
     ]
@@ -55,7 +56,7 @@ personItems ents q =
                             Item "PER"
                                 p.name
                                 ((Data.orgOf ents p |> Maybe.map .name |> Maybe.withDefault "") ++ " · " ++ String.fromInt (Ui.docCount p) ++ " docs")
-                                (personHref p.id)
+                                (personHref ents p.id)
                                 (s + Basics.min 40 (Ui.docCount p))
                         )
             )
@@ -77,7 +78,7 @@ orgItems ents q =
                 top
                     |> Maybe.map
                         (\s ->
-                            Item "ORG" o.name (Data.categoryLabel o.category ++ " · " ++ String.fromInt (List.length o.docs) ++ " docs") (orgHref o.id) (s + 15 + Basics.min 40 (List.length o.docs))
+                            Item "ORG" o.name (Data.categoryLabel o.category ++ " · " ++ String.fromInt (List.length o.docs) ++ " docs") (orgHref ents o.id) (s + 15 + Basics.min 40 (List.length o.docs))
                         )
             )
 
@@ -163,9 +164,40 @@ withScore s it =
     { it | score = s }
 
 
-idOf : String -> String -> String
-idOf prefix href_ =
-    String.dropLeft (String.length prefix) href_
+{-| The person or org id behind an item's href: "/#/person/<id>" in the
+explorer, or "/person/<slug>/" for someone with a pre-rendered page.
+-}
+idOf : Entities -> String -> String -> String
+idOf ents kind href_ =
+    let
+        explorerPrefix =
+            "/#/" ++ kind ++ "/"
+
+        slugs =
+            if kind == "person" then
+                ents.slugs.people
+
+            else
+                ents.slugs.orgs
+    in
+    if String.startsWith explorerPrefix href_ then
+        String.dropLeft (String.length explorerPrefix) href_ |> Url.percentDecode |> Maybe.withDefault href_
+
+    else
+        let
+            slug =
+                href_ |> String.dropLeft (String.length kind + 2) |> String.replace "/" ""
+        in
+        Dict.foldl
+            (\id s acc ->
+                if s == slug then
+                    id
+
+                else
+                    acc
+            )
+            slug
+            slugs
 
 
 suggestions : Model -> List Item
@@ -228,7 +260,7 @@ suggestions model =
             else if List.member verb [ "between", "bw", "b", "pp" ] && List.length restWords >= 2 then
                 case twoWay (personItems ents) restWords of
                     Just ( x, y ) ->
-                        [ Item "PAIR" (x.label ++ " ↔ " ++ y.label) "everything the two share, with quotes" (betweenHref (idOf "#/person/" x.href) (idOf "#/person/" y.href)) 10000 ]
+                        [ Item "PAIR" (x.label ++ " ↔ " ++ y.label) "everything the two share, with quotes" (betweenHref (idOf ents "person" x.href) (idOf ents "person" y.href)) 10000 ]
 
                     Nothing ->
                         []
@@ -236,21 +268,21 @@ suggestions model =
             else if List.member verb [ "net", "pair", "oo", "orgs" ] && List.length restWords >= 2 then
                 case twoWay (orgItems ents) restWords of
                     Just ( x, y ) ->
-                        [ Item "PAIR" (x.label ++ " ↔ " ++ y.label) "all person-to-person contacts between the two orgs" (pairHref (idOf "#/org/" x.href) (idOf "#/org/" y.href)) 10000
-                        , Item "DOC" (x.label ++ " + " ++ y.label ++ " named together") "documents naming both" (docsHref { emptyFilters | org = idOf "#/org/" x.href, org2 = idOf "#/org/" y.href, sort = "date-asc" }) 9000
+                        [ Item "PAIR" (x.label ++ " ↔ " ++ y.label) "all person-to-person contacts between the two orgs" (pairHref (idOf ents "org" x.href) (idOf ents "org" y.href)) 10000
+                        , Item "DOC" (x.label ++ " + " ++ y.label ++ " named together") "documents naming both" (docsHref { emptyFilters | org = idOf ents "org" x.href, org2 = idOf ents "org" y.href, sort = "date-asc" }) 9000
                         ]
 
                     Nothing ->
                         []
 
             else if List.member verb [ "graph", "g" ] && rest /= "" then
-                best 6 (orgItems ents rest) |> List.map (\o -> { o | kind = "CMD", label = "Graph filtered to " ++ o.label, href = "#/graph?org=" ++ idOf "#/org/" o.href })
+                best 6 (orgItems ents rest) |> List.map (\o -> { o | kind = "CMD", label = "Graph filtered to " ++ o.label, href = "/#/graph?org=" ++ idOf ents "org" o.href })
 
             else if List.member verb [ "m", "month" ] && String.length rest >= 7 then
                 [ Item "QRY" ("Documents in " ++ Ui.prettyDate rest) "" (monthDocsHref emptyFilters (String.left 7 rest)) 10000 ]
 
             else if List.member verb [ "f", "findings" ] && rest /= "" then
-                [ Item "CMD" ("Findings matching \"" ++ rest ++ "\"") "" ("#/findings?q=" ++ rest) 10000 ]
+                [ Item "CMD" ("Findings matching \"" ++ rest ++ "\"") "" ("/#/findings?q=" ++ rest) 10000 ]
 
             else
                 (pageItems raw ++ personItems ents raw ++ orgItems ents raw ++ docItems docs raw)
