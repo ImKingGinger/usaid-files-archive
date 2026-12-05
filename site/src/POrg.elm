@@ -587,7 +587,7 @@ viewOrg model ents _ o =
                             ]
                     )
                     spikes
-                    ++ List.map (\l -> div [ class "lead-mini" ] [ span [ class "tag" ] [ text l.kind ], a [ href ("/#/leads?id=" ++ l.id) ] [ text l.title ] ]) leads
+                    ++ List.map (\l -> div [ class "lead-mini" ] [ span [ class "tag" ] [ text l.kind ], a [ href ("/leads/?id=" ++ l.id) ] [ text l.title ] ]) leads
                 )
 
         coPanel sp =
@@ -676,7 +676,7 @@ viewOrg model ents _ o =
                 ]
     in
     div [ class "page" ]
-        [ crumbs [ ( "/#/orgs", "Organizations" ) ] o.name
+        [ crumbs [ ( "/orgs/", "Organizations" ) ] o.name
         , div [ class "pagehead" ]
             [ h1 [] [ swatch (catColor o.category), text o.name ]
             , span [ class "pagesub" ]
@@ -713,7 +713,7 @@ viewOrg model ents _ o =
                             [ kpi "USAID" (money sp.usaid) "#awards"
                             , kpi "State" (money sp.state) "#awards"
                             , kpi "Other federal" (money sp.other) "#awards"
-                            , kpiT "federal total" (money sp.total) "USAspending prime awards: USAID + State + Other federal. The same figure as #/orgs and #/flow." "#awards"
+                            , kpiT "federal total" (money sp.total) "USAspending prime awards: USAID + State + Other federal. The same figure as /orgs/ and /flow/." "#awards"
                             ]
 
                         _ ->
@@ -732,7 +732,7 @@ viewOrg model ents _ o =
                     else
                         []
                    )
-                ++ [ kpi "findings" (String.fromInt (List.length findings)) (if List.isEmpty findings then "" else "/#/findings?org=" ++ o.id) ]
+                ++ [ kpi "findings" (String.fromInt (List.length findings)) (if List.isEmpty findings then "" else "/findings/?org=" ++ o.id) ]
             )
         , div [ class "grid" ]
             ([ panel "s5 scroll" "PROF" "Profile" [ span [ class "prov" ] [ text "orgs.json + documents" ] ]
@@ -765,7 +765,7 @@ viewOrg model ents _ o =
                                                        else
                                                         text ""
                                                      , if List.any (\il -> il.name == nm) model.interlocks then
-                                                        a [ href "/#/money", class "tag hot", title "Also sits on the board or leadership of another org in the archive" ] [ text "interlock" ]
+                                                        a [ href "/money/", class "tag hot", title "Also sits on the board or leadership of another org in the archive" ] [ text "interlock" ]
 
                                                        else
                                                         text ""
@@ -841,7 +841,7 @@ viewOrg model ents _ o =
              ]
                 ++ autoRow (moneyColumns moneyPanels)
                 ++ (if hasFlow then
-                        [ panel "s12" "FLOW" "Money flow: funders → org ← federal awards" [ a [ href "/#/flow", class "hint" ] [ text "all orgs →" ] ]
+                        [ panel "s12" "FLOW" "Money flow: funders → org ← federal awards" [ a [ href "/flow/", class "hint" ] [ text "all orgs →" ] ]
                             [ PViz.orgFlow model ents [ o.id ] True 240 ]
                         ]
 
@@ -1238,7 +1238,7 @@ viewNetwork model ents =
             [ h1 [] [ text "Who talks to whom" ]
             , span [ class "pagesub" ] [ text "Two people are linked when they're on the same message header. Left: links grouped by each person's org. Right: strongest pairs." ]
             ]
-        , div [ class "controls" ] [ a [ href "/#/graph", class "seg" ] [ text "Graph view →" ], a [ href "/#/matrix?mode=links", class "seg" ] [ text "Matrix view →" ] ]
+        , div [ class "controls" ] [ a [ href "/graph/", class "seg" ] [ text "Graph view →" ], a [ href "/matrix/?mode=links", class "seg" ] [ text "Matrix view →" ] ]
         , div [ class "grid" ]
             [ panel "s6 flush" "OO" "Organization ↔ organization" []
                 [ div [ class "tw" ]
@@ -1388,7 +1388,7 @@ viewPair model ents x y =
                     text pid
     in
     div [ class "page" ]
-        [ crumbs [ ( "/#/network", "Who talks to whom" ), ( orgHref ents x, oname x ) ] (oname y)
+        [ crumbs [ ( "/network/", "Who talks to whom" ), ( orgHref ents x, oname x ) ] (oname y)
         , div [ class "pagehead" ]
             [ h1 [] [ a [ href (orgHref ents x) ] [ text (oname x) ], text " ↔ ", a [ href (orgHref ents y) ] [ text (oname y) ] ]
             , span [ class "pagesub" ] [ text "Emails between people at the two orgs, plus documents that name both." ]
@@ -1499,10 +1499,10 @@ viewMoney model ents =
     div [ class "page" ]
         [ div [ class "pagehead" ]
             [ h1 [] [ text "Money" ]
-            , span [ class "pagesub" ] [ text "Funders shared across orgs, board and leadership interlocks, and your own money-trail notebook. The Sankey of the same money is on Flow (#/flow)." ]
+            , span [ class "pagesub" ] [ text "Funders shared across orgs, board and leadership interlocks, and your own money-trail notebook. The Sankey of the same money is on Flow (/flow/)." ]
             ]
         , div [ class "controls" ]
-            [ a [ href "/#/flow", class "seg" ] [ text "Flow diagram →" ]
+            [ a [ href "/flow/", class "seg" ] [ text "Flow diagram →" ]
             , a [ href "#xfnd", class "seg" ] [ text "Shared funders" ]
             , a [ href "#interlocks", class "seg" ] [ text "Interlocks" ]
             , a [ href "#notebook", class "seg" ] [ text "Your notebook" ]
@@ -1636,7 +1636,7 @@ sharedFunders model ents =
                         |> List.filter (\( _, cells ) -> List.length cells >= 2)
                         |> List.sortBy (\( _, cells ) -> ( negate (List.length cells), negate (cells |> List.filterMap (Tuple.second >> Result.toMaybe) |> List.sum) ))
             in
-            panel "flush" "XFND" ("Funders shared across orgs · " ++ String.fromInt (List.length rows)) [ span [ class "prov" ] [ text "orgs.json" ], a [ href "/#/flow", class "hint" ] [ text "flow →" ] ]
+            panel "flush" "XFND" ("Funders shared across orgs · " ++ String.fromInt (List.length rows)) [ span [ class "prov" ] [ text "orgs.json" ], a [ href "/flow/", class "hint" ] [ text "flow →" ] ]
                 [ p [ class "muted small pad" ] [ text "One row per funder (funder_id). Federal agencies show each org's USAspending award from that agency, never added on top of it; owners, endowments and debt are not funding and are left out; Σ adds one figure per org." ]
                 , if List.isEmpty rows then
                     empty "No funder appears on two orgs yet."

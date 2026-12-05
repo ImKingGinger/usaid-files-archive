@@ -1,9 +1,11 @@
 module Route.Docs exposing (ActionData, Data, Model, Msg, route)
 
-{-| /docs/: every document, person and organization page, as one plain list
-a crawler (or a reader without JavaScript) can follow. The list is frozen:
-rendered at build time and adopted as-is in the browser, so its data is not
-shipped to the client.
+{-| /docs/: the explorer's document search (/docs/?q=…&org=…). Its
+pre-rendered HTML is every document, person and organization page as one
+plain list a crawler (or a reader without JavaScript) can follow; in the
+browser that list stays up until the explorer has loaded, then the explorer
+(kept in Shared) takes over. The list is frozen: rendered at build time and
+adopted as-is in the browser, so its data is not shipped to the client.
 -}
 
 import BackendTask exposing (BackendTask)
@@ -13,10 +15,12 @@ import Dict
 import FatalError exposing (FatalError)
 import Head
 import Html
+import Html.Attributes
 import PageData
 import PagesMsg exposing (PagesMsg)
 import Effect exposing (Effect)
-import Ports
+import Explorer
+import ExplorerShell
 import RouteBuilder exposing (App, StatefulRoute)
 import Shared
 import StaticPages
@@ -28,7 +32,7 @@ type alias Model =
 
 
 type alias Msg =
-    ()
+    ExplorerShell.Msg
 
 
 type alias RouteParams =
@@ -56,10 +60,10 @@ route =
         { head = head
         , data = data
         }
-        |> RouteBuilder.buildWithLocalState
+        |> RouteBuilder.buildWithSharedState
             { view = view
-            , init = \_ _ -> ( {}, Effect.fromCmd (Ports.pageView { path = "/docs/", title = title }) )
-            , update = \_ _ _ model -> ( model, Effect.none )
+            , init = \_ _ -> ExplorerShell.init
+            , update = \app _ msg model -> ExplorerShell.update app.url msg model
             , subscriptions = \_ _ _ _ -> Sub.none
             }
 
@@ -102,11 +106,35 @@ head app =
 
 
 view : App Data ActionData RouteParams -> Shared.Model -> Model -> View (PagesMsg Msg)
-view app _ _ =
-    { title = title
+view app shared _ =
+    let
+        -- the frozen list must stay in the same place in every render (a
+        -- freeze inside a model-dependent branch isn't supported), so it is
+        -- hidden rather than removed once the explorer shows
+        live =
+            explorerShowing shared
+    in
+    { title =
+        if live then
+            Explorer.documentTitle shared.explorer
+
+        else
+            title
     , body =
-        [ View.freeze (Html.div [] (StaticPages.chrome (StaticPages.docsIndex (indexOf app.data)))) ]
+        Html.div [ Html.Attributes.hidden live ]
+            [ View.freeze (Html.div [] (StaticPages.chrome (StaticPages.docsIndex (indexOf app.data)))) ]
+            :: (if live then
+                    ExplorerShell.view shared
+
+                else
+                    []
+               )
     }
+
+
+explorerShowing : Shared.Model -> Bool
+explorerShowing shared =
+    shared.booted && Explorer.ready shared.explorer
 
 
 indexOf : Data -> { docCount : Int, pageCount : Int, wordCount : Int, docs : List StaticPages.DocRow, people : List PageData.IndexEntry, orgs : List PageData.IndexEntry }

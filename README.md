@@ -35,7 +35,7 @@ The public explorer is [https://usaidfiles.net/](https://usaidfiles.net/). For a
 - a dated timeline of every document, with quoted passages
 
 It is laid out as a dense, keyboard-driven research terminal (`/` for the command bar, `?` for keys). It has these pages:
-- **Dashboard** (`#/terminal`)
+- **Dashboard** (`/`)
 - **Full-text search** with person, org, date, type and "on the header" filters, kept in the URL
 - **Force-directed network graph**
 - **Org × org heatmap**
@@ -47,7 +47,7 @@ It is laid out as a dense, keyboard-driven research terminal (`/` for the comman
 
 There is also a "money trail" notebook.
 
-The site is built with [elm-pages](https://elm-pages.com) v3. Every document (`/doc/<id>/`), every researched person (`/person/<slug>/`) and organization (`/org/<slug>/`), and the `/docs/` index are pre-rendered to static HTML from the explorer's own Elm views, then hydrate into the interactive explorer. The rest of the explorer (dashboard, search, graph, matrix, lanes, money, flow, findings, leads) stays hash-routed on `/` (`/#/docs?q=…`), so old links keep working; old `#/doc/<id>` links move to the document's page.
+The site is built with [elm-pages](https://elm-pages.com) v3. Every document (`/doc/<id>/`), every researched person (`/person/<slug>/`) and organization (`/org/<slug>/`), and the `/docs/` index are pre-rendered to static HTML from the explorer's own Elm views, then hydrate into the interactive explorer. The rest of the explorer has path URLs too, with options in the query string: `/` (dashboard), `/docs/?q=…`, `/graph/?org=meta`, `/matrix/`, `/timeline/`, `/flow/`, `/findings/`, `/leads/`, `/people/`, `/orgs/`, `/money/`, `/network/`, and the pairs `/network/<org>/<org>/` and `/between/<person>/<person>/`. These are pre-rendered as light pages (head tags and the explorer's frame) for every view and every pair that exists in the data; any other URL gets GitHub Pages' `404.html`, which is the explorer itself and renders the page in the browser. Old hash links (`/#/graph?org=meta`) redirect to their path.
 
 ```sh
 site/build.sh --serve      # extracts entities, builds site/dist with elm-pages, serves http://localhost:8137

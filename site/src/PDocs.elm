@@ -215,7 +215,7 @@ viewDocs model ents docs f =
 
                   else
                     text ""
-                , a [ href "/#/docs", class "clear" ] [ text "Clear all" ]
+                , a [ href "/docs/", class "clear" ] [ text "Clear all" ]
                 ]
 
           else
@@ -390,7 +390,7 @@ viewDoc model ents d =
                 (\fd ->
                     div [ class "fmini" ]
                         [ statusChip fd.status
-                        , a [ href ("/#/findings?id=" ++ fd.id) ] [ text (clip 140 fd.claim) ]
+                        , a [ href ("/findings/?id=" ++ fd.id) ] [ text (clip 140 fd.claim) ]
                         , div [] (List.filter (\e -> e.doc == d.id && e.quote /= "") fd.evidence |> List.map (\e -> blockquote [] [ text e.quote ]))
                         ]
                 )
@@ -476,7 +476,7 @@ viewDoc model ents d =
                     span [ class "btn off" ] [ text lbl ]
 
         header_ =
-            [ crumbs [ ( "/#/docs", "Documents" ) ] d.id
+            [ crumbs [ ( "/docs/", "Documents" ) ] d.id
             , div [ class "pagehead" ]
                 [ h1 [] [ text d.title ] ]
             , div [ class "metaline" ]

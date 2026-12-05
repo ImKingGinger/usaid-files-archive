@@ -9,12 +9,22 @@ the old Python pre-renderer used, so URLs and metadata do not change:
   site/gen/pages.json          build-only: each page's title, description,
                                canonical URL, og:type and JSON-LD, plus the
                                /docs/ index lists. The elm-pages routes read it.
+  site/gen/views.json          build-only: the explorer's other pre-rendered
+                               pages (app/Route/SPLAT__.elm), keyed by path:
+                               the views (/graph/, /matrix/, …), the org pairs
+                               that co-occur in documents (/network/<a>/<b>/),
+                               the person pairs that share a header
+                               (/between/<a>/<b>/), people and orgs without a
+                               profile (/people/<id>/, /orgs/<id>/), and /404/
+                               (copied to 404.html by site/build.sh).
   site/public/data/slugs.json  person id / org id -> page slug. The explorer
                                uses it to link to the static pages.
   site/public/sitemap.xml      home, llms.txt, /docs/, and every page.
 
-Enriched people (data/enriched/people.json) and orgs (orgs.json) get a page.
-Other people stay explorer links (/#/person/<id>).
+Enriched people (data/enriched/people.json) and orgs (orgs.json) get a page
+at /person/<slug>/ and /org/<slug>/. Other people are at /people/<id>/.
+Pairs are unordered; their URLs list the two ids sorted (as Types.pairHref
+and Types.betweenHref do).
 """
 import json
 import re
@@ -414,6 +424,187 @@ def check_sitemap(path, expected_locs):
     return problems
 
 
+# The explorer's views. Titles match Explorer.pageTitle.
+VIEWS = [
+    ("people", "People",
+     "Everyone named in the released USAID records: email senders and recipients and the people mentioned in the text, with their organizations, titles and documents."),
+    ("orgs", "Organizations",
+     "Every organization named in the released USAID records, by category, with its people, documents, federal awards and private funders."),
+    ("graph", "Network graph",
+     "Force-directed network of the people who share email headers in the released USAID records, colored by community or organization. Filter by organization or community."),
+    ("matrix", "Org × org matrix",
+     "Heatmap of the organizations in the released USAID records: how often each pair is named in the same document, lift over chance, and email links between their people."),
+    ("timeline", "Timeline lanes",
+     "Swimlanes by month across the released USAID records, by organization, person, document type or community."),
+    ("flow", "Money flow",
+     "Sankey of private funders to the organizations in the USAID records, and the federal prime awards (USAID, State, other agencies) they received."),
+    ("findings", "Findings",
+     "Claims made on X and in the news about the released USAID records, each checked against the documents: replicated, partially supported, not supported or unverifiable, plus new leads."),
+    ("leads", "Leads",
+     "Machine-ranked leads in the released USAID records: activity spikes, brokers between organizations, term trends and communities, each with its evidence documents."),
+    ("money", "Money trail",
+     "Funders shared across the organizations in the USAID records, board and leadership interlocks, and a money-trail notebook kept in your browser."),
+    ("network", "Who talks to whom",
+     "Which organizations corresponded in the released USAID records: every pair of organizations whose people shared email headers, and the busiest person-to-person pairs."),
+]
+
+
+def plural(n, word, words=None):
+    return f"{n:,} {word if n == 1 else (words or word + 's')}"
+
+
+def date_span(dates):
+    pads = sorted(p for p in (date_pad(d) for d in dates) if p)
+    if not pads:
+        return ""
+    lo, hi = pads[0][:7], pads[-1][:7]
+    return lo if lo == hi else f"{lo} to {hi}"
+
+
+def web_page(path, name, description, about=None):
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": name,
+        "description": description,
+        "url": SITE + path,
+        "isPartOf": dataset_ref(),
+    }
+    if about:
+        ld["about"] = about
+    return ld
+
+
+def explorer_pages(docs, docs_by_id, entities, pid_to_slug, oid_to_slug):
+    """gen/views.json: {splat key: meta}, in sitemap order, then "404"."""
+    people = {p["id"]: p for p in entities.get("people") or []}
+    orgs = {o["id"]: o for o in entities.get("orgs") or []}
+    edges = entities.get("edges") or []
+    all_dates = [d["date"] for d in docs] + [d["dateLast"] for d in docs]
+    out = {}
+
+    skipped = []
+
+    def add(segs, title, description, ld, lastmod, og_type="website"):
+        # elm-pages can't route a path with ":" (org ids like "dom:ogilvy.com");
+        # those pages are left to 404.html, which renders them in the browser
+        if not all(SAFE_ID.match(seg) for seg in segs):
+            skipped.append("/".join(segs))
+            return
+        path = "/" + "/".join(segs) + "/"
+        meta = page_meta(path, f"{title} · The USAID Files", description, og_type, ld)
+        meta["lastmod"] = lastmod
+        out["/".join(segs)] = meta
+
+    for key, title, desc in VIEWS:
+        add([key], title, desc, web_page(f"/{key}/", title, desc), lastmod_for(all_dates))
+
+    def org_ref(oid):
+        return {"@type": "Organization", "name": orgs[oid]["name"]}
+
+    def person_ref(pid):
+        return {"@type": "Person", "name": people[pid]["name"]}
+
+    def primary(pid):
+        p = people.get(pid)
+        return (p.get("orgs") or [None])[0] if p else None
+
+    def dates_of(ids):
+        out_ = []
+        for i in ids:
+            d = docs_by_id.get(i)
+            if d:
+                out_ += [d["date"], d["dateLast"]]
+        return out_
+
+    # org pairs: named together in a document, or with people who emailed
+    co = {}
+    for d in docs:
+        ids = sorted(set(o for o in d["orgs"] if o in orgs))
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                co.setdefault((a, b), set()).add(d["id"])
+    mail = {}
+    for e in edges:
+        oa, ob = primary(e["a"]), primary(e["b"])
+        if oa and ob and oa != ob and oa in orgs and ob in orgs:
+            mail.setdefault((min(oa, ob), max(oa, ob)), []).append(e)
+    for a, b in sorted(set(co) | set(mail)):
+        named = co.get((a, b), set())
+        es = mail.get((a, b), [])
+        emails = set(i for e in es for i in e["docs"])
+        na, nb = orgs[a]["name"], orgs[b]["name"]
+        bits = [f"{plural(len(named), 'released USAID record')} name both {na} and {nb}"]
+        if emails:
+            bits.append(f"{plural(len(emails), 'email')} between their people ({plural(len(es), 'person pair')})")
+        span = date_span(dates_of(named | emails))
+        desc = clip("; ".join(bits) + (f", {span}" if span else "") + ". Who talked to whom, and the documents they share.", 300)
+        title = f"{na} ↔ {nb}"
+        add(["network", a, b], title, desc,
+            web_page(f"/network/{a}/{b}/", title, desc, [org_ref(a), org_ref(b)]),
+            lastmod_for(dates_of(named | emails)))
+
+    # person pairs: on the same message header
+    def who(pid):
+        p = people[pid]
+        org = orgs.get(primary(pid) or "")
+        return f"{p['name']} ({org['name']})" if org else p["name"]
+
+    for e in sorted(edges, key=lambda e: (min(e["a"], e["b"]), max(e["a"], e["b"]))):
+        a, b = min(e["a"], e["b"]), max(e["a"], e["b"])
+        if a not in people or b not in people or a == b:
+            continue
+        span = date_span(dates_of(e["docs"]))
+        desc = clip(
+            f"{who(a)} and {who(b)} share {plural(len(set(e['docs'])), 'message header')} in the released USAID records"
+            + (f", {span}" if span else "")
+            + ": the emails and documents they have in common, with quotes.", 300)
+        title = f"{people[a]['name']} ↔ {people[b]['name']}"
+        add(["between", a, b], title, desc,
+            web_page(f"/between/{a}/{b}/", title, desc, [person_ref(a), person_ref(b)]),
+            lastmod_for(dates_of(e["docs"])))
+
+    # people and orgs without a researched profile (and so no /person/ page)
+    for pid in sorted(people, key=lambda i: (people[i]["name"].lower(), i)):
+        if pid in pid_to_slug:
+            continue
+        p = people[pid]
+        ids = set(p.get("headerDocs") or []) | set(p.get("mentionDocs") or [])
+        roles = sorted(p.get("roles") or [], key=lambda r: -(r.get("count") or 0))
+        org = orgs.get(primary(pid) or "")
+        lead = p["name"] + (f", {roles[0]['title']}" if roles else "") + (f" ({org['name']})" if org else "")
+        span = date_span(dates_of(ids))
+        desc = clip(f"{lead}: named in {plural(len(ids), 'released USAID record')}"
+                    + (f", {span}" if span else "") + ". Contacts, documents and quotes.", 300)
+        add(["people", pid], p["name"], desc,
+            web_page(f"/people/{pid}/", p["name"], desc, [person_ref(pid)]), lastmod_for(dates_of(ids)), "profile")
+    for oid in sorted(orgs, key=lambda i: (orgs[i]["name"].lower(), i)):
+        if oid in oid_to_slug:
+            continue
+        o = orgs[oid]
+        ids = set(o.get("docs") or [])
+        span = date_span(dates_of(ids))
+        desc = clip(f"{o['name']}: named in {plural(len(ids), 'released USAID record')}"
+                    + (f", {span}" if span else "") + ". Its people, contacts and documents.", 300)
+        add(["orgs", oid], o["name"], desc,
+            web_page(f"/orgs/{oid}/", o["name"], desc, [org_ref(oid)]), lastmod_for(dates_of(ids)), "profile")
+
+    if skipped:
+        print(f"page_index: {len(skipped)} explorer pages left to 404.html (ids elm-pages can't route): "
+              + ", ".join(skipped[:5]) + (" …" if len(skipped) > 5 else ""), file=sys.stderr)
+
+    out["404"] = {
+        "path": "/404/",
+        "title": "Page not found · The USAID Files",
+        "description": "Nothing in the USAID Files archive is published at this address.",
+        "canonical": "",
+        "ogType": "website",
+        "ld": None,
+        "robots": "noindex",
+    }
+    return out
+
+
 def page_meta(path, title, description, og_type, ld):
     return {
         "path": path,
@@ -583,12 +774,15 @@ def main():
     GEN.mkdir(parents=True, exist_ok=True)
     out = {"docs": doc_pages, "people": person_pages, "orgs": org_pages, "index": index, "notFound": not_found}
     (GEN / "pages.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    views = explorer_pages(docs, docs_by_id, entities, pid_to_slug, oid_to_slug)
+    (GEN / "views.json").write_text(json.dumps(views, ensure_ascii=False), encoding="utf-8")
     (DATA / "slugs.json").write_text(
         json.dumps({"people": pid_to_slug, "orgs": oid_to_slug}, ensure_ascii=False, sort_keys=True),
         encoding="utf-8",
     )
 
-    # ---- sitemap: home, llms.txt, the index, then documents, people, orgs
+    # ---- sitemap: home, llms.txt, the index, then documents, people, orgs,
+    # then the explorer's pages (views, pairs, people without a profile)
     all_doc_dates = [d["date"] for d in docs] + [d["dateLast"] for d in docs]
     entries = [
         (SITE + "/", BUILD_DAY, {"changefreq": "weekly", "priority": "1.0"}),
@@ -597,6 +791,9 @@ def main():
     ]
     for p in doc_pages + person_pages + org_pages:
         entries.append((p["canonical"], p["lastmod"], {}))
+    for key, p in views.items():
+        if key != "404":
+            entries.append((p["canonical"], p["lastmod"], {}))
     write_sitemap(entries)
     problems = check_sitemap(PUBLIC / "sitemap.xml", [loc for loc, _last, _extra in entries])
 
@@ -605,6 +802,8 @@ def main():
     unmatched = sorted(name for name, person in matched_people.items() if person is None)
     print(
         f"page_index: documents={len(doc_pages)} people={len(person_pages)} orgs={len(org_pages)} "
+        f"explorer={len(views) - 1} (org pairs={sum(k.startswith('network/') for k in views)}, "
+        f"person pairs={sum(k.startswith('between/') for k in views)}) "
         f"sitemap_urls={len(entries)} unmatched_people={len(unmatched)}"
     )
     if unmatched:

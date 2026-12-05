@@ -4,6 +4,8 @@ import Effect exposing (Effect)
 import Head
 import Html exposing (Html)
 import Html.Attributes as Attr
+import Ports
+import StaticPages
 import View exposing (View)
 
 
@@ -18,8 +20,9 @@ type alias Model =
 
 init : ErrorPage -> ( Model, Effect Msg )
 init errorPage =
+    -- index.ts fills in the path ("" = location.pathname)
     ( { count = 0 }
-    , Effect.none
+    , Effect.fromCmd (Ports.pageView { path = "", title = (view errorPage { count = 0 }).title })
     )
 
 
@@ -50,25 +53,33 @@ internalError =
     InternalError
 
 
+{-| What 404.html shows for a URL that names a page that does not exist,
+e.g. /doc/<unknown>/ (the explorer's own URLs show its "Not found" instead).
+-}
 view : ErrorPage -> Model -> View Msg
 view error model =
     { body =
-        [ Html.main_ []
-            [ Html.div [ Attr.class "error" ]
-                [ Html.h2 []
-                    [ Html.text <|
-                        case error of
-                            NotFound ->
-                                "Page not found"
+        [ Html.div []
+            (StaticPages.chrome
+                [ Html.div [ Attr.class "pagehead" ]
+                    [ Html.h1 []
+                        [ Html.text <|
+                            case error of
+                                NotFound ->
+                                    "Page not found"
 
-                            InternalError string ->
-                                "Something went wrong: " ++ string
+                                InternalError string ->
+                                    "Something went wrong: " ++ string
+                        ]
                     ]
-                , Html.a [ Attr.href "/" ] [ Html.text "Open the explorer" ]
-                , Html.text " · "
-                , Html.a [ Attr.href "/docs/" ] [ Html.text "All documents" ]
+                , Html.p [ Attr.class "summary" ] [ Html.text "Nothing in the USAID Files archive is published at this address." ]
+                , Html.p []
+                    [ Html.a [ Attr.class "btn primary", Attr.href "/" ] [ Html.text "Open the explorer" ]
+                    , Html.text " "
+                    , Html.a [ Attr.class "btn", Attr.href "/docs/" ] [ Html.text "All documents" ]
+                    ]
                 ]
-            ]
+            )
         ]
     , title =
         case error of

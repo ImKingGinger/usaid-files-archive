@@ -1,5 +1,5 @@
 // Browser side of the elm-pages app: ports, notes in localStorage, analytics,
-// the hash-link redirect, and the small DOM helpers the explorer relies on.
+// URL-change reports for the explorer, and the small DOM helpers it relies on.
 
 type ElmApp = { ports: Record<string, any> };
 
@@ -11,6 +11,7 @@ type ElmPagesInit = {
 declare global {
   interface Window {
     __usaidApp?: ElmApp;
+    __usaidNavigate?: (href: string) => void;
     gtag?: (...args: unknown[]) => void;
   }
 }
@@ -25,26 +26,80 @@ function readNotes(): unknown {
   }
 }
 
-// Old explorer links put the page in the hash (#/doc/x, #/graph?…). The
-// explorer lives on / now, so a hash route on any other path goes there; /
-// itself sends #/doc/x and profiled people/orgs on to their own pages.
-function hashToRoot(): boolean {
-  if (location.pathname !== "/" && location.hash.startsWith("#/")) {
+// Old explorer links put the page in the hash (/#/graph?org=meta). The
+// explorer's pages move them to their path themselves (replaceUrl); a document,
+// person or org page sends them to / first.
+function hashToExplorer(): boolean {
+  if (/^\/(doc|person|org)\//.test(location.pathname) && location.hash.startsWith("#/")) {
     location.replace("/" + location.hash);
     return true;
   }
   return false;
 }
-hashToRoot();
+hashToExplorer();
+
+// Every URL change, for the explorer (Shared.LocationChanged): elm-pages only
+// starts a new page when the path changes, and the explorer keeps its filters
+// in the query string. history.pushState/replaceState are wrapped so changes
+// made by Elm, elm-pages or anyone else are seen; back/forward via popstate.
+let app: ElmApp | null = null;
+let lastHref = location.href;
+let pendingHref: string | null = null;
+function reportLocation() {
+  if (location.href === lastHref) return;
+  lastHref = location.href;
+  if (app) app.ports.locationChanged?.send(lastHref);
+  else pendingHref = lastHref;
+}
+for (const name of ["pushState", "replaceState"] as const) {
+  const original = history[name].bind(history);
+  history[name] = function (data: unknown, unused: string, url?: string | URL | null) {
+    original(data, unused, url);
+    reportLocation();
+  };
+}
+addEventListener("popstate", reportLocation);
+addEventListener("hashchange", () => {
+  if (!hashToExplorer()) reportLocation();
+});
+
+// A page elm-pages has no data for (a pair of people with no shared header,
+// a mistyped URL): elm-pages fetches <path>/content.dat, gets 404 and would
+// stay on the old page. Load the URL instead; GitHub Pages answers with
+// 404.html, which boots the explorer at that URL.
+const originalFetch = window.fetch.bind(window);
+window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
+  const res = await originalFetch(input, init);
+  if (res.status === 404) {
+    const raw = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const u = new URL(raw, location.href);
+    const here = location.pathname.endsWith("/") ? location.pathname : location.pathname + "/";
+    if (u.origin === location.origin && u.pathname === here + "content.dat") location.reload();
+  }
+  return res;
+};
 
 let webmcpLoaded = false;
 function loadWebmcp() {
-  // webmcp.js fetches data/… relative to the page, so it runs on / only.
-  if (webmcpLoaded || location.pathname !== "/") return;
+  // Every page: the tools fetch /data/… themselves; show_in_explorer
+  // navigates through Elm (window.__usaidNavigate).
+  if (webmcpLoaded) return;
   webmcpLoaded = true;
   const s = document.createElement("script");
   s.src = "/webmcp.js";
   document.body.appendChild(s);
+}
+
+// GA4's page_location without the explorer's own query parameters (filters
+// and search terms change without a new page view); campaign tags stay.
+function pageLocation(): string {
+  const u = new URL(location.href);
+  const keep = new URLSearchParams();
+  u.searchParams.forEach((v, k) => {
+    if (/^(utm_|gclid$|fbclid$|msclkid$|gbraid$|wbraid$)/.test(k)) keep.append(k, v);
+  });
+  const q = keep.toString();
+  return u.origin + u.pathname + (q ? "?" + q : "");
 }
 
 // Graph pan/zoom (pinch, drag, double-tap). Event delegation, so it is
@@ -57,38 +112,47 @@ function loadGraphZoom() {
 
 const config: ElmPagesInit = {
   load: async function (elmLoaded) {
-    const app = (await elmLoaded) as ElmApp;
+    app = (await elmLoaded) as ElmApp;
     window.__usaidApp = app;
     loadGraphZoom();
+    const elm = app;
 
-    app.ports.saveNotes?.subscribe((v: unknown) => {
+    elm.ports.saveNotes?.subscribe((v: unknown) => {
       localStorage.setItem(NOTES_KEY, JSON.stringify(v));
       // the explorer kept in Shared has its own copy of the notes
-      app.ports.notesChanged?.send(v);
+      elm.ports.notesChanged?.send(v);
     });
 
-    // One GA4 page_view per page; Elm decides what counts as a new page.
-    app.ports.pageView?.subscribe((p: { path: string; title: string }) => {
+    // One GA4 page_view per page; Elm decides what counts as a new page (a
+    // new path, not a new query string).
+    elm.ports.pageView?.subscribe((p: { path: string; title: string }) => {
       if (typeof window.gtag === "function")
         window.gtag("event", "page_view", {
-          page_path: p.path,
+          page_path: p.path || location.pathname,
           page_title: p.title,
-          page_location: location.href,
+          page_location: pageLocation(),
         });
       loadWebmcp();
     });
 
-    // Hash-only changes (link clicks, back/forward, webmcp setting
-    // location.hash) are the same elm-pages page; tell the explorer.
-    window.addEventListener("hashchange", () => {
-      if (hashToRoot()) return;
-      app.ports.hashChanged?.send(location.href);
+    // The explorer changing only the query string (typing a search).
+    elm.ports.replaceState?.subscribe((href: string) => {
+      history.replaceState(history.state, "", href);
     });
+
+    // webmcp.js show_in_explorer
+    window.__usaidNavigate = (href: string) => elm.ports.navigate?.send(href);
+
+    if (pendingHref) {
+      const h = pendingHref;
+      pendingHref = null;
+      elm.ports.locationChanged?.send(h);
+    }
 
     loadWebmcp();
   },
   flags: function () {
-    return readNotes();
+    return { notes: readNotes(), href: location.href };
   },
 };
 
@@ -130,7 +194,7 @@ document.addEventListener(
             if (blank !== c.hasAttribute("data-e")) blank ? c.setAttribute("data-e", "") : c.removeAttribute("data-e");
           }
         }
-      const sig = location.pathname + location.hash.split("?")[0] + "|" + hs.join("|");
+      const sig = location.pathname + "|" + hs.join("|");
       if (t.getAttribute("data-sig") === sig) continue;
       const box = (t.closest(".tw") as HTMLElement | null) || t.parentElement;
       if (!box || box.clientWidth === 0) continue;

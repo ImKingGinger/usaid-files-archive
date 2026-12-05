@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Check the elm-pages build (site/dist) before it is deployed.
 
-Every page listed in site/gen/pages.json (scripts/page_index.py) must exist as
-static HTML with its title, description, canonical URL, Open Graph / Twitter
-tags, JSON-LD, the GA4 tag and the stylesheet; document pages must contain
-their extracted text without JavaScript; tags must balance. Also checks
-sitemap.xml, 404.html, the home page head, and that robots.txt, llms.txt and
+Every page listed in site/gen/pages.json and site/gen/views.json
+(scripts/page_index.py) must exist as static HTML with its title,
+description, canonical URL, Open Graph / Twitter tags, JSON-LD, the GA4 tag
+and the stylesheet; document pages must contain their extracted text without
+JavaScript; tags must balance; no page may link to an old hash URL (/#/…).
+Also checks sitemap.xml, 404.html (the explorer's fallback: noindex, and it
+must boot the app), the home page head, and that robots.txt, llms.txt and
 webmcp.js are copied through unchanged. Stdlib only.
 
     python3 scripts/check_pages.py [site/dist]
@@ -161,6 +163,8 @@ def check_analytics(label, raw, problems, by_elm):
 def main():
     dist = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site" / "dist"
     pages = json.loads((ROOT / "site" / "gen" / "pages.json").read_text(encoding="utf-8"))
+    views = json.loads((ROOT / "site" / "gen" / "views.json").read_text(encoding="utf-8"))
+    explorer = [m for key, m in views.items() if key != "404"]
     texts = json.loads((ROOT / "site" / "public" / "data" / "texts.json").read_text(encoding="utf-8"))
     problems = []
 
@@ -169,13 +173,15 @@ def main():
 
     every = [("doc", m) for m in pages["docs"]] + [("person", m) for m in pages["people"]] + \
         [("org", m) for m in pages["orgs"]] + [("index", pages["index"])]
-    for kind, meta in every:
+    for kind, meta in every + [("explorer", m) for m in explorer]:
         f = page_file(meta)
         if not f.is_file():
             problems.append(f"{meta['path']}: not built")
             continue
         raw, p = parse(f)
         check_head(meta["path"], raw, p, meta, problems)
+        if 'href="/#/' in raw:
+            problems.append(f"{meta['path']}: links to an old hash URL (/#/…)")
         body = " ".join(p.text)
         if kind == "doc":
             text = texts.get(meta["id"]) or ""
@@ -188,8 +194,12 @@ def main():
             name = html.unescape(meta["title"]).rsplit(" · ", 1)[0]
             if kind == "org" and name not in body:
                 problems.append(f"{meta['path']}: org name not in the HTML")
-            if 'href="/#/' not in raw:
+            if 'href="/people/"' not in raw:
                 problems.append(f"{meta['path']}: no link into the explorer")
+        elif kind == "explorer":
+            # a light page: the explorer's frame (tabs), filled in by the browser
+            if 'id="tabs"' not in raw or "<noscript" not in raw or "__ELM_PAGES_BYTES_DATA__" not in raw:
+                problems.append(f"{meta['path']}: not an explorer page (tabs, <noscript>, page data)")
         else:
             for anchor in ('id="documents"', 'id="people"', 'id="organizations"'):
                 if anchor not in raw:
@@ -213,15 +223,25 @@ def main():
         problems.append("/: <noscript> link to /docs/ missing")
     check_analytics("/", raw, problems, True)
 
-    # 404
+    if 'href="/#/' in raw:
+        problems.append("/: links to an old hash URL (/#/…)")
+
+    # 404: GitHub Pages' fallback for every path without a file. It is the
+    # explorer's /404/ page, so it boots the app at whatever URL was asked for.
     raw, p = parse(dist / "404.html")
     if p.meta.get("robots") != "noindex":
         problems.append("404.html: should be noindex")
     if not p.title:
         problems.append("404.html: no title")
-    check_analytics("404.html", raw, problems, False)
+    if [l for l in p.links if l.get("rel") == "canonical"]:
+        problems.append("404.html: has a canonical link")
+    check_analytics("404.html", raw, problems, True)
+    if "__ELM_PAGES_BYTES_DATA__" not in raw or 'type="module"' not in raw or 'id="tabs"' not in raw:
+        problems.append("404.html: does not boot the explorer (page data, app script, tabs)")
     for err in p.errors[:3]:
         problems.append(f"404.html: {err}")
+    if (dist / "404").exists():
+        problems.append("dist/404/: should have been moved to 404.html (site/build.sh)")
 
     # files copied through untouched
     for name in ("robots.txt", "llms.txt", "webmcp.js", "style.css", "og-image.png"):
@@ -231,7 +251,7 @@ def main():
 
     # sitemap
     expected = [SITE + "/", SITE + "/llms.txt", pages["index"]["canonical"]] + \
-        [m["canonical"] for m in pages["docs"] + pages["people"] + pages["orgs"]]
+        [m["canonical"] for m in pages["docs"] + pages["people"] + pages["orgs"] + explorer]
     try:
         tree = ET.parse(dist / "sitemap.xml")
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
@@ -247,17 +267,20 @@ def main():
             if not (dist / loc[len(SITE):].strip("/") / "index.html").is_file():
                 problems.append(f"sitemap.xml: {loc} has no page")
                 break
+        if any("#" in loc for loc in locs):
+            problems.append("sitemap.xml: a URL with a fragment")
     except (ET.ParseError, OSError) as exc:
         problems.append(f"sitemap.xml: {exc}")
 
-    n = len(every)
+    n = len(every) + len(explorer)
     if problems:
         print(f"check_pages: {len(problems)} problem(s) in {n} pages", file=sys.stderr)
         for msg in problems[:40]:
             print("  " + msg, file=sys.stderr)
         return 1
     print(f"check_pages: ok ({len(pages['docs'])} documents, {len(pages['people'])} people, "
-          f"{len(pages['orgs'])} orgs, /docs/, /, 404.html, sitemap.xml {len(expected)} urls)")
+          f"{len(pages['orgs'])} orgs, /docs/, /, {len(explorer)} explorer pages, 404.html, "
+          f"sitemap.xml {len(expected)} urls)")
     return 0
 
 

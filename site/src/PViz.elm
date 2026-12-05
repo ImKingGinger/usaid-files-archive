@@ -375,7 +375,7 @@ viewGraph model ents q =
                 |> List.take 14
                 |> List.map
                     (\c ->
-                        a [ class "bar-row", href (withQ "/#/graph" (Dict.fromList [ ( "comm", c.id ) ])) ]
+                        a [ class "bar-row", href (withQ "/graph/" (Dict.fromList [ ( "comm", c.id ) ])) ]
                             [ span [ class "bl" ] [ swatch (communityColor model c.id), text (clip 30 c.label) ]
                             , span [ class "bn" ] [ text (String.fromInt c.size) ]
                             ]
@@ -386,7 +386,7 @@ viewGraph model ents q =
                 |> (::) "usaid"
                 |> List.map
                     (\o ->
-                        a [ classList [ ( "chip", True ), ( "on", qget "org" q == o ) ], href (withQ "/#/graph" (Dict.fromList [ ( "org", o ), ( "color", qget "color" q ) ])) ]
+                        a [ classList [ ( "chip", True ), ( "on", qget "org" q == o ) ], href (withQ "/graph/" (Dict.fromList [ ( "org", o ), ( "color", qget "color" q ) ])) ]
                             [ swatch (catColor (orgCat ents o)), text (orgName ents o) ]
                     )
 
@@ -441,7 +441,7 @@ viewGraph model ents q =
                         ]
 
         qWith k v =
-            withQ "/#/graph" (Dict.insert k v q)
+            withQ "/graph/" (Dict.insert k v q)
 
         progress =
             if model.analysisFile == Pending then
@@ -528,7 +528,7 @@ viewGraph model ents q =
                 , segLink (qWith "n" "all") (qget "n" q == "all") "All"
                 ]
             , if qget "org" q /= "" || qget "comm" q /= "" then
-                a [ href "/#/graph", class "clear" ] [ text "× clear filter" ]
+                a [ href "/graph/", class "clear" ] [ text "× clear filter" ]
 
               else
                 text ""
@@ -809,7 +809,7 @@ viewMatrix model ents q =
             ents.orgs |> Dict.values |> List.sortBy (\o -> negate (List.length o.docs)) |> List.take n |> List.map .id
 
         qWith k v =
-            withQ "/#/matrix" (Dict.insert k v q)
+            withQ "/matrix/" (Dict.insert k v q)
 
         topLift =
             model.an.cooc
@@ -948,9 +948,9 @@ viewTimelinePage model ents q =
                                 { id = c.id
                                 , label = c.label
                                 , color = communityColor model c.id
-                                , href = "/#/graph?comm=" ++ c.id
+                                , href = "/graph/?comm=" ++ c.id
                                 , docs = docsFor model ids
-                                , cellHref = \m -> "/#/graph?comm=" ++ c.id ++ "&m=" ++ m
+                                , cellHref = \m -> "/graph/?comm=" ++ c.id ++ "&m=" ++ m
                                 }
                             )
 
@@ -958,7 +958,7 @@ viewTimelinePage model ents q =
                     chosenOrgs |> List.map (\o -> orgLane ents emptyFilters o (List.filter (\d -> List.member o d.orgs) docs))
 
         qWith k v =
-            withQ "/#/timeline" (Dict.insert k v q)
+            withQ "/timeline/" (Dict.insert k v q)
     in
     div [ class "page" ]
         [ div [ class "pagehead" ]
@@ -1436,7 +1436,7 @@ orgFlow model ents orgIds sqrtScale h =
                                 FlowNode fn lbl (funderHref ents fn) (funderKindColor kd)
                             )
                     )
-                        ++ [ FlowNode "~other" "Other funders" "/#/flow" otherColor ]
+                        ++ [ FlowNode "~other" "Other funders" "/flow/" otherColor ]
 
                 undisclosed =
                     parts |> List.concatMap (\( _, pt ) -> pt.undisclosed)
@@ -1470,7 +1470,7 @@ orgFlow model ents orgIds sqrtScale h =
                         |> List.concatMap (\( o, pt ) -> pt.federal |> List.filter (\( _, v ) -> v > 0) |> List.map (\( ag, v ) -> ( ag, o, v )))
 
                 right =
-                    rightFlows |> List.map (\( ag, _, _ ) -> ag) |> uniqL |> List.map (\ag -> FlowNode ag ag "/#/flow" (agencyColor ag))
+                    rightFlows |> List.map (\( ag, _, _ ) -> ag) |> uniqL |> List.map (\ag -> FlowNode ag ag "/flow/" (agencyColor ag))
 
                 mid =
                     withData |> List.map (\( o, _ ) -> FlowNode o (orgName ents o) (orgHref ents o) (catColor (orgCat ents o)))
@@ -1579,7 +1579,7 @@ funderHref ents fn =
             orgHref ents o.id
 
         Nothing ->
-            "/#/flow"
+            "/flow/"
 
 
 viewFlow : Model -> Entities -> Q -> Html Msg
@@ -1634,7 +1634,7 @@ viewFlow model ents q =
                     []
 
         qWith k v =
-            withQ "/#/flow" (Dict.insert k v q)
+            withQ "/flow/" (Dict.insert k v q)
 
         cell pick e =
             Money.federalCell money pick (Just e)
@@ -1685,7 +1685,7 @@ viewFlow model ents q =
     div [ class "page" ]
         [ div [ class "pagehead" ]
             [ h1 [] [ text "Money flow" ]
-            , span [ class "pagesub" ] [ text "Private funders (left) → organizations in the archive (middle) ← federal prime awards (right). Federal = USAID + State + Other federal, the same figures as #/orgs and each org page." ]
+            , span [ class "pagesub" ] [ text "Private funders (left) → organizations in the archive (middle) ← federal prime awards (right). Federal = USAID + State + Other federal, the same figures as /orgs/ and each org page." ]
             ]
         , div [ class "controls" ]
             [ div [ class "seg-group" ]

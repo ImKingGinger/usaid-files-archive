@@ -14,9 +14,22 @@
   "use strict";
 
   const NOTES_KEY = "usaid-explorer-notes";
-  const BASE = location.origin + location.pathname;
-  const link = (hash) => BASE + hash;
   const enc = encodeURIComponent;
+  const link = (path) => location.origin + path;
+
+  // Explorer URLs (the same as site/src/Types.elm builds). People and orgs
+  // with a researched profile have a page under /person/<slug>/ and
+  // /org/<slug>/ (data/slugs.json); pairs list their two ids sorted.
+  const seg = (id) => enc(id).replace(/%3A/g, ":");
+  const sorted2 = (a, b) => (a < b ? [a, b] : [b, a]);
+  const paths = {
+    doc: (id) => `/doc/${seg(id)}/`,
+    person: (id) => (D.slugs.people[id] ? `/person/${D.slugs.people[id]}/` : `/people/${seg(id)}/`),
+    org: (id) => (D.slugs.orgs[id] ? `/org/${D.slugs.orgs[id]}/` : `/orgs/${seg(id)}/`),
+    between: (a, b) => sorted2(a, b).reduce((acc, id) => acc + seg(id) + "/", "/between/"),
+    network: (a, b) => sorted2(a, b).reduce((acc, id) => acc + seg(id) + "/", "/network/"),
+    search: (q) => `/docs/?q=${enc(q || "")}&sort=date-asc`,
+  };
 
   // ---------- data ----------
   let loading = null;
@@ -25,13 +38,20 @@
   function load() {
     if (!loading) {
       loading = Promise.all(
-        ["docs", "entities", "contexts", "texts"].map((n) =>
-          fetch(`data/${n}.json`).then((r) => {
-            if (!r.ok) throw new Error(`data/${n}.json: HTTP ${r.status}`);
-            return r.json();
-          })
-        )
-      ).then(([docs, ents, contexts, texts]) => {
+        ["docs", "entities", "contexts", "texts"]
+          .map((n) =>
+            fetch(`/data/${n}.json`).then((r) => {
+              if (!r.ok) throw new Error(`data/${n}.json: HTTP ${r.status}`);
+              return r.json();
+            })
+          )
+          .concat([
+            fetch("/data/slugs.json")
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+          ])
+      ).then(([docs, ents, contexts, texts, slugs]) => {
+        D.slugs = { people: (slugs && slugs.people) || {}, orgs: (slugs && slugs.orgs) || {} };
         D.docs = docs;
         D.doc = new Map(docs.map((d) => [d.id, d]));
         D.people = ents.people;
@@ -61,10 +81,10 @@
     if (Date.now() - X.at < 30000) return X;
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [orgs, people, findings, analysis] = await Promise.all([
-      get("data/enriched/orgs.json"),
-      get("data/enriched/people.json"),
-      get("data/enriched/findings.json"),
-      get("data/analysis.json"),
+      get("/data/enriched/orgs.json"),
+      get("/data/enriched/people.json"),
+      get("/data/enriched/findings.json"),
+      get("/data/analysis.json"),
     ]);
     Object.assign(X, { at: Date.now(), orgs: orgs?.orgs || null, sharedFunders: orgs?.shared_funders || null, interlocks: orgs?.interlocks || null, people: people?.people || null, findings: findings?.findings || null, analysis });
     return X;
@@ -140,7 +160,7 @@
       ...(d.toAddrs?.length ? { also_addressed_to: d.toAddrs } : {}),
       ...(d.to.filter((x) => !d.from.includes(x)).length > 25 ? { to_truncated_from: d.to.length } : {}),
       official_url: d.sourceUrl,
-      explorer_url: link("#/doc/" + enc(d.id)),
+      explorer_url: link(paths.doc(d.id)),
     };
   }
 
@@ -417,7 +437,7 @@
         const contacts = (D.neighbors.get(p.id) || [])
           .sort((a, b) => b.docs.length - a.docs.length)
           .slice(0, contacts_limit)
-          .map((c) => ({ ...personBrief(D.person.get(c.id)), shared_documents: c.docs.length, explorer_url: link(`#/between/${p.id}/${c.id}`) }));
+          .map((c) => ({ ...personBrief(D.person.get(c.id)), shared_documents: c.docs.length, explorer_url: link(paths.between(p.id, c.id)) }));
         return {
           ...personBrief(p),
           titles_in_documents: p.roles.map((x) => ({ title: x.title, times_seen: x.count, first_seen_in: x.doc })),
@@ -435,7 +455,7 @@
           background: (await extra(), X.people?.[p.name]) || null,
           network_metrics: X.analysis?.people_metrics?.[p.id] || null,
           findings: findingsAbout((f) => (f.entities?.people || []).includes(p.name)),
-          explorer_url: link("#/person/" + p.id),
+          explorer_url: link(paths.person(p.id)),
           note: CAVEAT,
         };
       },
@@ -485,7 +505,7 @@
           dealt_with: [...outside.entries()]
             .sort((a, b) => b[1].docs.size - a[1].docs.size)
             .slice(0, 25)
-            .map(([id, v]) => ({ ...personBrief(D.person.get(id)), shared_documents: v.docs.size, explorer_url: link(`#/between/${v.via}/${id}`) })),
+            .map(([id, v]) => ({ ...personBrief(D.person.get(id)), shared_documents: v.docs.size, explorer_url: link(paths.between(v.via, id)) })),
           timeline: docs.slice(0, timeline_limit).map((d) => ({
             ...docBrief(d),
             involves_their_people: d.from.concat(d.to).some((x) => members.has(x)),
@@ -500,7 +520,7 @@
           other_matches: r.other_matches,
           background: (await extra(), X.orgs?.[o.id]) || null,
           findings: findingsAbout((f) => (f.entities?.orgs || []).includes(o.id)),
-          explorer_url: link("#/org/" + enc(o.id)),
+          explorer_url: link(paths.org(o.id)),
           note: CAVEAT + " Money lookups are name searches on external sites; confirm it's the same entity.",
         };
       },
@@ -537,7 +557,7 @@
             shared_documents: shared.length,
             on_same_email_header: header.size,
             timeline: shared.map((d) => ({ ...docBrief(d), quotes: { [x.name]: quotes("p:" + x.id, d.id), [y.name]: quotes("p:" + y.id, d.id) } })),
-            explorer_url: link(`#/between/${x.id}/${y.id}`),
+            explorer_url: link(paths.between(x.id, y.id)),
             note: CAVEAT,
           };
         }
@@ -558,7 +578,7 @@
             contacts_at_org: (D.neighbors.get(P.id) || [])
               .filter((c) => members.has(c.id))
               .sort((x, y) => y.docs.length - x.docs.length)
-              .map((c) => ({ ...personBrief(D.person.get(c.id)), shared_documents: c.docs.length, explorer_url: link(`#/between/${P.id}/${c.id}`) })),
+              .map((c) => ({ ...personBrief(D.person.get(c.id)), shared_documents: c.docs.length, explorer_url: link(paths.between(P.id, c.id)) })),
             timeline: docs.slice(0, 25).map((d) => ({ id: d.id, date: d.date || null, title: d.title, type: d.type, from: names(d.from, 4), quote: quotes("p:" + P.id, d.id, 1)[0] || quotes("o:" + O.id, d.id, 1)[0] || null })),
             timeline_truncated: docs.length > 25 ? `showing 25 of ${docs.length}; use search_documents with person and org filters for the rest` : false,
             note: CAVEAT,
@@ -592,7 +612,7 @@
             .sort(byDate)
             .slice(0, 60)
             .map((d) => ({ id: d.id, date: d.date || null, title: d.title, type: d.type })),
-          explorer_url: link(`#/network/${enc(A)}/${enc(B)}`),
+          explorer_url: link(paths.network(A, B)),
           note: CAVEAT,
         };
       },
@@ -658,7 +678,7 @@
         );
         const tally = (xs) => xs.reduce((c, f) => ((c[f.status] = (c[f.status] || 0) + 1), c), {});
         limit = clamp(limit, 1, 200, 50);
-        return { total: hits.length, counts_by_status: tally(hits), counts_by_status_all: tally(X.findings), findings: hits.slice(0, limit), explorer_url: link("#/findings"), note: CAVEAT };
+        return { total: hits.length, counts_by_status: tally(hits), counts_by_status_all: tally(X.findings), findings: hits.slice(0, limit), explorer_url: link("/findings/"), note: CAVEAT };
       },
     },
     {
@@ -804,33 +824,35 @@
       annotations: { readOnlyHint: true },
       async execute({ page, id, id2, query } = {}) {
         await load();
-        let hash;
+        let path;
         if (page === "person") {
           const r = resolvePerson(id);
           if (r.error) return r;
-          hash = "#/person/" + r.person.id;
+          path = paths.person(r.person.id);
         } else if (page === "org") {
           const r = resolveOrg(id);
           if (r.error) return r;
-          hash = "#/org/" + enc(r.org.id);
+          path = paths.org(r.org.id);
         } else if (page === "document") {
           if (!D.doc.has(id)) return { error: `No document '${id}'.` };
-          hash = "#/doc/" + enc(id);
+          path = paths.doc(id);
         } else if (page === "relationship") {
           const x = resolvePerson(id),
             y = resolvePerson(id2);
           if (x.error || y.error) return { error: x.error || y.error };
-          hash = `#/between/${x.person.id}/${y.person.id}`;
+          path = paths.between(x.person.id, y.person.id);
         } else if (page === "org_pair") {
           const x = resolveOrg(id),
             y = resolveOrg(id2);
           if (x.error || y.error) return { error: x.error || y.error };
-          hash = `#/network/${enc(x.org.id)}/${enc(y.org.id)}`;
+          path = paths.network(x.org.id, y.org.id);
         } else {
-          hash = "#/docs?q=" + enc(query || "") + "&sort=date-asc";
+          path = paths.search(query);
         }
-        location.hash = hash;
-        return { ok: true, url: link(hash) };
+        // in-app navigation (site/index.ts); a full load where the app isn't running
+        if (typeof window.__usaidNavigate === "function") window.__usaidNavigate(path);
+        else location.assign(path);
+        return { ok: true, url: link(path) };
       },
     },
     {

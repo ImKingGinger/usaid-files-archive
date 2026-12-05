@@ -59,22 +59,25 @@ All files are static JSON at [https://usaidfiles.net/](https://usaidfiles.net/):
 
 ## Linking into the UI
 
-URLs are hash-routed on https://usaidfiles.net/. Use them to show a human what you found:
+Every page of the explorer has its own URL on https://usaidfiles.net/; options and filters go in the query string. Use them to show a human what you found:
 
-- `https://usaidfiles.net/#/terminal` (also `#/`): dashboard with activity, leads, top orgs and people, co-mention heatmap, findings and watchlist terms
-- `https://usaidfiles.net/#/doc/<docId>`
-- `https://usaidfiles.net/#/person/<personId>`
-- `https://usaidfiles.net/#/org/<orgId>`
-- `https://usaidfiles.net/#/between/<personId>/<personId>`: everything two people share, with quotes
-- `https://usaidfiles.net/#/network/<orgId>/<orgId>`: all contacts between two orgs
-- `https://usaidfiles.net/#/docs?q=<text>&person=<id>&org=<id>&org2=<id>&from=YYYY-MM&to=YYYY-MM&type=<Type>&sort=date-asc|newest`: filtered search (`org2` means the doc names both orgs)
-- `https://usaidfiles.net/#/graph?org=<id>&comm=<n>&n=100|200|all&color=community|org`: force-directed people network
-- `https://usaidfiles.net/#/matrix?mode=cooc|lift|links`: org × org heatmap
-- `https://usaidfiles.net/#/timeline?by=org|person|type|community`: swimlanes by month
-- `https://usaidfiles.net/#/flow`: money flow (private funders → org ← federal awards by agency)
-- `https://usaidfiles.net/#/findings?status=&topic=&kind=&q=&id=`: claims checked against the documents
-- `https://usaidfiles.net/#/leads`: leads, spikes, brokers, term trends, communities
-- `https://usaidfiles.net/#/people`, `https://usaidfiles.net/#/orgs`, `https://usaidfiles.net/#/money` (the user's notebook)
+- `https://usaidfiles.net/`: dashboard with activity, leads, top orgs and people, co-mention heatmap, findings and watchlist terms
+- `https://usaidfiles.net/doc/<docId>/`: a document with its full text
+- `https://usaidfiles.net/person/<slug>/`: a person with a researched profile. Everyone else is at `https://usaidfiles.net/people/<personId>/` (that URL also works for profiled people: it moves to their page). `data/slugs.json` maps person and org ids to slugs.
+- `https://usaidfiles.net/org/<slug>/` (or `https://usaidfiles.net/orgs/<orgId>/`)
+- `https://usaidfiles.net/between/<personId>/<personId>/`: everything two people share, with quotes
+- `https://usaidfiles.net/network/<orgId>/<orgId>/`: all contacts between two orgs
+- `https://usaidfiles.net/docs/?q=<text>&person=<id>&org=<id>&org2=<id>&from=YYYY-MM&to=YYYY-MM&type=<Type>&sort=date-asc|newest`: filtered search (`org2` means the doc names both orgs). Without a query, `/docs/` lists every document, person and organization.
+- `https://usaidfiles.net/graph/?org=<id>&comm=<n>&n=100|200|all&color=community|org`: force-directed people network
+- `https://usaidfiles.net/matrix/?mode=cooc|lift|links`: org × org heatmap
+- `https://usaidfiles.net/timeline/?by=org|person|type|community`: swimlanes by month
+- `https://usaidfiles.net/flow/`: money flow (private funders → org ← federal awards by agency)
+- `https://usaidfiles.net/findings/?status=&topic=&kind=&q=&id=`: claims checked against the documents
+- `https://usaidfiles.net/leads/`: leads, spikes, brokers, term trends, communities
+- `https://usaidfiles.net/network/`: which orgs corresponded
+- `https://usaidfiles.net/people/`, `https://usaidfiles.net/orgs/`, `https://usaidfiles.net/money/` (the user's notebook)
+
+Pairs are unordered: the canonical URL lists the two ids in sorted order (`/network/meta/usaid/`), and the other order redirects to it. Old hash links (`https://usaidfiles.net/#/network/meta/usaid`, `#/graph?org=meta`) still work and redirect to these URLs.
 
 ## Example
 

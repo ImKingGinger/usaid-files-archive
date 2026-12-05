@@ -22,18 +22,18 @@ type alias Item =
 
 pages : List ( List String, String, String )
 pages =
-    [ ( [ "terminal", "home", "dash" ], "Terminal dashboard", "/#/terminal" )
-    , ( [ "docs", "documents", "search" ], "Documents", "/#/docs" )
-    , ( [ "people", "persons" ], "People", "/#/people" )
-    , ( [ "orgs", "organizations" ], "Organizations", "/#/orgs" )
-    , ( [ "graph", "network graph", "force" ], "Network graph", "/#/graph" )
-    , ( [ "matrix", "heatmap", "adjacency" ], "Org × org matrix", "/#/matrix" )
-    , ( [ "timeline", "swimlanes", "lanes" ], "Org swimlane timeline", "/#/timeline" )
-    , ( [ "flow", "sankey", "money flow" ], "Flow: funders → orgs ← federal awards (Sankey)", "/#/flow" )
-    , ( [ "findings", "claims", "fact check" ], "Findings: claims vs. evidence", "/#/findings" )
-    , ( [ "leads", "analysis", "spikes", "brokers" ], "Leads & analysis", "/#/leads" )
-    , ( [ "network", "who talks", "pairs" ], "Who talks to whom (tables)", "/#/network" )
-    , ( [ "money", "notes", "money trail", "funders", "interlocks", "notebook", "board" ], "Money: shared funders, board interlocks, notebook", "/#/money" )
+    [ ( [ "terminal", "home", "dash" ], "Terminal dashboard", "/" )
+    , ( [ "docs", "documents", "search" ], "Documents", "/docs/" )
+    , ( [ "people", "persons" ], "People", "/people/" )
+    , ( [ "orgs", "organizations" ], "Organizations", "/orgs/" )
+    , ( [ "graph", "network graph", "force" ], "Network graph", "/graph/" )
+    , ( [ "matrix", "heatmap", "adjacency" ], "Org × org matrix", "/matrix/" )
+    , ( [ "timeline", "swimlanes", "lanes" ], "Org swimlane timeline", "/timeline/" )
+    , ( [ "flow", "sankey", "money flow" ], "Flow: funders → orgs ← federal awards (Sankey)", "/flow/" )
+    , ( [ "findings", "claims", "fact check" ], "Findings: claims vs. evidence", "/findings/" )
+    , ( [ "leads", "analysis", "spikes", "brokers" ], "Leads & analysis", "/leads/" )
+    , ( [ "network", "who talks", "pairs" ], "Who talks to whom (tables)", "/network/" )
+    , ( [ "money", "notes", "money trail", "funders", "interlocks", "notebook", "board" ], "Money: shared funders, board interlocks, notebook", "/money/" )
     , ( [ "help", "keys", "shortcuts" ], "Keyboard shortcuts & commands", "!help" )
     , ( [ "reload", "refresh" ], "Reload enrichment files", "!reload" )
     ]
@@ -164,14 +164,19 @@ withScore s it =
     { it | score = s }
 
 
-{-| The person or org id behind an item's href: "/#/person/<id>" in the
-explorer, or "/person/<slug>/" for someone with a pre-rendered page.
+{-| The person or org id behind an item's href: "/people/<id>/" (or
+"/orgs/<id>/") in the explorer, or "/person/<slug>/" for someone with a
+pre-rendered page.
 -}
 idOf : Entities -> String -> String -> String
 idOf ents kind href_ =
     let
         explorerPrefix =
-            "/#/" ++ kind ++ "/"
+            if kind == "person" then
+                "/people/"
+
+            else
+                "/orgs/"
 
         slugs =
             if kind == "person" then
@@ -181,7 +186,7 @@ idOf ents kind href_ =
                 ents.slugs.orgs
     in
     if String.startsWith explorerPrefix href_ then
-        String.dropLeft (String.length explorerPrefix) href_ |> Url.percentDecode |> Maybe.withDefault href_
+        String.dropLeft (String.length explorerPrefix) href_ |> String.replace "/" "" |> Url.percentDecode |> Maybe.withDefault href_
 
     else
         let
@@ -276,13 +281,13 @@ suggestions model =
                         []
 
             else if List.member verb [ "graph", "g" ] && rest /= "" then
-                best 6 (orgItems ents rest) |> List.map (\o -> { o | kind = "CMD", label = "Graph filtered to " ++ o.label, href = "/#/graph?org=" ++ idOf ents "org" o.href })
+                best 6 (orgItems ents rest) |> List.map (\o -> { o | kind = "CMD", label = "Graph filtered to " ++ o.label, href = "/graph/?org=" ++ idOf ents "org" o.href })
 
             else if List.member verb [ "m", "month" ] && String.length rest >= 7 then
                 [ Item "QRY" ("Documents in " ++ Ui.prettyDate rest) "" (monthDocsHref emptyFilters (String.left 7 rest)) 10000 ]
 
             else if List.member verb [ "f", "findings" ] && rest /= "" then
-                [ Item "CMD" ("Findings matching \"" ++ rest ++ "\"") "" ("/#/findings?q=" ++ rest) 10000 ]
+                [ Item "CMD" ("Findings matching \"" ++ rest ++ "\"") "" ("/findings/?q=" ++ rest) 10000 ]
 
             else
                 (pageItems raw ++ personItems ents raw ++ orgItems ents raw ++ docItems docs raw)

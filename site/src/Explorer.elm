@@ -5,26 +5,30 @@ module Explorer exposing
     , init
     , initPage
     , onUrl
+    , ready
     , reenter
     , refresh
+    , relHref
     , subscriptions
     , takeNav
+    , documentTitle
     , trackPageView
     , update
     , view
     )
 
-{-| The interactive explorer: hash-routed pages over the JSON in /data/.
+{-| The interactive explorer: pages over the JSON in /data/, each at its own
+path (/graph/?org=meta, /network/meta/usaid/, /docs/?q=…).
 
 It used to be the whole app (Browser.application). Now elm-pages hosts it:
-Shared keeps one fully loaded explorer for the hash routes on / (so its state
-survives a trip to a document page and back), and each pre-rendered route
-(/doc/<id>/, /person/<slug>/, /org/<slug>/) runs its own copy over just the
-data that page needs (see Snapshot.elm). The host owns the navigation key, so
-navigation goes out through `takeNav`.
+Shared keeps one fully loaded explorer for the explorer's pages (/, /docs/ and
+app/Route/SPLAT__.elm), so its state survives moving between them and a trip
+to a document page and back; each other pre-rendered route (/doc/<id>/,
+/person/<slug>/, /org/<slug>/) runs its own copy over just the data that page
+needs (see Snapshot.elm). The host owns the navigation key, so navigation goes
+out through `takeNav`, and the host reports every URL change (`onUrl`).
 
 -}
-
 import Analysis
 import Browser
 import Browser.Dom
@@ -75,6 +79,9 @@ emptyModel flags route path =
     , reporting = True
     , slugs = Data.emptySlugs
     , route = route
+    , here = ""
+    , legacy = Nothing
+    , slugsDone = False
     , viewPath = path
     , sentPath = ""
     , docs = Loading
@@ -125,7 +132,7 @@ emptyModel flags route path =
     }
 
 
-{-| The hash-routed explorer on /: start fetching everything.
+{-| The explorer kept in Shared: start fetching everything.
 -}
 init : D.Value -> Url -> ( Model, Cmd Msg )
 init flags url =
@@ -133,7 +140,7 @@ init flags url =
         route =
             parseRoute url
     in
-    ( emptyModel flags route (pagePath url) |> redirectStatic url route
+    ( emptyModel flags route "" |> atUrl url |> redirect
     , Cmd.batch
         [ Task.perform (\vp -> Resized (round vp.viewport.width)) Browser.Dom.getViewport
         , revealActiveTab route
@@ -161,7 +168,8 @@ initPage model =
         )
 
 
-{-| Back on / after visiting another page: same data, new page view.
+{-| Back on an explorer page after visiting another page: same data, new
+page view.
 -}
 reenter : Url -> Model -> ( Model, Cmd Msg )
 reenter url model =
@@ -184,50 +192,128 @@ go req model =
     { model | navOut = model.navOut ++ [ req ] }
 
 
-{-| Old links to the hash routes that now have their own page (#/doc/x,
-#/person/<id> with a profile, #/org/<id>) move to that page.
+{-| "/graph/?org=meta": the path and query of a URL.
 -}
-redirectStatic : Url -> Route -> Model -> Model
-redirectStatic url route model =
-    let
-        hashRoute =
-            Maybe.withDefault "" url.fragment |> String.startsWith "/"
-
-        slugged pick id mk =
-            case model.entities of
-                Loaded ents ->
-                    if Dict.member id (pick ents.slugs) then
-                        go (Replace (mk ents id)) model
+relHref : Url -> String
+relHref url =
+    url.path
+        ++ (case url.query of
+                Just q ->
+                    if q == "" then
+                        ""
 
                     else
-                        model
+                        "?" ++ q
 
-                _ ->
-                    model
+                Nothing ->
+                    ""
+           )
+
+
+{-| Take the route, path and query from a URL. An old #/… link is not a page
+view yet: it is reported once `redirect` has moved it to its path.
+-}
+atUrl : Url -> Model -> Model
+atUrl url model =
+    let
+        legacy =
+            legacyQuery url
     in
-    if not hashRoute then
-        model
+    { model
+        | route = parseRoute url
+        , here = relHref url
+        , legacy = legacy
+        , viewPath =
+            if legacy == Nothing then
+                pagePath url
 
-    else
-        case route of
-            DocR id ->
-                go (Replace (docHref id)) model
+            else
+                ""
+    }
 
-            PersonR id ->
-                slugged .people id personHref
 
-            OrgR id ->
-                slugged .orgs id orgHref
+{-| Put the route at its canonical URL with replaceUrl, keeping the query:
+an old hash link (/#/network/meta/usaid → /network/meta/usaid/, waiting for
+slugs.json for #/person/<id> and #/org/<id>, which may have a page of their
+own), a path without its trailing slash, a pair in the other order,
+/terminal/ (→ /), and /people/<id>/ for someone with a page at
+/person/<slug>/. Unknown URLs stay where they are and show "Not found".
+-}
+redirect : Model -> Model
+redirect model =
+    let
+        query =
+            case model.legacy of
+                Just q ->
+                    q
 
-            _ ->
+                Nothing ->
+                    Tuple.second (splitQuery model.here)
+
+        entity pathFor id =
+            if model.slugsDone then
+                Just (pathFor model.slugs id)
+
+            else if model.legacy /= Nothing then
+                Nothing
+
+            else
+                routePath model.route
+
+        target =
+            case model.route of
+                PersonR id ->
+                    entity personPath id
+
+                OrgR id ->
+                    entity orgPath id
+
+                r ->
+                    routePath r
+    in
+    case target of
+        Just path ->
+            let
+                href =
+                    if query == "" then
+                        path
+
+                    else
+                        path ++ "?" ++ query
+            in
+            if href /= model.here || model.legacy /= Nothing then
+                go (Replace href) { model | here = href, legacy = Nothing, viewPath = "" }
+
+            else
                 model
 
+        Nothing ->
+            model
 
-{-| The host saw the URL change (hash navigation on /).
+
+{-| The host saw the URL change.
 -}
 onUrl : Url -> Model -> ( Model, Cmd Msg )
 onUrl url model =
     update (UrlChanged url) model
+
+
+{-| The data every page needs has arrived (or failed), so the explorer's own
+view can replace a pre-rendered placeholder.
+-}
+ready : Model -> Bool
+ready model =
+    settled model.docs && settled model.entities
+
+
+settled : Status a -> Bool
+settled s =
+    case s of
+        Loading ->
+            False
+
+        _ ->
+            True
 
 
 fetchEnriched : Cmd Msg
@@ -470,10 +556,10 @@ navList model =
                                             docHref e.doc
 
                                         else
-                                            "/#/findings?id=" ++ fd.id
+                                            "/findings/?id=" ++ fd.id
 
                                     Nothing ->
-                                        "/#/findings?id=" ++ fd.id
+                                        "/findings/?id=" ++ fd.id
                             )
 
                 LeadsR q ->
@@ -520,43 +606,43 @@ gTarget : String -> Maybe String
 gTarget k =
     case k of
         "t" ->
-            Just "/#/terminal"
+            Just "/"
 
         "h" ->
-            Just "/#/terminal"
+            Just "/"
 
         "d" ->
-            Just "/#/docs"
+            Just "/docs/"
 
         "p" ->
-            Just "/#/people"
+            Just "/people/"
 
         "o" ->
-            Just "/#/orgs"
+            Just "/orgs/"
 
         "g" ->
-            Just "/#/graph"
+            Just "/graph/"
 
         "m" ->
-            Just "/#/matrix"
+            Just "/matrix/"
 
         "s" ->
-            Just "/#/timeline"
+            Just "/timeline/"
 
         "w" ->
-            Just "/#/flow"
+            Just "/flow/"
 
         "f" ->
-            Just "/#/findings"
+            Just "/findings/"
 
         "l" ->
-            Just "/#/leads"
+            Just "/leads/"
 
         "n" ->
-            Just "/#/network"
+            Just "/network/"
 
         "$" ->
-            Just "/#/money"
+            Just "/money/"
 
         _ ->
             Nothing
@@ -571,14 +657,15 @@ update msg model =
 
 Runs after every update, so it covers navigation (`UrlChanged`) and the first
 load alike, and it waits for the data a deep link's title depends on. Typing in
-the search box only changes the query string, so it is not a new page.
+the search box or picking a filter only changes the query string, so it is
+not a new page.
 
 -}
 trackPageView : ( Model, Cmd Msg ) -> ( Model, Cmd Msg )
 trackPageView ( model, cmd ) =
-    if model.reporting && model.viewPath /= model.sentPath && titleReady model then
+    if model.reporting && model.viewPath /= "" && model.viewPath /= model.sentPath && titleReady model then
         ( { model | sentPath = model.viewPath }
-        , Cmd.batch [ cmd, Ports.pageView { path = model.viewPath, title = pageTitle model ++ "The USAID Files" } ]
+        , Cmd.batch [ cmd, Ports.pageView { path = model.viewPath, title = documentTitle model } ]
         )
 
     else
@@ -587,32 +674,18 @@ trackPageView ( model, cmd ) =
 
 titleReady : Model -> Bool
 titleReady model =
-    let
-        settled s =
-            case s of
-                Loading ->
-                    False
-
-                _ ->
-                    True
-    in
-    settled model.entities && settled model.docs
+    ready model && (model.slugsDone || model.prerendered)
 
 
-{-| "/#/doc/batch-2-001" from ".../#/doc/batch-2-001?x=y"; in-page anchors keep the page they are on.
+{-| "/graph/" from ".../graph?org=meta": the page, for analytics.
 -}
 pagePath : Url -> String
 pagePath url =
-    case url.fragment of
-        Just fr ->
-            if String.startsWith "/" fr then
-                url.path ++ "#" ++ (String.split "?" fr |> List.head |> Maybe.withDefault fr)
+    if String.endsWith "/" url.path then
+        url.path
 
-            else
-                url.path
-
-        Nothing ->
-            url.path
+    else
+        url.path ++ "/"
 
 
 updateRoute : Msg -> Model -> ( Model, Cmd Msg )
@@ -645,7 +718,7 @@ updateRoute msg model =
                 isAnchor =
                     case url.fragment of
                         Just fr ->
-                            not (String.startsWith "/" fr) && fr /= ""
+                            not (String.startsWith "/" fr) && fr /= "" && relHref url == model.here
 
                         Nothing ->
                             False
@@ -658,11 +731,9 @@ updateRoute msg model =
                 )
 
             else
-                ( (syncGraph >> redirectStatic url route)
+                ( (atUrl url >> syncGraph >> redirect)
                     { model
-                        | route = route
-                        , viewPath = pagePath url
-                        , docQuery = docQuery
+                        | docQuery = docQuery
                         , flash = ""
                         , cmdText =
                             if model.cmdOpen then
@@ -716,7 +787,7 @@ updateRoute msg model =
                 m2 =
                     refresh { model | entities = Loaded ents }
             in
-            ( redirectStatic (currentUrl m2) m2.route m2, Cmd.none )
+            ( m2, Cmd.none )
 
         GotEntities (Err e) ->
             ( { model | entities = Failed (httpError e) }, Cmd.none )
@@ -746,15 +817,11 @@ updateRoute msg model =
             ( refresh { model | analysisFile = optResult r }, Cmd.none )
 
         GotSlugs (Ok slugs) ->
-            -- links to the pre-rendered pages; the current #/person/<id> may now have one
-            let
-                m2 =
-                    refresh { model | slugs = slugs }
-            in
-            ( redirectStatic (currentUrl m2) m2.route m2, Cmd.none )
+            -- links to the pre-rendered pages; the person at /people/<id>/ may have one
+            ( redirect (refresh { model | slugs = slugs, slugsDone = True }), Cmd.none )
 
         GotSlugs (Err _) ->
-            ( model, Cmd.none )
+            ( redirect { model | slugsDone = True }, Cmd.none )
 
         Reload ->
             ( { model | flash = "Reloading enrichment files…" }, fetchEnriched )
@@ -1181,33 +1248,33 @@ handleKey ev model =
 
 view : Model -> Browser.Document Msg
 view model =
-    { title = pageTitle model ++ "The USAID Files"
+    { title = documentTitle model
     , body =
         [ header [ class "top" ]
-            [ a [ href "/#/terminal", class "brand" ] [ span [ class "stamp" ] [ text "USAID//FILES" ], span [ class "brand-sub" ] [ text "research terminal" ] ]
+            [ a [ href "/", class "brand" ] [ span [ class "stamp" ] [ text "USAID//FILES" ], span [ class "brand-sub" ] [ text "research terminal" ] ]
             , CmdBar.view model
             , button [ class "helpbtn", onClick ToggleHelp, title "Keyboard shortcuts (?)" ] [ text "?" ]
             ]
         , nav [ class "tabs", id "tabs" ]
-            [ tab "/#/terminal" "t" "Terminal" (isRoute "terminal" model.route)
-            , tab "/#/docs" "d" "Docs" (isDocs model.route)
-            , tab "/#/people" "p" "People" (isPeople model.route)
-            , tab "/#/orgs" "o" "Orgs" (isOrgs model.route)
-            , tab "/#/graph" "g" "Graph" (isRoute "graph" model.route)
-            , tab "/#/matrix" "m" "Matrix" (isRoute "matrix" model.route)
-            , tab "/#/timeline" "s" "Lanes" (isRoute "timeline" model.route)
-            , tab "/#/money" "$" "Money" (model.route == MoneyR)
-            , tab "/#/flow" "w" "Flow" (isRoute "flow" model.route)
-            , tab "/#/findings" "f" "Findings" (isRoute "findings" model.route)
-            , tab "/#/leads" "l" "Leads" (isRoute "leads" model.route)
-            , tab "/#/network" "n" "Who↔whom" (isNetwork model.route)
+            [ tab "/" "t" "Terminal" (isRoute "terminal" model.route)
+            , tab "/docs/" "d" "Docs" (isDocs model.route)
+            , tab "/people/" "p" "People" (isPeople model.route)
+            , tab "/orgs/" "o" "Orgs" (isOrgs model.route)
+            , tab "/graph/" "g" "Graph" (isRoute "graph" model.route)
+            , tab "/matrix/" "m" "Matrix" (isRoute "matrix" model.route)
+            , tab "/timeline/" "s" "Lanes" (isRoute "timeline" model.route)
+            , tab "/money/" "$" "Money" (model.route == MoneyR)
+            , tab "/flow/" "w" "Flow" (isRoute "flow" model.route)
+            , tab "/findings/" "f" "Findings" (isRoute "findings" model.route)
+            , tab "/leads/" "l" "Leads" (isRoute "leads" model.route)
+            , tab "/network/" "n" "Who↔whom" (isNetwork model.route)
             ]
         , main_ [] [ viewRoute model ]
         , footer [ class "statusbar" ]
             ((if model.prerendered then
                 -- a pre-rendered page holds only its own slice of the data
                 [ span [ class "sb-item ok", title "This page was rendered at build time with the data it shows" ] [ span [ class "sb-dot" ] [], text "page", span [ class "sb-v" ] [ text "static" ] ]
-                , a [ href "/#/terminal", class "sb-hint", title "The interactive explorer loads the whole archive" ] [ text "open the full explorer" ]
+                , a [ href "/", class "sb-hint", title "The interactive explorer loads the whole archive" ] [ text "open the full explorer" ]
                 ]
 
               else
@@ -1249,7 +1316,11 @@ tab href_ key label active =
 
 tabOf_ : String -> String
 tabOf_ href_ =
-    String.dropLeft 3 href_
+    if href_ == "/" then
+        "terminal"
+
+    else
+        String.replace "/" "" href_
 
 
 statusOf : Status a -> ( String, String )
@@ -1460,25 +1531,86 @@ isRoute k r =
     routeKind r == k
 
 
+{-| The page's <title>. The pre-rendered pages for these views get the same
+titles from scripts/page_index.py (VIEW_TITLES, pair titles).
+-}
+documentTitle : Model -> String
+documentTitle model =
+    pageTitle model ++ "The USAID Files"
+
+
 pageTitle : Model -> String
 pageTitle model =
-    case model.entities of
-        Loaded ents ->
-            case model.route of
-                PersonR id ->
-                    Dict.get id ents.people |> Maybe.map (\x -> x.name ++ " · ") |> Maybe.withDefault ""
-
-                OrgR id ->
-                    Dict.get id ents.orgs |> Maybe.map (\x -> x.name ++ " · ") |> Maybe.withDefault ""
-
-                DocR id ->
-                    Dict.get id model.docIndex |> Maybe.map (\x -> x.title ++ " · ") |> Maybe.withDefault ""
+    let
+        named f =
+            case model.entities of
+                Loaded ents ->
+                    f ents |> Maybe.map (\s -> s ++ " · ") |> Maybe.withDefault ""
 
                 _ ->
                     ""
 
-        _ ->
+        personNamed ents id =
+            Ui.resolvePerson model ents id |> Maybe.map .name
+    in
+    case model.route of
+        TerminalR ->
             ""
+
+        DocsR f ->
+            if String.trim f.q == "" then
+                "All documents · "
+
+            else
+                "“" ++ String.trim f.q ++ "” · Documents · "
+
+        DocR id ->
+            Dict.get id model.docIndex |> Maybe.map (\x -> x.title ++ " · ") |> Maybe.withDefault ""
+
+        PeopleR ->
+            "People · "
+
+        PersonR id ->
+            named (\ents -> Dict.get id ents.people |> Maybe.map .name)
+
+        OrgsR ->
+            "Organizations · "
+
+        OrgR id ->
+            named (\ents -> Dict.get id ents.orgs |> Maybe.map .name)
+
+        NetworkR ->
+            "Who talks to whom · "
+
+        PairR x y ->
+            named (\ents -> Maybe.map2 (\a b -> a.name ++ " ↔ " ++ b.name) (Dict.get x ents.orgs) (Dict.get y ents.orgs))
+
+        BetweenR x y ->
+            named (\ents -> Maybe.map2 (\a b -> a ++ " ↔ " ++ b) (personNamed ents x) (personNamed ents y))
+
+        MoneyR ->
+            "Money trail · "
+
+        GraphR _ ->
+            "Network graph · "
+
+        MatrixR _ ->
+            "Org × org matrix · "
+
+        TimelineR _ ->
+            "Timeline lanes · "
+
+        FlowR _ ->
+            "Money flow · "
+
+        FindingsR _ ->
+            "Findings · "
+
+        LeadsR _ ->
+            "Leads · "
+
+        NotFound ->
+            "Not found · "
 
 
 isDocs : Route -> Bool
@@ -1647,24 +1779,7 @@ errorBox e =
 
 notFound : Html msg
 notFound =
-    div [ class "error" ] [ h2 [] [ text "Not found" ], a [ href "/#/terminal" ] [ text "Back to the terminal" ] ]
-
-
-{-| The URL the explorer is showing, rebuilt from its route path (enough for
-redirectStatic, which looks only at the fragment).
--}
-currentUrl : Model -> Url
-currentUrl model =
-    let
-        base =
-            { protocol = Url.Https, host = "", port_ = Nothing, path = "/", query = Nothing, fragment = Nothing }
-    in
-    case String.split "#" model.viewPath of
-        [ _, frag ] ->
-            { base | fragment = Just frag }
-
-        _ ->
-            base
+    div [ class "error" ] [ h2 [] [ text "Not found" ], a [ href "/" ] [ text "Back to the terminal" ] ]
 
 
 personHrefIn : Model -> String -> String
