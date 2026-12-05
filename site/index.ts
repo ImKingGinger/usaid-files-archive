@@ -47,10 +47,19 @@ function loadWebmcp() {
   document.body.appendChild(s);
 }
 
+// Graph pan/zoom (pinch, drag, double-tap). Event delegation, so it is
+// harmless on pages without a graph; load it once for every page.
+function loadGraphZoom() {
+  const s = document.createElement("script");
+  s.src = "/graphzoom.js";
+  document.body.appendChild(s);
+}
+
 const config: ElmPagesInit = {
   load: async function (elmLoaded) {
     const app = (await elmLoaded) as ElmApp;
     window.__usaidApp = app;
+    loadGraphZoom();
 
     app.ports.saveNotes?.subscribe((v: unknown) => {
       localStorage.setItem(NOTES_KEY, JSON.stringify(v));
