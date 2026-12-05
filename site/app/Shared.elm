@@ -1,8 +1,9 @@
 module Shared exposing (Data, Model, Msg(..), SharedMsg(..), template)
 
-{-| Keeps the hash-routed explorer (Route.Index, on /) alive across page
-changes: its data (about 10 MB of JSON) and state survive a visit to a
-pre-rendered document page and the trip back.
+{-| Keeps the explorer alive across page changes. The explorer's pages (/,
+/docs/ and every path of Route.SPLAT__: /graph/, /network/meta/usaid/, …) all
+show this one copy, so its data (about 10 MB of JSON) and state survive moving
+between them, a visit to a pre-rendered document page, and the trip back.
 -}
 
 import BackendTask exposing (BackendTask)
@@ -38,7 +39,8 @@ type Msg
     = SharedMsg SharedMsg
     | ExplorerMsg Explorer.Msg
     | Boot Url
-    | HashChanged String
+    | LocationChanged String
+    | Navigate String
     | PageChanged { path : UrlPath, query : Maybe String, fragment : Maybe String }
 
 
@@ -50,11 +52,19 @@ type SharedMsg
     = NoOp
 
 
+{-| `onExplorer`: the page showing is one of the explorer's.
+`fromElsewhere`: it was not, before the last page change (so coming back is
+a new page view even if the URL is the one the explorer last showed).
+`href`: the browser's URL as index.ts last reported it (elm-pages' PageUrl
+drops the trailing slash and re-encodes the query).
+-}
 type alias Model =
     { notes : D.Value
     , explorer : Explorer.Model
     , booted : Bool
-    , onRoot : Bool
+    , onExplorer : Bool
+    , fromElsewhere : Bool
+    , href : Maybe Url
     }
 
 
@@ -73,21 +83,29 @@ init :
     -> ( Model, Effect Msg )
 init flags maybePagePath =
     let
-        notes =
+        ( notes, href ) =
             case flags of
                 Pages.Flags.BrowserFlags v ->
-                    v
+                    ( D.decodeValue (D.field "notes" D.value) v |> Result.withDefault v
+                    , D.decodeValue (D.field "href" D.string) v |> Result.toMaybe |> Maybe.andThen Url.fromString
+                    )
 
                 Pages.Flags.PreRenderFlags ->
-                    E.null
+                    ( E.null, Nothing )
+
+        path =
+            maybePagePath |> Maybe.map (.path >> .path) |> Maybe.withDefault []
+
+        -- the pre-rendered HTML shows the right tab as current
+        route =
+            Types.parseSegments path (maybePagePath |> Maybe.andThen (.path >> .query) |> Maybe.withDefault "")
     in
     ( { notes = notes
-      , explorer = Explorer.emptyModel notes Types.TerminalR "/"
+      , explorer = Explorer.emptyModel notes route "/"
       , booted = False
-      , onRoot =
-            maybePagePath
-                |> Maybe.map (\p -> p.path.path == [])
-                |> Maybe.withDefault False
+      , onExplorer = Types.isExplorerPath path
+      , fromElsewhere = False
+      , href = href
       }
     , Effect.none
     )
@@ -104,46 +122,65 @@ update msg model =
 
         Boot url0 ->
             let
-                -- PageUrl.toUrl gives "" for the root path
+                -- PageUrl.toUrl gives a relative path ("graph", "" for /)
                 url =
-                    if url0.path == "" then
-                        { url0 | path = "/" }
+                    case model.href of
+                        Just u ->
+                            u
 
-                    else
-                        url0
+                        Nothing ->
+                            { url0 | path = "/" ++ url0.path }
             in
-            if model.booted then
-                withExplorer { model | onRoot = True } (Explorer.reenter url model.explorer)
+            if not model.booted then
+                withExplorer { model | booted = True, onExplorer = True, fromElsewhere = False } (Explorer.init model.notes url)
+
+            else if model.fromElsewhere then
+                withExplorer { model | onExplorer = True, fromElsewhere = False } (Explorer.reenter url model.explorer)
+
+            else if Explorer.relHref url /= model.explorer.here then
+                -- normally LocationChanged got here first
+                withExplorer model (Explorer.onUrl url model.explorer)
 
             else
-                withExplorer { model | booted = True, onRoot = True } (Explorer.init model.notes url)
+                ( model, Effect.none )
 
-        HashChanged href ->
+        LocationChanged href ->
             case Url.fromString href of
                 Just url ->
-                    if model.onRoot && model.booted then
-                        withExplorer model (Explorer.onUrl url model.explorer)
+                    if model.booted && Types.isExplorerPath (Types.pathSegments url.path) then
+                        withExplorer { model | href = Just url } (Explorer.onUrl url model.explorer)
 
                     else
-                        ( model, Effect.none )
+                        ( { model | href = Just url }, Effect.none )
 
                 Nothing ->
                     ( model, Effect.none )
 
+        Navigate href ->
+            ( model, Effect.PushUrl href )
+
         PageChanged page ->
             let
-                root =
-                    page.path == []
+                here =
+                    Types.isExplorerPath page.path
 
                 ex =
                     model.explorer
             in
-            ( { model | onRoot = root, explorer = { ex | reporting = root } }, Effect.none )
+            ( { model
+                | onExplorer = here
+                , fromElsewhere = not model.onExplorer
+                , explorer = { ex | reporting = here }
+              }
+            , Effect.none
+            )
 
 
-{-| Run an explorer update, then perform the navigation it asked for. A hash
-change on / is a new explorer page but not a new elm-pages page, so the
-explorer hears about it here rather than from elm-pages.
+{-| Run an explorer update, then perform the navigation it asked for. A
+Replace that keeps the path (a search box, a filter) is a history.replaceState
+of its own: elm-pages would fetch the page's data again for nothing. Every
+other navigation goes through elm-pages, which starts a new page when the
+path changes.
 -}
 withExplorer : Model -> ( Explorer.Model, Cmd Explorer.Msg ) -> ( Model, Effect Msg )
 withExplorer model ( ex, cmd ) =
@@ -151,59 +188,41 @@ withExplorer model ( ex, cmd ) =
         ( ex2, navs ) =
             Explorer.takeNav ex
 
-        hashUrl req =
-            case req of
-                Types.Push href ->
-                    sameDocument href
+        pathOf href =
+            String.split "?" href |> List.head |> Maybe.withDefault href
 
+        samePath href =
+            model.booted && pathOf href == pathOf model.explorer.here
+
+        perform req =
+            case req of
                 Types.Replace href ->
-                    sameDocument href
+                    if samePath href then
+                        Effect.fromCmd (Ports.replaceState href)
+
+                    else
+                        Effect.fromNav [ req ]
 
                 _ ->
-                    Nothing
-
-        sameDocument href =
-            if model.onRoot && String.startsWith "/#/" href then
-                Url.fromString ("https://usaidfiles.net" ++ href)
-
-            else
-                Nothing
-
-        step req ( m, effs ) =
-            case hashUrl req of
-                Just url ->
-                    let
-                        ( m2, eff ) =
-                            withExplorer m (Explorer.onUrl url m.explorer)
-                    in
-                    ( m2, eff :: effs )
-
-                Nothing ->
-                    ( m, effs )
-
-        ( final, followUps ) =
-            List.foldl step ( { model | explorer = ex2 }, [] ) navs
+                    Effect.fromNav [ req ]
     in
-    ( final
-    , Effect.batch
-        (Effect.fromCmd (Cmd.map ExplorerMsg cmd)
-            :: Effect.fromNav navs
-            :: List.reverse followUps
-        )
+    ( { model | explorer = ex2 }
+    , Effect.batch (Effect.fromCmd (Cmd.map ExplorerMsg cmd) :: List.map perform navs)
     )
 
 
 subscriptions : UrlPath -> Model -> Sub Msg
 subscriptions path model =
-    if path == [] && model.booted then
-        Sub.batch
-            [ Explorer.subscriptions model.explorer |> Sub.map ExplorerMsg
-            , Ports.hashChanged HashChanged
-            ]
+    Sub.batch
+        [ if Types.isExplorerPath path && model.booted then
+            Explorer.subscriptions model.explorer |> Sub.map ExplorerMsg
 
-    else
-        -- other pages may save notes; keep this copy current
-        Ports.notesChanged (ExplorerMsg << Types.NotesReplaced)
+          else
+            -- other pages may save notes; keep this copy current
+            Ports.notesChanged (ExplorerMsg << Types.NotesReplaced)
+        , Ports.locationChanged LocationChanged
+        , Ports.navigate Navigate
+        ]
 
 
 data : BackendTask FatalError Data

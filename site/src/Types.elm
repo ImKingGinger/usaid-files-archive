@@ -17,7 +17,7 @@ import Url exposing (Url)
 
 
 
--- ROUTES (hash based, so any static file server works)
+-- ROUTES
 
 
 type alias Filters =
@@ -86,29 +86,68 @@ parseQuery query =
         |> Dict.fromList
 
 
+{-| The explorer page a URL shows. Every page has a real path (/graph/,
+/network/meta/usaid/, /docs/?q=…); options and filters are in the query
+string. Old hash links (/#/graph?org=meta) parse to the same routes, and the
+explorer then moves them to their path (see `legacyQuery`).
+-}
 parseRoute : Url -> Route
 parseRoute url =
+    case legacyFragment url of
+        Just frag ->
+            parseHash frag
+
+        Nothing ->
+            parseSegments (pathSegments url.path) (Maybe.withDefault "" url.query)
+
+
+{-| "graph?org=meta" from an old ".../#/graph?org=meta" link.
+-}
+legacyFragment : Url -> Maybe String
+legacyFragment url =
+    case url.fragment of
+        Just f ->
+            if String.startsWith "/" f then
+                Just (String.dropLeft 1 f)
+
+            else
+                Nothing
+
+        Nothing ->
+            Nothing
+
+
+{-| The query string of an old hash link ("org=meta" from "#/graph?org=meta"),
+or Nothing for a path URL.
+-}
+legacyQuery : Url -> Maybe String
+legacyQuery url =
+    legacyFragment url |> Maybe.map (splitQuery >> Tuple.second)
+
+
+splitQuery : String -> ( String, String )
+splitQuery s =
+    case String.split "?" s of
+        pth :: rest ->
+            ( pth, String.join "?" rest )
+
+        [] ->
+            ( "", "" )
+
+
+pathSegments : String -> List String
+pathSegments path =
+    String.split "/" path |> List.filter ((/=) "")
+
+
+{-| The hash routes: #/person/<id> and #/org/<id> took ids (those paths are
+now pages named by slug), and "#/?q=" was a search.
+-}
+parseHash : String -> Route
+parseHash frag =
     let
-        frag =
-            Maybe.withDefault "" url.fragment
-                |> (\f ->
-                        if String.startsWith "/" f then
-                            String.dropLeft 1 f
-
-                        else
-                            f
-                   )
-
         ( path, query ) =
-            case String.split "?" frag of
-                pth :: rest ->
-                    ( pth, String.join "?" rest )
-
-                [] ->
-                    ( "", "" )
-
-        q =
-            parseQuery query
+            splitQuery frag
     in
     case String.split "/" path of
         [ "" ] ->
@@ -116,7 +155,27 @@ parseRoute url =
                 TerminalR
 
             else
-                DocsR (parseFilters q)
+                DocsR (parseFilters (parseQuery query))
+
+        [ "person", id ] ->
+            PersonR (dec id)
+
+        [ "org", id ] ->
+            OrgR (dec id)
+
+        segs ->
+            parseSegments (List.filter ((/=) "") segs) query
+
+
+parseSegments : List String -> String -> Route
+parseSegments segs query =
+    let
+        q =
+            parseQuery query
+    in
+    case segs of
+        [] ->
+            TerminalR
 
         [ "terminal" ] ->
             TerminalR
@@ -130,13 +189,13 @@ parseRoute url =
         [ "people" ] ->
             PeopleR
 
-        [ "person", id ] ->
+        [ "people", id ] ->
             PersonR (dec id)
 
         [ "orgs" ] ->
             OrgsR
 
-        [ "org", id ] ->
+        [ "orgs", id ] ->
             OrgR (dec id)
 
         [ "network" ] ->
@@ -174,6 +233,87 @@ parseRoute url =
 
         _ ->
             NotFound
+
+
+{-| The pages the explorer kept in Shared shows: everything but the document,
+person and organization pages, which run their own copy over a snapshot.
+-}
+isExplorerPath : List String -> Bool
+isExplorerPath segs =
+    case segs of
+        "doc" :: _ ->
+            False
+
+        "person" :: _ ->
+            False
+
+        "org" :: _ ->
+            False
+
+        _ ->
+            True
+
+
+{-| The canonical path of a route. People and orgs with a pre-rendered page
+live at /person/<slug>/ and /org/<slug>/ instead (`personPath`, `orgPath`).
+NotFound has none.
+-}
+routePath : Route -> Maybe String
+routePath r =
+    case r of
+        TerminalR ->
+            Just "/"
+
+        DocsR _ ->
+            Just "/docs/"
+
+        DocR id ->
+            Just (docHref id)
+
+        PeopleR ->
+            Just "/people/"
+
+        PersonR id ->
+            Just (explorerPersonHref id)
+
+        OrgsR ->
+            Just "/orgs/"
+
+        OrgR id ->
+            Just (explorerOrgHref id)
+
+        NetworkR ->
+            Just "/network/"
+
+        PairR x y ->
+            Just (pairPath Data.emptySlugs x y)
+
+        BetweenR x y ->
+            Just (betweenHref x y)
+
+        MoneyR ->
+            Just "/money/"
+
+        GraphR _ ->
+            Just "/graph/"
+
+        MatrixR _ ->
+            Just "/matrix/"
+
+        TimelineR _ ->
+            Just "/timeline/"
+
+        FlowR _ ->
+            Just "/flow/"
+
+        FindingsR _ ->
+            Just "/findings/"
+
+        LeadsR _ ->
+            Just "/leads/"
+
+        NotFound ->
+            Nothing
 
 
 parseFilters : Q -> Filters
@@ -234,7 +374,7 @@ withQ path q =
 
 docsHref : Filters -> String
 docsHref f =
-    "/#/docs" ++ qs [ ( "q", f.q ), ( "person", f.person ), ( "org", f.org ), ( "org2", f.org2 ), ( "from", f.from ), ( "to", f.to ), ( "type", f.docType ), ( "batch", f.batch ), ( "sort", f.sort ), ( "hdr", f.hdr ) ]
+    "/docs/" ++ qs [ ( "q", f.q ), ( "person", f.person ), ( "org", f.org ), ( "org2", f.org2 ), ( "from", f.from ), ( "to", f.to ), ( "type", f.docType ), ( "batch", f.batch ), ( "sort", f.sort ), ( "hdr", f.hdr ) ]
 
 
 monthDocsHref : Filters -> String -> String
@@ -242,18 +382,32 @@ monthDocsHref f m =
     docsHref { f | from = m, to = m, sort = "date-asc" }
 
 
+{-| One path segment. Ids are plain ("p12", "meta", "batch-2-001") apart from
+a few org ids like "dom:ogilvy.com"; ":" is allowed in a path, so it stays
+as is (the pre-rendered directories are named that way).
+-}
+seg : String -> String
+seg id =
+    Url.percentEncode id |> String.replace "%3A" ":"
+
+
 {-| Every document has a pre-rendered page (elm-pages, app/Route/Doc/Id_.elm). -}
 docHref : String -> String
 docHref id =
-    "/doc/" ++ Url.percentEncode id ++ "/"
+    "/doc/" ++ seg id ++ "/"
 
 
 {-| Enriched people have a pre-rendered page at /person/<slug>/ (slugs from
-data/slugs.json); everyone else opens in the explorer.
+data/slugs.json); everyone else is at /people/<id>/.
 -}
 personHref : Entities -> String -> String
 personHref ents id =
-    case Dict.get id ents.slugs.people of
+    personPath ents.slugs id
+
+
+personPath : Data.Slugs -> String -> String
+personPath slugs id =
+    case Dict.get id slugs.people of
         Just slug ->
             "/person/" ++ slug ++ "/"
 
@@ -263,12 +417,17 @@ personHref ents id =
 
 explorerPersonHref : String -> String
 explorerPersonHref id =
-    "/#/person/" ++ Url.percentEncode id
+    "/people/" ++ seg id ++ "/"
 
 
 orgHref : Entities -> String -> String
 orgHref ents id =
-    case Dict.get id ents.slugs.orgs of
+    orgPath ents.slugs id
+
+
+orgPath : Data.Slugs -> String -> String
+orgPath slugs id =
+    case Dict.get id slugs.orgs of
         Just slug ->
             "/org/" ++ slug ++ "/"
 
@@ -278,17 +437,75 @@ orgHref ents id =
 
 explorerOrgHref : String -> String
 explorerOrgHref id =
-    "/#/org/" ++ Url.percentEncode id
+    "/orgs/" ++ seg id ++ "/"
 
 
-pairHref : String -> String -> String
-pairHref x y =
-    "/#/network/" ++ Url.percentEncode x ++ "/" ++ Url.percentEncode y
+{-| Pairs are unordered: the URL names the two orgs by slug (path-safe, the
+id itself for most orgs; "dom:ogilvy.com" is "dom-ogilvy-com") in sorted
+order, the order their pages are pre-rendered in (scripts/page_index.py).
+-}
+pairHref : Entities -> String -> String -> String
+pairHref ents x y =
+    pairPath ents.slugs x y
+
+
+pairPath : Data.Slugs -> String -> String -> String
+pairPath slugs x y =
+    let
+        a =
+            orgSlug slugs x
+
+        b =
+            orgSlug slugs y
+    in
+    "/network/" ++ seg (Basics.min a b) ++ "/" ++ seg (Basics.max a b) ++ "/"
+
+
+{-| The org's slug, for URLs; the id when it has none.
+-}
+orgSlug : Data.Slugs -> String -> String
+orgSlug slugs id =
+    Dict.get id slugs.orgs |> Maybe.withDefault id
+
+
+{-| The org a URL segment names: its id, or its slug.
+-}
+orgIdOf : Data.Slugs -> String -> String
+orgIdOf slugs s =
+    if Dict.member s slugs.orgs then
+        s
+
+    else
+        Dict.foldl
+            (\id slug found ->
+                if slug == s then
+                    id
+
+                else
+                    found
+            )
+            s
+            slugs.orgs
+
+
+{-| A route with the orgs it names (by slug or id in the URL) as ids.
+-}
+resolveOrgs : Data.Slugs -> Route -> Route
+resolveOrgs slugs r =
+    case r of
+        OrgR id ->
+            OrgR (orgIdOf slugs id)
+
+        PairR x y ->
+            PairR (orgIdOf slugs x) (orgIdOf slugs y)
+
+        _ ->
+            r
 
 
 betweenHref : String -> String -> String
 betweenHref x y =
-    "/#/between/" ++ Url.percentEncode x ++ "/" ++ Url.percentEncode y
+    "/between/" ++ seg (Basics.min x y) ++ "/" ++ seg (Basics.max x y) ++ "/"
 
 
 routeKind : Route -> String
@@ -378,7 +595,9 @@ optToMaybe o =
 
 
 {-| A navigation the explorer asks its host for. The host (an elm-pages route
-or Shared) owns the Browser.Navigation.Key and performs these.
+or Shared) owns the Browser.Navigation.Key and performs these. A Replace
+that only changes the query string is done without elm-pages (Shared), so
+typing in a search box doesn't fetch the page's data again.
 -}
 type NavReq
     = Push String
@@ -393,7 +612,10 @@ type alias Model =
     , reporting : Bool -- send GA page views (off while another elm-pages route is showing)
     , slugs : Data.Slugs
     , route : Route
-    , viewPath : String -- the page part of the URL (no ?query), for analytics
+    , here : String -- the URL's path and ?query (the explorer on Shared only)
+    , legacy : Maybe String -- an old #/… link's query, until it is moved to its path
+    , slugsDone : Bool -- slugs.json answered, so person/org links are final
+    , viewPath : String -- the page part of the URL (no ?query), for analytics; "" while redirecting
     , sentPath : String -- the last viewPath reported as a page view
     , docs : Status (List Doc)
     , docIndex : Dict String Doc

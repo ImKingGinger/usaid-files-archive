@@ -25,9 +25,24 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, "site", "public", "data", "usaid.sqlite")
 ANALYSIS = os.path.join(ROOT, "site", "public", "data", "analysis.json")
 SITE = "http://localhost:8137/"
+SLUGS = os.path.join(ROOT, "site", "public", "data", "slugs.json")
 
 AS_JSON = "--json" in sys.argv
 ARGS = [a for a in sys.argv[1:] if a != "--json"]
+
+
+def org_slug(oid):
+    """The org's URL slug (data/slugs.json): its id unless that isn't path-safe."""
+    try:
+        with open(SLUGS, encoding="utf-8") as f:
+            return json.load(f).get("orgs", {}).get(oid, oid)
+    except OSError:
+        return oid
+
+
+def pair_path(a, b):
+    x, y = sorted((org_slug(a), org_slug(b)))
+    return f"network/{x}/{y}/"
 
 
 def connect():
@@ -164,7 +179,7 @@ def cmd_person(db):
           f"brokerage={p['brokerage']}")
     if p["roles"]:
         print(f"titles quoted: {p['roles']}")
-    print(f"UI: {SITE}#/person/{pid}")
+    print(f"UI: {SITE}people/{pid}/")
     if pos:
         header("public positions (enriched)")
         table(pos)
@@ -190,7 +205,7 @@ def cmd_org(db):
         print(json.dumps({"org": o, "people": ppl, "cooccurs": co, "docs": docs}, indent=1))
         return
     print(f"{o['name']} ({oid}) [{o['category']}] docs={o['n_docs']} people={o['n_people']} "
-          f"USAID awards={money(o['usaid_awards'])} federal={money(o['federal_awards'])}  UI: {SITE}#/org/{oid}")
+          f"USAID awards={money(o['usaid_awards'])} federal={money(o['federal_awards'])}  UI: {SITE}orgs/{org_slug(oid)}/")
     header("people")
     table(ppl)
     header("co-occurring orgs")
@@ -214,7 +229,7 @@ def cmd_between(db):
                             ORDER BY e.weight DESC LIMIT 30""",
                      (f"%,{oa['id']},%", f"%,{ob['id']},%", f"%,{ob['id']},%", f"%,{oa['id']},%"))
         if not AS_JSON:
-            print(f"{oa['name']} <-> {ob['name']}: {len(rs)} docs name both  UI: {SITE}#/network/{oa['id']}/{ob['id']}")
+            print(f"{oa['name']} <-> {ob['name']}: {len(rs)} docs name both  UI: {SITE}{pair_path(oa['id'], ob['id'])}")
             header("person pairs on shared headers")
         table(pairs)
         header("documents naming both")
@@ -234,7 +249,7 @@ def cmd_between(db):
                   (pa["id"],) * 3 + (pb["id"],) * 3)
     if not AS_JSON:
         print(f"{pa['name']} ({pa['id']}) <-> {pb['name']} ({pb['id']}): {len(rs)} shared docs  "
-              f"UI: {SITE}#/between/{pa['id']}/{pb['id']}")
+              f"UI: {SITE}between/{min(pa['id'], pb['id'])}/{max(pa['id'], pb['id'])}/")
     table(rs, width=70)
     header(f"{len(common)} common header contacts")
     table(common)
@@ -349,7 +364,7 @@ def cmd_doc(db):
     for k, v in d[0].items():
         print(f"{k:>10}: {v}")
     print(f"{'orgs':>10}: {', '.join(og)}")
-    print(f"{'UI':>10}: {SITE}#/doc/{did}")
+    print(f"{'UI':>10}: {SITE}doc/{did}/")
     table(ppl)
     print("\n" + body[:opt("-c", 3000)])
 

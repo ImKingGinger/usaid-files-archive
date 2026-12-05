@@ -10,6 +10,7 @@ module PageData exposing
     , docText
     , explorer
     , head
+    , metaDecoder
     , pages
     )
 
@@ -47,6 +48,7 @@ type alias Meta =
     , canonical : String
     , ogType : String
     , ld : String
+    , robots : String
     }
 
 
@@ -88,13 +90,14 @@ type alias Pages =
 
 metaDecoder : D.Decoder Meta
 metaDecoder =
-    D.map6 Meta
+    D.map7 Meta
         (D.field "path" D.string)
         (D.field "title" D.string)
         (D.field "description" D.string)
         (D.field "canonical" D.string)
         (D.field "ogType" D.string)
         (D.field "ld" D.value |> D.map (E.encode 0))
+        (D.oneOf [ D.field "robots" D.string, D.succeed "index,follow" ])
 
 
 entryDecoder : D.Decoder IndexEntry
@@ -199,10 +202,23 @@ contexts key =
 
 {-| The head tags the old Python pages had: description, canonical, robots,
 Open Graph, Twitter card and JSON-LD. (The title comes from the view; the
-GA tag, theme colour and stylesheet from elm-pages.config.mjs.)
+GA tag, theme colour and stylesheet from elm-pages.config.mjs.) A noindex
+page (404.html) gets only its description and robots.
 -}
 head : Meta -> List Head.Tag
 head m =
+    if String.startsWith "noindex" m.robots then
+        [ Head.metaName "description" (Head.raw m.description)
+        , Head.metaName "robots" (Head.raw m.robots)
+        , Head.metaProperty "og:image" (Head.raw "https://usaidfiles.net/og-image.png")
+        ]
+
+    else
+        indexable m
+
+
+indexable : Meta -> List Head.Tag
+indexable m =
     let
         image =
             "https://usaidfiles.net/og-image.png"
@@ -215,7 +231,7 @@ head m =
     in
     [ name "description" m.description
     , Head.nonLoadingNode "link" [ ( "rel", Head.raw "canonical" ), ( "href", Head.raw m.canonical ) ]
-    , name "robots" "index,follow"
+    , name "robots" m.robots
     , prop "og:type" m.ogType
     , prop "og:site_name" "USAID Files Explorer"
     , prop "og:title" m.title
