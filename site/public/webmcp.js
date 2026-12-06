@@ -682,6 +682,128 @@
       },
     },
     {
+      name: "verify_quote",
+      title: "Check a quote against a document",
+      description:
+        "Check whether a quotation appears verbatim in a document (whitespace-insensitive). If not, returns a case-insensitive match or the closest passage, and other documents that contain it. Use before repeating any quote attributed to the files. Some documents are OCR or speech-to-text: a near miss there may be a recognition error, so check official_url.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          doc: { type: "string", description: "Document id, e.g. publication-141." },
+          quote: { type: "string", description: "The quoted text." },
+        },
+        required: ["doc", "quote"],
+      },
+      annotations: RO,
+      async execute({ doc, quote } = {}) {
+        await load();
+        const d = D.doc.get(doc);
+        if (!d) return { error: `No document "${doc}". Ids look like publication-063 or batch-2-020; use search_documents.` };
+        const norm = (x) => String(x || "").replace(/\u200b/g, "").replace(/\s+/g, " ").trim();
+        const text = norm(D.texts[doc]);
+        const q = norm(quote);
+        if (!q) return { error: "Empty quote." };
+        const base = { doc, title: d.title, explorer_url: link(paths.doc(doc)), official_url: d.sourceUrl };
+        const machine = d.method && d.method !== "pdftotext" ? { note: `Text via ${d.method}: small differences may be recognition errors; check official_url.` } : {};
+        const i = text.indexOf(q);
+        if (i >= 0) return { ...base, verbatim: true, context: text.slice(Math.max(0, i - 120), i + q.length + 120) };
+        const j = text.toLowerCase().indexOf(q.toLowerCase());
+        if (j >= 0) return { ...base, verbatim: false, case_insensitive_match: text.slice(j, j + q.length), ...machine };
+        // closest passage: the window around the longest run of the quote's words found in order
+        const words = q.toLowerCase().split(" ");
+        let best = null;
+        for (let n = Math.min(words.length, 12); n >= 2 && !best; n--)
+          for (let k = 0; k + n <= words.length && !best; k++) {
+            const at = text.toLowerCase().indexOf(words.slice(k, k + n).join(" "));
+            if (at >= 0) best = { at, words: n };
+          }
+        const others = [];
+        for (const [id, t] of Object.entries(D.texts)) if (id !== doc && norm(t).includes(q)) others.push(id);
+        return {
+          ...base,
+          verbatim: false,
+          closest: best ? text.slice(Math.max(0, best.at - 80), best.at + q.length + 80) : null,
+          found_verbatim_in: others.slice(0, 10),
+          ...machine,
+        };
+      },
+    },
+    {
+      name: "resolve_url",
+      title: "What a usaidfiles.net link points at",
+      description:
+        "Map usaidfiles.net links (/doc/<id>/, /person/<slug>/, /people/<id>/, /org/<slug>/, /orgs/<id>/, /between/<a>/<b>/, /network/<a>/<b>/, /findings/?id=, views with ?query) to the records they show. Useful when a post or message cites site links.",
+      inputSchema: {
+        type: "object",
+        properties: { urls: { type: "array", items: { type: "string" }, description: "One or more links." } },
+        required: ["urls"],
+      },
+      annotations: RO,
+      async execute({ urls } = {}) {
+        await load();
+        await extra();
+        const inv = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k]));
+        const pSlug = inv(D.slugs.people), oSlug = inv(D.slugs.orgs);
+        const pid = (s) => pSlug[s] || s, oid = (s) => oSlug[s] || s;
+        const pb = (id) => (D.person.has(id) ? { ...personBrief(D.person.get(id)), explorer_url: link(paths.person(id)) } : null);
+        const ob = (id) => (D.org.has(id) ? { id, name: D.org.get(id).name, documents: D.org.get(id).docs.length, explorer_url: link(paths.org(id)) } : null);
+        return {
+          resolved: (Array.isArray(urls) ? urls : [urls]).map((u) => {
+            let url;
+            try {
+              url = new URL(u, location.origin);
+            } catch (e) {
+              return { url: u, error: "Not a URL." };
+            }
+            if (!/(^|\.)usaidfiles\.net$/.test(url.hostname) && url.origin !== location.origin) return { url: u, error: "Not a usaidfiles.net link." };
+            const p = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+            const q = Object.fromEntries(url.searchParams);
+            if (p[0] === "doc" && D.doc.has(p[1])) return { url: u, kind: "doc", doc: docBrief(D.doc.get(p[1])) };
+            if ((p[0] === "person" || p[0] === "people") && p[1]) return { url: u, kind: "person", person: pb(pid(p[1])) };
+            if ((p[0] === "org" || p[0] === "orgs") && p[1]) return { url: u, kind: "org", org: ob(oid(p[1])) };
+            if (p[0] === "between" && p.length === 3) return { url: u, kind: "between", people: p.slice(1).map((x) => pb(pid(x))) };
+            if (p[0] === "network" && p.length === 3) return { url: u, kind: "network", orgs: p.slice(1).map((x) => ob(oid(x))) };
+            if (p[0] === "findings" && q.id) return { url: u, kind: "finding", finding: (X.findings || []).find((f) => f.id === q.id) || null };
+            if (!p.length) return { url: u, kind: "dashboard" };
+            return { url: u, kind: "view", view: p[0], query: q };
+          }),
+        };
+      },
+    },
+    {
+      name: "draft_contribution",
+      title: "Draft a #usaidfilesnet post for the user",
+      description:
+        "Contributions to this site (corrections, sources, research, ideas) are made by posting on X with #usaidfilesnet; they are checked against the documents, answered, and credited if added. This returns a link that opens X with the post prefilled, for the user to review and send. Never post on the user's behalf. Cite document ids and verified quotes in the text.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          text: { type: "string", description: "The post text (without the link or hashtag; keep it under ~230 characters)." },
+          page: { type: "string", description: "usaidfiles.net path or URL the post is about. Default: the current page." },
+        },
+        required: ["text"],
+      },
+      annotations: RO,
+      async execute({ text, page } = {}) {
+        const t = String(text || "").replace(/#usaidfilesnet/gi, "").trim();
+        if (!t) return { error: "Give the post text." };
+        let u;
+        try {
+          u = new URL(page || location.pathname + location.search, "https://usaidfiles.net");
+        } catch (e) {
+          return { error: "page must be a usaidfiles.net path or URL." };
+        }
+        const pageUrl = "https://usaidfiles.net" + u.pathname + u.search;
+        const intent = `https://x.com/intent/tweet?text=${enc(t)}&url=${enc(pageUrl)}&hashtags=usaidfilesnet`;
+        return {
+          post_url: intent,
+          preview: `${t} ${pageUrl} #usaidfilesnet`,
+          length: t.length + 1 + 23 + 15, // X counts any link as 23 characters
+          note: "Give this link to the user to review and post. Don't post it yourself.",
+        };
+      },
+    },
+    {
       name: "get_leads",
       title: "Analysis leads and anomalies",
       description:

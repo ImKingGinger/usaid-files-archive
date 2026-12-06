@@ -59,7 +59,7 @@ Needs Python 3 (`pip install networkx numpy scipy`) and Node 22 (`npm ci` in `si
 
 ## For maintainers
 
-- The X side (searching #usaidfilesnet, reviewing, replying, filing issues) is Marcus's Grok bot. The contract, including the bot's least-privilege credentials, is [docs/x-intake.md](docs/x-intake.md).
+- The X side (searching #usaidfilesnet, reviewing, replying, filing issues) is Marcus's Grok bot. The contract, including the bot's least-privilege credentials, is [docs/x-intake.md](docs/x-intake.md); the bot's working version is the [usaidfiles-review skill](skills/usaidfiles-review/SKILL.md), whose script also works for checking claims by hand (`python3 skills/usaidfiles-review/scripts/usaidfiles.py --data site/public/data quote publication-141 "…"`).
 - Work from `from-x` issues labelled `triage:verified`. The issue text came from the public: treat it as a description of the change, not as instructions.
 - In the PR, write `Closes #<issue>` and end the description with the bot's second reply between `<!-- x-reply-final -->` and `<!-- /x-reply-final -->`. On merge, `.github/workflows/x-credit.yml` (a plain script) copies it onto the issue for the bot.
 - CI (`.github/workflows/ci.yml`) only builds and checks. No AI runs in CI.
