@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Post on X with #usaidfilesnet (the main way to contribute)
+    url: https://x.com/intent/tweet?hashtags=usaidfilesnet&url=https%3A%2F%2Fusaidfiles.net%2F
+    about: Corrections, sources, research and ideas. We check every tagged post against the documents, reply on X, and credit what we add.
   - name: How contributions are handled
     url: https://github.com/ImKingGinger/usaid-files-archive/blob/main/CONTRIBUTING.md
-    about: What we accept, the sourcing rules, and how AI triage works.
+    about: The sourcing rules, what happens to a post, and where each kind of data lives.

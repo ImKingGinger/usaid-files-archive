@@ -28,7 +28,7 @@ Machine-readable text of the internal USAID records the U.S. government publishe
 
 ## Contributing
 
-Corrections, public sources, leads and ideas are welcome as GitHub issues; no code needed. An AI assistant checks each one against the documents, and approved ones are drafted into pull requests for human review. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Post corrections, sources, research and ideas on X with **#usaidfilesnet**. Every tagged post is checked against the documents and answered on X; research we add is credited to the post. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Explorer site (Elm)
 

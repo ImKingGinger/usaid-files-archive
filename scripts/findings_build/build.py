@@ -23,7 +23,7 @@ for i,f in enumerate(allf,1):
          'kind':f.get('kind','external'),'status':f['status'],'our_analysis':f['our_analysis'],
          'evidence':f['evidence'],'entities':{'people':[p for p in ppl if p in PEOPLE],'orgs':[o for o in org if o in ORGS]}}
     assert rec['status'] in ('replicated','partially supported','not supported','unverifiable','extended'), rec['id']
-    assert rec['kind'] in ('external','new_lead')
+    assert rec['kind'] in ('external','new_lead','community')
     out.append(rec)
 os.makedirs(BASE+'/enriched',exist_ok=True)
 json.dump({'generated':datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),'findings':out},open(BASE+'/enriched/findings.json','w'),indent=1,ensure_ascii=False)

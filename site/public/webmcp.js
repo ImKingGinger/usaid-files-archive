@@ -656,7 +656,7 @@
         type: "object",
         properties: {
           status: { type: "string", description: "replicated | partially supported | not supported | unverifiable | extended" },
-          kind: { type: "string", enum: ["external", "new_lead"] },
+          kind: { type: "string", enum: ["external", "new_lead", "community"] },
           topic: { type: "string", description: "Substring of the topic tag or claim text." },
           person: { type: "string", description: "Exact person name." },
           org: { type: "string", description: "Org id." },

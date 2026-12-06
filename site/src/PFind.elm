@@ -158,7 +158,24 @@ viewFindings model ents q =
                     [ span [ class "fid" ] [ text fd.id ]
                     , statusChip fd.status
                     , if fd.kind /= "" then
-                        a [ href (qWith "kind" fd.kind), class (if fd.kind == "new_lead" then "tag hot" else "tag") ] [ text (String.replace "_" " " fd.kind) ]
+                        a
+                            [ href (qWith "kind" fd.kind)
+                            , class
+                                (if fd.kind == "new_lead" then
+                                    "tag hot"
+
+                                 else
+                                    "tag"
+                                )
+                            ]
+                            [ text
+                                (if fd.kind == "community" then
+                                    "#usaidfilesnet"
+
+                                 else
+                                    String.replace "_" " " fd.kind
+                                )
+                            ]
 
                       else
                         text ""
@@ -167,9 +184,27 @@ viewFindings model ents q =
 
                       else
                         text ""
-                    , span [ class "fwho" ] [ text (fd.who ++ (if fd.date /= "" then " · " ++ fd.date else "")) ]
+                    , span [ class "fwho" ]
+                        [ text
+                            (fd.who
+                                ++ (if fd.date /= "" then
+                                        " · " ++ fd.date
+
+                                    else
+                                        ""
+                                   )
+                            )
+                        ]
                     , if String.startsWith "http" fd.url then
-                        a [ href fd.url, target "_blank", rel "noopener noreferrer", class "src" ] [ text "claim source ↗" ]
+                        a [ href fd.url, target "_blank", rel "noopener noreferrer", class "src" ]
+                            [ text
+                                (if fd.kind == "community" then
+                                    "contributor's post ↗"
+
+                                 else
+                                    "claim source ↗"
+                                )
+                            ]
 
                       else
                         span [ class "src none" ] [ text "no claim URL" ]
@@ -206,26 +241,26 @@ viewFindings model ents q =
                         ]
 
                   else
-                  div [ class "fcols" ]
-                    [ div [ class "fclaim" ]
-                        [ div [ class "k" ] [ text "CLAIM" ]
-                        , p [ class "claim" ] [ text fd.claim ]
-                        , div [ class "k" ] [ text "OUR ANALYSIS" ]
-                        , p [] [ text fd.analysis ]
-                        , div [ class "chips" ]
-                            (List.map (personChipId model ents) fd.people
-                                ++ List.map (orgChipId ents) fd.orgs
-                            )
-                        ]
-                    , div [ class "fev" ]
-                        [ div [ class "k" ] [ text ("EVIDENCE · " ++ String.fromInt (List.length fd.evidence) ++ " CITED") ]
-                        , if List.isEmpty fd.evidence then
-                            empty "No documents cited."
+                    div [ class "fcols" ]
+                        [ div [ class "fclaim" ]
+                            [ div [ class "k" ] [ text "CLAIM" ]
+                            , p [ class "claim" ] [ text fd.claim ]
+                            , div [ class "k" ] [ text "OUR ANALYSIS" ]
+                            , p [] [ text fd.analysis ]
+                            , div [ class "chips" ]
+                                (List.map (personChipId model ents) fd.people
+                                    ++ List.map (orgChipId ents) fd.orgs
+                                )
+                            ]
+                        , div [ class "fev" ]
+                            [ div [ class "k" ] [ text ("EVIDENCE · " ++ String.fromInt (List.length fd.evidence) ++ " CITED") ]
+                            , if List.isEmpty fd.evidence then
+                                empty "No documents cited."
 
-                          else
-                            div [] (List.map evidenceRow fd.evidence)
+                              else
+                                div [] (List.map evidenceRow fd.evidence)
+                            ]
                         ]
-                    ]
                 ]
     in
     div [ class "page" ]
@@ -275,22 +310,22 @@ viewFindings model ents q =
                             ]
 
                       else
-                      div [ class "controls" ]
-                        [ input [ type_ "search", placeholder "Filter claims, people, orgs…", value (qget "q" q), onInput (\v -> ReplaceUrl (qWith "q" v)), class "grow" ] []
-                        , div [ class "seg-group" ]
-                            (segLink (qWith "status" "") (qget "status" q == "") "Any status"
-                                :: List.map (\s -> segLink (qWith "status" s) (qget "status" q == s) (Tuple.first (statusLabel s))) statusKeys
-                            )
-                        , div [ class "seg-group" ]
-                            (segLink (qWith "kind" "") (qget "kind" q == "") "All kinds"
-                                :: List.map (\( k, c ) -> segLink (qWith "kind" k) (qget "kind" q == k) (String.replace "_" " " k ++ " " ++ String.fromInt c)) kinds
-                            )
-                        , if Dict.isEmpty q then
-                            text ""
+                        div [ class "controls" ]
+                            [ input [ type_ "search", placeholder "Filter claims, people, orgs…", value (qget "q" q), onInput (\v -> ReplaceUrl (qWith "q" v)), class "grow" ] []
+                            , div [ class "seg-group" ]
+                                (segLink (qWith "status" "") (qget "status" q == "") "Any status"
+                                    :: List.map (\s -> segLink (qWith "status" s) (qget "status" q == s) (Tuple.first (statusLabel s))) statusKeys
+                                )
+                            , div [ class "seg-group" ]
+                                (segLink (qWith "kind" "") (qget "kind" q == "") "All kinds"
+                                    :: List.map (\( k, c ) -> segLink (qWith "kind" k) (qget "kind" q == k) (String.replace "_" " " k ++ " " ++ String.fromInt c)) kinds
+                                )
+                            , if Dict.isEmpty q then
+                                text ""
 
-                          else
-                            a [ href "/findings/", class "clear" ] [ text "× clear" ]
-                        ]
+                              else
+                                a [ href "/findings/", class "clear" ] [ text "× clear" ]
+                            ]
                     , div [ class "grid" ]
                         [ div [ class "s9" ]
                             [ p [ class "count" ]
@@ -316,30 +351,36 @@ viewFindings model ents q =
                             text ""
 
                           else
-                          div [ class "s3 stack" ]
-                            [ panel "" "TOP" "Topics" []
-                                [ div [ class "bars" ]
-                                    (List.map
-                                        (\( t, c ) ->
-                                            a [ classList [ ( "bar-row", True ), ( "on", qget "topic" q == t ) ], href (qWith "topic" t) ]
-                                                [ span [ class "bl" ] [ text t ]
-                                                , Chart.meter (toFloat c) total
-                                                , span [ class "bn" ] [ text (String.fromInt c) ]
-                                                ]
+                            div [ class "s3 stack" ]
+                                [ panel ""
+                                    "TOP"
+                                    "Topics"
+                                    []
+                                    [ div [ class "bars" ]
+                                        (List.map
+                                            (\( t, c ) ->
+                                                a [ classList [ ( "bar-row", True ), ( "on", qget "topic" q == t ) ], href (qWith "topic" t) ]
+                                                    [ span [ class "bl" ] [ text t ]
+                                                    , Chart.meter (toFloat c) total
+                                                    , span [ class "bn" ] [ text (String.fromInt c) ]
+                                                    ]
+                                            )
+                                            topics
                                         )
-                                        topics
-                                    )
-                                ]
-                            , panel "" "KEY" "Status key" []
-                                [ ul [ class "plain dense" ]
-                                    [ li [] [ statusChip "replicated", text " the documents show it" ]
-                                    , li [] [ statusChip "partially supported", text " part holds, part doesn't" ]
-                                    , li [] [ statusChip "extended", text " true, and the documents show more" ]
-                                    , li [] [ statusChip "unverifiable", text " can't be checked against these files" ]
-                                    , li [] [ statusChip "not supported", text " the documents don't back it" ]
+                                    ]
+                                , panel ""
+                                    "KEY"
+                                    "Status key"
+                                    []
+                                    [ ul [ class "plain dense" ]
+                                        [ li [] [ statusChip "replicated", text " the documents show it" ]
+                                        , li [] [ statusChip "partially supported", text " part holds, part doesn't" ]
+                                        , li [] [ statusChip "extended", text " true, and the documents show more" ]
+                                        , li [] [ statusChip "unverifiable", text " can't be checked against these files" ]
+                                        , li [] [ statusChip "not supported", text " the documents don't back it" ]
+                                        ]
                                     ]
                                 ]
-                            ]
                         ]
                     ]
 
@@ -536,7 +577,12 @@ viewLeads model ents q =
                     List.indexedMap (leadItem model ents True) leads
                 )
             , div [ class "s5 stack" ]
-                [ panelM model.mobile "flush scroll tall" "SPK" "Activity spikes (z-score vs. 2021–24 baseline)" ( "Spikes", String.fromInt (List.length spikes) ++ " months that stand out" ) [ sourceTag model "spikes" ]
+                [ panelM model.mobile
+                    "flush scroll tall"
+                    "SPK"
+                    "Activity spikes (z-score vs. 2021–24 baseline)"
+                    ( "Spikes", String.fromInt (List.length spikes) ++ " months that stand out" )
+                    [ sourceTag model "spikes" ]
                     [ tbl [ tht "Month", tht "Entity", thn "Docs", thn "z", th [] [] ]
                         (List.map
                             (\s ->
@@ -552,13 +598,26 @@ viewLeads model ents q =
                         )
                     ]
                 ]
-            , panelM model.mobile "s6 flush" "BRKR" "Brokers: who connects otherwise separate groups" ( "Brokers", "who connects separate groups" ) [ sourceTag model "brokers" ]
+            , panelM model.mobile
+                "s6 flush"
+                "BRKR"
+                "Brokers: who connects otherwise separate groups"
+                ( "Brokers", "who connects separate groups" )
+                [ sourceTag model "brokers" ]
                 [ tbl [ tht "Person", thn "Betweenness", thn "Orgs", tht "Bridges" ]
                     (List.map
                         (\b ->
                             tr []
                                 [ td [] [ personChipId model ents b.person ]
-                                , tdn [ text (if b.betweenness > 0 && b.betweenness /= toFloat b.nBridged then fixed 3 b.betweenness else "—") ]
+                                , tdn
+                                    [ text
+                                        (if b.betweenness > 0 && b.betweenness /= toFloat b.nBridged then
+                                            fixed 3 b.betweenness
+
+                                         else
+                                            "—"
+                                        )
+                                    ]
                                 , tdn [ text (String.fromInt b.nBridged) ]
                                 , td [ class "small" ] [ text (b.orgsBridged |> List.take 6 |> List.map (orgName ents) |> String.join ", ") ]
                                 ]
@@ -566,7 +625,12 @@ viewLeads model ents q =
                         (List.take 25 an.brokers)
                     )
                 ]
-            , panelM model.mobile "s6 flush" "EXT" "External bridges: outsiders with USAID contacts" ( "Bridges", "outsiders with USAID contacts" ) [ sourceTag model "external_bridges" ]
+            , panelM model.mobile
+                "s6 flush"
+                "EXT"
+                "External bridges: outsiders with USAID contacts"
+                ( "Bridges", "outsiders with USAID contacts" )
+                [ sourceTag model "external_bridges" ]
                 [ tbl [ tht "Person", tht "Org", thn "USAID contacts", thn "Docs" ]
                     (List.map
                         (\b ->
@@ -587,7 +651,12 @@ viewLeads model ents q =
                         (List.take 25 an.bridges)
                     )
                 ]
-            , panelM model.mobile "s6 flush" "TERM" "Watchlist terms · docs per month, 2021–24" ( "Watchlist", "terms · docs per month" ) [ sourceTag model "term_series" ]
+            , panelM model.mobile
+                "s6 flush"
+                "TERM"
+                "Watchlist terms · docs per month, 2021–24"
+                ( "Watchlist", "terms · docs per month" )
+                [ sourceTag model "term_series" ]
                 (if Dict.isEmpty an.termSeries then
                     [ empty
                         (if model.texts == Loading then
@@ -627,7 +696,12 @@ viewLeads model ents q =
                         )
                     ]
                 )
-            , panelM model.mobile "s6 flush" "TOPT" "Top terms" ( "Top terms", "overall and by quarter" ) [ sourceTag model "terms" ]
+            , panelM model.mobile
+                "s6 flush"
+                "TOPT"
+                "Top terms"
+                ( "Top terms", "overall and by quarter" )
+                [ sourceTag model "terms" ]
                 (if List.isEmpty an.termsOverall && Dict.isEmpty an.termsByQuarter then
                     [ awaiting "data/analysis.json" model.analysisFile ]
 
@@ -665,7 +739,12 @@ viewLeads model ents q =
                             ]
                     ]
                 )
-            , panelM model.mobile "s6 flush" "LIFT" "Org co-occurrence lift (≥3 docs)" ( "Lift", "org pairs named together (≥3 docs)" ) [ sourceTag model "org_cooccurrence" ]
+            , panelM model.mobile
+                "s6 flush"
+                "LIFT"
+                "Org co-occurrence lift (≥3 docs)"
+                ( "Lift", "org pairs named together (≥3 docs)" )
+                [ sourceTag model "org_cooccurrence" ]
                 [ tbl [ tht "Org A", tht "Org B", thn "Docs", thn "Lift" ]
                     (an.cooc
                         |> List.filter (\c -> c.docs >= 3)
@@ -682,7 +761,12 @@ viewLeads model ents q =
                             )
                     )
                 ]
-            , panelM model.mobile "s6 flush" "COMM" "Communities" ( "Communities", String.fromInt (List.length an.communities) ++ " clusters" ) [ sourceTag model "communities" ]
+            , panelM model.mobile
+                "s6 flush"
+                "COMM"
+                "Communities"
+                ( "Communities", String.fromInt (List.length an.communities) ++ " clusters" )
+                [ sourceTag model "communities" ]
                 [ tbl [ tht "Community", thn "Size", tht "Top orgs", tht "Top terms" ]
                     (List.map
                         (\c ->

@@ -79,12 +79,23 @@ jobs:
             - don't edit generated files under site/public/data except the hand-curated
               site/public/data/enriched/*.json, and never edit usaid-files.jsonl, usaid-files-corpus.md
               or manifest.json (they are the archive of record)
+            If the issue is labelled `from-x`, it came from a post on X (see docs/x-intake.md):
+            - `kind:research`: add it as a finding in scripts/findings_build/part_x.py with
+              kind="community", who="@<handle>", url=<post_url>, date=<posted_at date>, a neutral `claim`
+              summarising the post, our own `our_analysis`, and `evidence` quotes copied verbatim from the
+              documents; then run `python3 scripts/findings_build/build.py` (it fails on any quote that
+              isn't in the document) and `python3 scripts/findings_build/md.py`. Note the new finding's id.
+            - other kinds: credit the poster (@handle and post URL) in the commit message and PR text.
             Run the checks that apply (`python3 scripts/check_data.py`, `python3 scripts/check_orgs.py`,
             and re-run `python3 scripts/build_data.py` / `python3 scripts/analyze.py` if you changed their
             inputs). Commit with a clear message ending in `Closes #<number>` (do not push).
 
             Finally write the pull request description to `.ai-pr.md` (it is not committed): what
             changed, the sources, the checks you ran, and anything the reviewer should verify by hand.
+            For `from-x` issues, end it with the reply our bot posts on X once this is merged, between
+            `<!-- x-reply-final -->` and `<!-- /x-reply-final -->`: at most 260 characters, no @mentions,
+            only https://usaidfiles.net links, e.g. "Added to usaidfiles.net, credited to you:
+            https://usaidfiles.net/findings/?id=f090".
             If you decide the issue should not be implemented, make no commit and instead write
             `.ai-decline.md` explaining why.
           claude_args: |

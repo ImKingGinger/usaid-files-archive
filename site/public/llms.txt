@@ -24,7 +24,7 @@ Open [https://usaidfiles.net/](https://usaidfiles.net/). If the browser supports
   - a person and an org (e.g. `{a: "Vera Zakem", b: "meta"}`): documents involving both, plus the person's contacts at the org
   - two orgs: the person pairs between them and the documents (both lists capped; totals given)
 - `list_org_connections` {limit?}: which organizations corresponded
-- `list_findings` {status?, kind? ("external" | "new_lead"), topic?, person?, org?, limit?}: claims made on X and in the news about these files, each checked against the documents (replicated / partially supported / not supported / unverifiable / extended), plus new leads
+- `list_findings` {status?, kind? ("external" | "new_lead" | "community"), topic?, person?, org?, limit?}: claims made on X and in the news about these files, each checked against the documents (replicated / partially supported / not supported / unverifiable / extended), plus new leads and community research (posts tagged #usaidfilesnet, credited to the poster)
 - `get_leads` {kind? (spike | broker | money | language | coordination | gap), limit?}: machine-ranked anomalies to check, each with evidence docs. They are heuristics, so read the evidence.
 - `get_trends` {terms?, org?, include_quarterly_terms?}: monthly document counts and per-term monthly series.
   - Watchlist terms (e.g. "disinformation", "information integrity") use curated variant matching.
@@ -81,11 +81,7 @@ Pairs are unordered: the canonical URL lists the two in sorted order (`/network/
 
 ## Contributing corrections, sources and leads
 
-Found an extraction error, a public source we lack, or a claim worth checking? Open a GitHub issue; an AI triage step checks it against the documents and a maintainer decides. Rules and where each kind of data lives: [CONTRIBUTING.md](https://github.com/ImKingGinger/usaid-files-archive/blob/main/CONTRIBUTING.md). Public sources and public professional information only.
-
-- Correction: `https://github.com/ImKingGinger/usaid-files-archive/issues/new?template=correction.yml&page=<usaidfiles.net URL>`
-- Data, source or lead: `https://github.com/ImKingGinger/usaid-files-archive/issues/new?template=data.yml`
-- Idea: `https://github.com/ImKingGinger/usaid-files-archive/issues/new?template=idea.yml`
+Post on X with **#usaidfilesnet** and, ideally, a usaidfiles.net link to the page or document it concerns. Every tagged post is collected, checked against the documents and answered on X; research that holds up is added to Findings with credit and a link to the post. Public sources and public professional information only. Details: [CONTRIBUTING.md](https://github.com/ImKingGinger/usaid-files-archive/blob/main/CONTRIBUTING.md).
 
 ## Example
 

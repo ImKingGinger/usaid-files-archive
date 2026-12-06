@@ -1,0 +1,33 @@
+name: Credit X contributors on merge
+
+# When an AI-drafted PR for a #usaidfilesnet post is merged, copy its
+# <!-- x-reply-final --> block onto the issue, where the X bot picks it up
+# and replies to the original post (docs/x-intake.md).
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  credit:
+    if: github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'ai/issue-')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - name: Post final reply on the issue
+        run: |
+          issue="${HEAD#ai/issue-}"
+          gh issue view "$issue" -R "$REPO" --json labels -q '.labels[].name' | grep -qx from-x || exit 0
+          gh pr view "$PR" -R "$REPO" --json body -q .body > body.md
+          block=$(awk '/<!-- x-reply-final -->/{f=1;next} /<!-- \/x-reply-final -->/{f=0} f' body.md)
+          [ -n "$block" ] || exit 0
+          printf '<!-- x-reply-final -->\n%s\n<!-- /x-reply-final -->\n' "$block" > c.md
+          gh issue comment "$issue" -R "$REPO" --body-file c.md

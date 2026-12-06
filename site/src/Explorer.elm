@@ -1289,10 +1289,10 @@ view model =
         , main_ []
             [ viewRoute model
             , div [ class "pagefoot" ]
-                [ text "Something wrong or missing here? "
-                , a [ href (suggestFixUrl model), target "_blank", rel "noopener" ] [ text "Suggest a fix" ]
-                , text " · "
-                , a [ href contributeUrl, target "_blank", rel "noopener" ] [ text "Contribute a source, lead or idea" ]
+                [ text "Found an error, a source, a new connection? "
+                , a [ href (postOnXUrl model), target "_blank", rel "noopener" ] [ text "Post it on X with #usaidfilesnet" ]
+                , text ". We check every tagged post against the documents, reply, and credit research we add. "
+                , a [ href contributeUrl, target "_blank", rel "noopener" ] [ text "How it works" ]
                 ]
             ]
         , footer [ class "statusbar" ]
@@ -1323,7 +1323,7 @@ view model =
                    , span [ class "sb-hint" ] [ text "/ command · j k ⏎ · g+key jump · ? help" ]
                    , a [ href "/docs/", class "sb-hint", title "Static page for every document" ] [ text "all documents" ]
                    , a [ href "/llms.txt", class "sb-hint" ] [ text "llms.txt" ]
-                   , a [ href contributeUrl, target "_blank", rel "noopener", class "sb-hint", title "Send a correction, a source, a lead or an idea" ] [ text "contribute" ]
+                   , a [ href contributeUrl, target "_blank", rel "noopener", class "sb-hint", title "Post corrections, sources, leads and ideas on X with #usaidfilesnet" ] [ text "contribute: #usaidfilesnet" ]
                    ]
             )
         , if model.help then
@@ -1402,36 +1402,36 @@ optStatusOf o size total model =
             other
 
 
-{-| The correction form, with the current page filled in.
+{-| A new X post with this page's link and the contribution hashtag filled in.
+Posts tagged #usaidfilesnet are collected, checked against the documents and
+answered (see CONTRIBUTING.md).
 -}
-suggestFixUrl : Model -> String
-suggestFixUrl model =
-    "https://github.com/ImKingGinger/usaid-files-archive/issues/new?template=correction.yml"
-        ++ "&page="
-        ++ Url.percentEncode
-            ("https://usaidfiles.net"
-                ++ (if model.here == "" then
-                        -- pre-rendered pages only know their path
-                        model.viewPath
+postOnXUrl : Model -> String
+postOnXUrl model =
+    let
+        t =
+            pageTitle model
 
-                    else
-                        model.here
-                   )
-            )
-        ++ "&title="
-        ++ Url.percentEncode
-            ("[Correction] "
-                ++ (let
-                        t =
-                            pageTitle model
-                    in
-                    if String.endsWith " · " t then
-                        String.dropRight 3 t
+        pageName =
+            if String.endsWith " · " t then
+                String.dropRight 3 t
 
-                    else
-                        t
-                   )
-            )
+            else
+                t
+
+        path =
+            if model.here == "" then
+                -- pre-rendered pages only know their path
+                model.viewPath
+
+            else
+                model.here
+    in
+    "https://x.com/intent/tweet?text="
+        ++ Url.percentEncode (pageName ++ ": ")
+        ++ "&url="
+        ++ Url.percentEncode ("https://usaidfiles.net" ++ path)
+        ++ "&hashtags=usaidfilesnet"
 
 
 contributeUrl : String
