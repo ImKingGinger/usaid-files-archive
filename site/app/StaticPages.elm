@@ -24,6 +24,7 @@ chrome content =
         , a [ href "/docs/#people" ] [ text "People" ]
         , a [ href "/docs/#organizations" ] [ text "Organizations" ]
         , a [ href "/llms.txt" ] [ text "llms.txt" ]
+        , a [ href "https://github.com/ImKingGinger/usaid-files-archive/blob/main/CONTRIBUTING.md", target "_blank", rel "noopener" ] [ text "Contribute" ]
         , span [ class "sb-grow" ] []
         , span [ class "sb-hint" ] [ text "Extracted text. Verify quotes against the official file." ]
         ]

@@ -1,6 +1,7 @@
 module Explorer exposing
     ( Model
     , Msg
+    , documentTitle
     , emptyModel
     , init
     , initPage
@@ -11,7 +12,6 @@ module Explorer exposing
     , relHref
     , subscriptions
     , takeNav
-    , documentTitle
     , trackPageView
     , update
     , view
@@ -22,13 +22,14 @@ path (/graph/?org=meta, /network/meta/usaid/, /docs/?q=…).
 
 It used to be the whole app (Browser.application). Now elm-pages hosts it:
 Shared keeps one fully loaded explorer for the explorer's pages (/, /docs/ and
-app/Route/SPLAT__.elm), so its state survives moving between them and a trip
+app/Route/SPLAT\_\_.elm), so its state survives moving between them and a trip
 to a document page and back; each other pre-rendered route (/doc/<id>/,
 /person/<slug>/, /org/<slug>/) runs its own copy over just the data that page
 needs (see Snapshot.elm). The host owns the navigation key, so navigation goes
 out through `takeNav`, and the host reports every URL change (`onUrl`).
 
 -}
+
 import Analysis
 import Browser
 import Browser.Dom
@@ -1285,7 +1286,15 @@ view model =
             , tab "/leads/" "l" "Leads" (isRoute "leads" model.route)
             , tab "/network/" "n" "Who↔whom" (isNetwork model.route)
             ]
-        , main_ [] [ viewRoute model ]
+        , main_ []
+            [ viewRoute model
+            , div [ class "pagefoot" ]
+                [ text "Found an error, a source, a new connection? "
+                , a [ href (postOnXUrl model), target "_blank", rel "noopener" ] [ text "Post it on X with #usaidfilesnet" ]
+                , text ". We check every tagged post against the documents, reply, and credit research we add. "
+                , a [ href contributeUrl, target "_blank", rel "noopener" ] [ text "How it works" ]
+                ]
+            ]
         , footer [ class "statusbar" ]
             ((if model.prerendered then
                 -- a pre-rendered page holds only its own slice of the data
@@ -1314,6 +1323,7 @@ view model =
                    , span [ class "sb-hint" ] [ text "/ command · j k ⏎ · g+key jump · ? help" ]
                    , a [ href "/docs/", class "sb-hint", title "Static page for every document" ] [ text "all documents" ]
                    , a [ href "/llms.txt", class "sb-hint" ] [ text "llms.txt" ]
+                   , a [ href contributeUrl, target "_blank", rel "noopener", class "sb-hint", title "Post corrections, sources, leads and ideas on X with #usaidfilesnet" ] [ text "contribute: #usaidfilesnet" ]
                    ]
             )
         , if model.help then
@@ -1390,6 +1400,43 @@ optStatusOf o size total model =
 
         ( other, _ ) ->
             other
+
+
+{-| A new X post with this page's link and the contribution hashtag filled in.
+Posts tagged #usaidfilesnet are collected, checked against the documents and
+answered (see CONTRIBUTING.md).
+-}
+postOnXUrl : Model -> String
+postOnXUrl model =
+    let
+        t =
+            pageTitle model
+
+        pageName =
+            if String.endsWith " · " t then
+                String.dropRight 3 t
+
+            else
+                t
+
+        path =
+            if model.here == "" then
+                -- pre-rendered pages only know their path
+                model.viewPath
+
+            else
+                model.here
+    in
+    "https://x.com/intent/tweet?text="
+        ++ Url.percentEncode (pageName ++ ": ")
+        ++ "&url="
+        ++ Url.percentEncode ("https://usaidfiles.net" ++ path)
+        ++ "&hashtags=usaidfilesnet"
+
+
+contributeUrl : String
+contributeUrl =
+    "https://github.com/ImKingGinger/usaid-files-archive/blob/main/CONTRIBUTING.md"
 
 
 statusItem2 : String -> String -> ( String, String ) -> Html msg
@@ -1548,7 +1595,7 @@ isRoute k r =
 
 
 {-| The page's <title>. The pre-rendered pages for these views get the same
-titles from scripts/page_index.py (VIEW_TITLES, pair titles).
+titles from scripts/page\_index.py (VIEW\_TITLES, pair titles).
 -}
 documentTitle : Model -> String
 documentTitle model =

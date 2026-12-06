@@ -1,0 +1,35 @@
+name: Check pull request
+
+# Full build and checks for pull requests (same steps as the deploy, without deploying).
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install networkx numpy scipy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.elm
+          key: elm-${{ hashFiles('site/elm.json') }}
+      - working-directory: site
+        run: npm ci
+      - run: site/build.sh
+      - run: |
+          python3 scripts/check_data.py
+          python3 scripts/check_orgs.py

@@ -24,7 +24,10 @@ Open [https://usaidfiles.net/](https://usaidfiles.net/). If the browser supports
   - a person and an org (e.g. `{a: "Vera Zakem", b: "meta"}`): documents involving both, plus the person's contacts at the org
   - two orgs: the person pairs between them and the documents (both lists capped; totals given)
 - `list_org_connections` {limit?}: which organizations corresponded
-- `list_findings` {status?, kind? ("external" | "new_lead"), topic?, person?, org?, limit?}: claims made on X and in the news about these files, each checked against the documents (replicated / partially supported / not supported / unverifiable / extended), plus new leads
+- `list_findings` {status?, kind? ("external" | "new_lead" | "community"), topic?, person?, org?, limit?}: claims made on X and in the news about these files, each checked against the documents (replicated / partially supported / not supported / unverifiable / extended), plus new leads and community research (posts tagged #usaidfilesnet, credited to the poster)
+- `verify_quote` {doc, quote}: whether a quotation is verbatim in a document (whitespace-insensitive); if not, a case-insensitive match or the closest passage, and other documents that contain it. Use it before repeating any quote attributed to the files.
+- `resolve_url` {urls}: what usaidfiles.net links (`/doc/…`, `/person/…`, `/org/…`, `/between/…`, `/network/…`, `/findings/?id=…`) point at
+- `draft_contribution` {text, page?}: a link that opens X with a #usaidfilesnet post prefilled, for the user to review and send (contributions are made on X; never post for the user)
 - `get_leads` {kind? (spike | broker | money | language | coordination | gap), limit?}: machine-ranked anomalies to check, each with evidence docs. They are heuristics, so read the evidence.
 - `get_trends` {terms?, org?, include_quarterly_terms?}: monthly document counts and per-term monthly series.
   - Watchlist terms (e.g. "disinformation", "information integrity") use curated variant matching.
@@ -78,6 +81,12 @@ Every page of the explorer has its own URL on https://usaidfiles.net/; options a
 - `https://usaidfiles.net/people/`, `https://usaidfiles.net/orgs/`, `https://usaidfiles.net/money/` (the user's notebook)
 
 Pairs are unordered: the canonical URL lists the two in sorted order (`/network/meta/usaid/`; org pairs by slug), and the other order redirects to it. Old hash links (`https://usaidfiles.net/#/network/meta/usaid`, `#/graph?org=meta`) still work and redirect to these URLs.
+
+## Contributing corrections, sources and leads
+
+Post on X with **#usaidfilesnet** and, ideally, a usaidfiles.net link to the page or document it concerns. Every tagged post is collected, checked against the documents and answered on X; research that holds up is added to Findings with credit and a link to the post. Public sources and public professional information only. Details: [CONTRIBUTING.md](https://github.com/ImKingGinger/usaid-files-archive/blob/main/CONTRIBUTING.md).
+
+Agents that review these posts (or check any claim outside a browser) can use the [usaidfiles-review skill](https://github.com/ImKingGinger/usaid-files-archive/tree/main/skills/usaidfiles-review): `scripts/usaidfiles.py` (Python, standard library) does search with the same syntax as above, verbatim quote checks, people/org/pair lookups, link resolution and the issue format, from the public data files.
 
 ## Example
 

@@ -1,0 +1,39 @@
+name: Correction
+description: Something on the site is wrong (a name, title, date, organization, link or connection).
+title: "[Correction] "
+labels: ["contribution", "correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping fix the record. A maintainer checks every report against the documents. (Not a developer? Post it on X with #usaidfilesnet instead.)
+        Most errors come from OCR or from machine-extracting names out of email headers, so a quote from the original file helps most.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The usaidfiles.net page that is wrong.
+      placeholder: https://usaidfiles.net/person/...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong
+      placeholder: e.g. "Jane Doe is shown at Meta, but she works at Google." or "This document is dated 2021-03, but the email says March 2022."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A document id and quote, or a public link (official usaid.gov file, organization website, news report). Public professional information only.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Sourcing rules
+      options:
+        - label: My evidence is public, and this doesn't include anyone's home address, phone, personal email, family, health or personal donations.
+          required: true

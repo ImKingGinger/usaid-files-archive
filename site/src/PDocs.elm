@@ -1,9 +1,9 @@
 module PDocs exposing (citingFindings, filteredDocs, neighbors, relatedDocs, viewDoc, viewDocs)
 
+import Chart
 import Data exposing (Doc, Entities)
 import Dict exposing (Dict)
 import Enriched
-import Chart
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Html.Events exposing (..)
@@ -186,7 +186,23 @@ viewDocs model ents docs f =
                   else
                     text ""
                 , if f.from /= "" || f.to /= "" then
-                    activeChip ("Dates: " ++ (if f.from == "" then "…" else f.from) ++ " → " ++ (if f.to == "" then "…" else f.to)) { f | from = "", to = "" }
+                    activeChip
+                        ("Dates: "
+                            ++ (if f.from == "" then
+                                    "…"
+
+                                else
+                                    f.from
+                               )
+                            ++ " → "
+                            ++ (if f.to == "" then
+                                    "…"
+
+                                else
+                                    f.to
+                               )
+                        )
+                        { f | from = "", to = "" }
 
                   else
                     text ""
@@ -222,7 +238,10 @@ viewDocs model ents docs f =
             text ""
         , div [ class "grid" ]
             [ panel "s8" "HIST" "Results by month · by type" [] [ activity model ents "type" f filtered 120 ]
-            , panel "s4" "TYPE" "Types in results" []
+            , panel "s4"
+                "TYPE"
+                "Types in results"
+                []
                 [ div [ class "bars" ]
                     (List.map
                         (\( t, c ) ->
@@ -235,7 +254,10 @@ viewDocs model ents docs f =
                         (List.take 8 typeCounts)
                     )
                 ]
-            , panel "s8 flush m-first" "LIST" "Documents" [ span [ class "hint on-fine" ] [ text "j/k move · ⏎ open" ] ]
+            , panel "s8 flush m-first"
+                "LIST"
+                "Documents"
+                [ span [ class "hint on-fine" ] [ text "j/k move · ⏎ open" ] ]
                 [ div [ class "tw" ]
                     [ table [ class "t docs" ]
                         [ thead [] [ tr [] [ tht "Date", tht "Type", tht "Title", tht "Orgs", thn "Pp", thn "Ppl" ] ]
@@ -247,7 +269,13 @@ viewDocs model ents docs f =
                                         , td [] [ span [ class "ty" ] [ swatch (typeColor d.type_), text d.type_ ] ]
                                         , td [ class "ttl" ]
                                             [ -- the row opens the document too; keep the click to one history entry
-                                              a [ href (docHref d.id), class "title", stopPropagationOn "click" (Json.Decode.succeed ( SetHighlight (String.trim model.docQuery), True )) ] (if String.length q >= 2 then Search.highlight query d.title else [ text d.title ])
+                                              a [ href (docHref d.id), class "title", stopPropagationOn "click" (Json.Decode.succeed ( SetHighlight (String.trim model.docQuery), True )) ]
+                                                (if String.length q >= 2 then
+                                                    Search.highlight query d.title
+
+                                                 else
+                                                    [ text d.title ]
+                                                )
                                             , span [ class "docid" ] [ text d.id ]
                                             , if String.length q >= 2 && Search.firstHit query (String.toLower d.title) == Nothing then
                                                 case Search.snippet query (Dict.get d.id model.lowerTexts |> Maybe.withDefault "") (textOf model d.id) of
@@ -271,7 +299,10 @@ viewDocs model ents docs f =
                     ]
                 ]
             , div [ class "s4 stack" ]
-                [ panel "" "ORGS" "Orgs in results" []
+                [ panel ""
+                    "ORGS"
+                    "Orgs in results"
+                    []
                     [ div [ class "bars" ]
                         (List.map
                             (\( o, c ) ->
@@ -284,7 +315,10 @@ viewDocs model ents docs f =
                             orgCounts
                         )
                     ]
-                , panel "" "PPL" "People in results" []
+                , panel ""
+                    "PPL"
+                    "People in results"
+                    []
                     [ div [ class "bars" ]
                         (List.map
                             (\( pid, c ) ->
@@ -391,6 +425,14 @@ viewDoc model ents d =
                     div [ class "fmini" ]
                         [ statusChip fd.status
                         , a [ href ("/findings/?id=" ++ fd.id) ] [ text (clip 140 fd.claim) ]
+                        , if fd.kind == "community" && String.startsWith "http" fd.url then
+                            div [ class "muted small" ]
+                                [ text ("#usaidfilesnet research by " ++ fd.who ++ " · ")
+                                , a [ href fd.url, target "_blank", rel "noopener noreferrer" ] [ text "post ↗" ]
+                                ]
+
+                          else
+                            text ""
                         , div [] (List.filter (\e -> e.doc == d.id && e.quote /= "") fd.evidence |> List.map (\e -> blockquote [] [ text e.quote ]))
                         ]
                 )
@@ -412,7 +454,20 @@ viewDoc model ents d =
 
         textBlock =
             [ div [ class "controls" ]
-                [ input [ type_ "search", placeholder (if model.mobile then "Highlight words in this document…" else "Highlight in this document: whole words, \"phrase\", a OR b…"), value model.highlight, onInput SetHighlight, class "grow" ] []
+                [ input
+                    [ type_ "search"
+                    , placeholder
+                        (if model.mobile then
+                            "Highlight words in this document…"
+
+                         else
+                            "Highlight in this document: whole words, \"phrase\", a OR b…"
+                        )
+                    , value model.highlight
+                    , onInput SetHighlight
+                    , class "grow"
+                    ]
+                    []
                 , if hits > 0 then
                     span [ class "count" ] [ text (String.fromInt hits ++ " matches") ]
 
@@ -526,24 +581,24 @@ viewDoc model ents d =
             )
 
     else
-    div [ class "page" ]
-        (header_
-            ++ [ div [ class "docnavs" ] [ navDoc "prev" "[" prev, navDoc "next" "]" next ]
-               , div [ class "grid" ]
-                    [ div [ class "s4 stack" ]
-                        [ panel "" "PPL" ("People · " ++ String.fromInt (List.length d.people)) [] peopleBody
-                        , panel "" "ORGS" ("Organizations · " ++ String.fromInt (List.length d.orgs)) [] orgsBody
-                        , if List.isEmpty citing then
-                            text ""
+        div [ class "page" ]
+            (header_
+                ++ [ div [ class "docnavs" ] [ navDoc "prev" "[" prev, navDoc "next" "]" next ]
+                   , div [ class "grid" ]
+                        [ div [ class "s4 stack" ]
+                            [ panel "" "PPL" ("People · " ++ String.fromInt (List.length d.people)) [] peopleBody
+                            , panel "" "ORGS" ("Organizations · " ++ String.fromInt (List.length d.orgs)) [] orgsBody
+                            , if List.isEmpty citing then
+                                text ""
 
-                          else
-                            panel "" "FIND" ("Findings citing this · " ++ String.fromInt (List.length citing)) [] citingBody
-                        , panel "" "REL" "Related documents" [ span [ class "hint" ] [ text "shared people & orgs" ] ] relatedBody
+                              else
+                                panel "" "FIND" ("Findings citing this · " ++ String.fromInt (List.length citing)) [] citingBody
+                            , panel "" "REL" "Related documents" [ span [ class "hint" ] [ text "shared people & orgs" ] ] relatedBody
+                            ]
+                        , div [ class "s8" ] textBlock
                         ]
-                    , div [ class "s8" ] textBlock
-                    ]
-               ]
-        )
+                   ]
+            )
 
 
 {-| Findings whose evidence cites this document.
@@ -563,7 +618,8 @@ relatedDocs docIndex d =
         |> List.map
             (\x ->
                 ( x
-                , List.length (List.filter (\p -> List.member p d.people) x.people) * 2
+                , List.length (List.filter (\p -> List.member p d.people) x.people)
+                    * 2
                     + List.length (List.filter (\o -> o /= "usaid" && List.member o d.orgs) x.orgs)
                 )
             )

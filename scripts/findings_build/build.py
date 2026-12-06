@@ -1,5 +1,5 @@
 import json, re, sys, os, importlib.util, datetime
-BASE='/mnt/MediaVolume/Media/src/github.com/ImKingGinger/usaid-files-archive/site/public/data'
+import os; BASE=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'site','public','data')
 T=json.load(open(BASE+'/texts.json')); E=json.load(open(BASE+'/entities.json'))
 PEOPLE={p['name'] for p in E['people']}; ORGS={o['id'] for o in E['orgs']}
 norm=lambda s: re.sub(r'\s+',' ',s.replace('​','')).strip()
@@ -23,7 +23,7 @@ for i,f in enumerate(allf,1):
          'kind':f.get('kind','external'),'status':f['status'],'our_analysis':f['our_analysis'],
          'evidence':f['evidence'],'entities':{'people':[p for p in ppl if p in PEOPLE],'orgs':[o for o in org if o in ORGS]}}
     assert rec['status'] in ('replicated','partially supported','not supported','unverifiable','extended'), rec['id']
-    assert rec['kind'] in ('external','new_lead')
+    assert rec['kind'] in ('external','new_lead','community')
     out.append(rec)
 os.makedirs(BASE+'/enriched',exist_ok=True)
 json.dump({'generated':datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),'findings':out},open(BASE+'/enriched/findings.json','w'),indent=1,ensure_ascii=False)

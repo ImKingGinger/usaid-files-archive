@@ -1,0 +1,25 @@
+name: Idea
+description: A feature, view, analysis or question you'd like the explorer to answer.
+title: "[Idea] "
+labels: ["contribution", "idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rough ideas are fine. The easiest way to send one is a post on X with #usaidfilesnet; this form is for developers.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      placeholder: e.g. "Show which orgs started using 'information integrity' first." or "Let me export a person's timeline as CSV."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it would help you find or do
+  - type: input
+    id: page
+    attributes:
+      label: Related page (optional)
+      placeholder: https://usaidfiles.net/graph/

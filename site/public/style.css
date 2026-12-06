@@ -781,3 +781,8 @@ svg.graph.zk2 .gvp .gl.gx { display: inline; }
   .gzoom button { width: 44px; height: 44px; font-size: 20px; }
   .gzoom button[data-zoom="fit"] { font-size: 11px; }
 }
+
+/* "suggest a fix" line under every explorer page (the status bar is hidden on phones) */
+.pagefoot { margin: 18px 0 8px; padding: 10px 12px; border-top: 1px solid var(--line); font: 11px var(--mono); color: var(--dim); }
+.pagefoot a { color: var(--ink); }
+.pagefoot a:hover { color: var(--amber); }

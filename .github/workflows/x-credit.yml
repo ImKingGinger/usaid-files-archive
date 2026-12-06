@@ -1,0 +1,35 @@
+name: Credit X contributors on merge
+
+# Plain bookkeeping, no AI. When a PR that closes a #usaidfilesnet issue
+# (label from-x) is merged, copy the PR's <!-- x-reply-final --> block onto
+# that issue, where the X bot picks it up and replies to the original post
+# (docs/x-intake.md, step 6).
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  credit:
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Post the final reply on each closed from-x issue
+        run: |
+          gh pr view "$PR" -R "$REPO" --json body -q .body > body.md
+          block=$(awk '/<!-- x-reply-final -->/{f=1;next} /<!-- \/x-reply-final -->/{f=0} f' body.md)
+          [ -n "$block" ] || exit 0
+          printf '<!-- x-reply-final -->\n%s\n<!-- /x-reply-final -->\n' "$block" > c.md
+          # issues this PR closes ("Closes #12", "Fixes #12", "Resolves #12")
+          for issue in $(grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+' body.md | grep -oE '[0-9]+' | sort -u); do
+            gh issue view "$issue" -R "$REPO" --json labels -q '.labels[].name' | grep -qx from-x || continue
+            gh issue comment "$issue" -R "$REPO" --body-file c.md
+          done
