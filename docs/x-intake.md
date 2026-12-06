@@ -11,6 +11,15 @@ maintainer adds ai:implement ──▶ AI draft PR ──▶ human merges ──
                                    bot replies on X again ◀─────────────┘
 ```
 
+## 0. Bot credentials (least privilege)
+
+The bot reads public posts, so anyone can put text in front of it. Give it only what this job needs:
+
+- **GitHub:** a fine-grained token or GitHub App installed on `ImKingGinger/usaid-files-archive` only, with **Issues: read and write** and nothing else (no Contents, Actions, Pull requests or admin). That is enough to file issues, comment, and add/remove labels.
+- **X:** its own credentials, kept separate from the GitHub token.
+- Don't route it through a gateway (or any agent setup) that also holds other accounts: email, payments, DNS, cloud, home or finance apps, or a GitHub token with code access. A hostile post must not be able to reach them.
+- It only ever creates `from-x` issues, comments, and adds the `x:replied` / `x:credited` labels. It never closes, edits or relabels other issues.
+
 ## 1. Bot: collect posts
 
 - Search X for `#usaidfilesnet` (case-insensitive). Skip reposts, the bot's own posts, and posts already filed.
@@ -19,7 +28,7 @@ maintainer adds ai:implement ──▶ AI draft PR ──▶ human merges ──
 
 ## 2. Bot: open one issue per post
 
-Open it with a token that has write access to the repo (so the triage workflow trusts it), label `from-x`, and exactly this shape:
+Open it with the Issues-only token from step 0 (a fine-grained token files issues as its owner; if you use a GitHub App instead, add its bot name to `allowed_bots` in `.github/workflows/ai-triage.yml`, since the action ignores bots by default), label `from-x`, and exactly this shape:
 
 Title: `[X] @handle: <first ~60 characters of the post>`
 
