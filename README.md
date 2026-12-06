@@ -26,6 +26,10 @@ Machine-readable text of the internal USAID records the U.S. government publishe
 
 **Always cite and verify against the official file at its `source_url`.** This archive is a convenience copy, not the record of authority.
 
+## Contributing
+
+Corrections, public sources, leads and ideas are welcome as GitHub issues; no code needed. An AI assistant checks each one against the documents, and approved ones are drafted into pull requests for human review. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Explorer site (Elm)
 
 The public explorer is [https://usaidfiles.net/](https://usaidfiles.net/). For any person or organization it shows:

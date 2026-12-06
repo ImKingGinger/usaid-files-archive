@@ -1,5 +1,5 @@
 import json, re, sys, os, importlib.util, datetime
-BASE='/mnt/MediaVolume/Media/src/github.com/ImKingGinger/usaid-files-archive/site/public/data'
+import os; BASE=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'site','public','data')
 T=json.load(open(BASE+'/texts.json')); E=json.load(open(BASE+'/entities.json'))
 PEOPLE={p['name'] for p in E['people']}; ORGS={o['id'] for o in E['orgs']}
 norm=lambda s: re.sub(r'\s+',' ',s.replace('​','')).strip()

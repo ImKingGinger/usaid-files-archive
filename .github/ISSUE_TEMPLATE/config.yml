@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How contributions are handled
+    url: https://github.com/ImKingGinger/usaid-files-archive/blob/main/CONTRIBUTING.md
+    about: What we accept, the sourcing rules, and how AI triage works.

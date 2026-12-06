@@ -1,0 +1,49 @@
+name: Data, source or lead
+description: Add information we don't have yet, such as a funding record, an organization's background, a news report, or a lead worth checking in the documents.
+title: "[Data] "
+labels: ["contribution", "data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every fact on the site carries a public source, so a link is required. An AI assistant checks the source and the documents and posts what it finds; a maintainer decides what gets in.
+        A claim seen on X or in the news is welcome too: we check it against the documents and file it under Findings as replicated, partly supported, not supported or unverifiable.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind
+      options:
+        - Money (awards, grants, 990s, funders, lobbying)
+        - Organization background or leadership
+        - Person's public professional background
+        - Claim from X or the news to check against the documents
+        - Lead or pattern in the documents
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: about
+    attributes:
+      label: About
+      description: Person, organization or document it concerns (a usaidfiles.net link is ideal).
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What it is and why it matters. For a lead, name the documents (e.g. publication-063) and quote them.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Public links, one per line. Official records (USAspending, IRS 990s via ProPublica, FEC, lobbying disclosures, usaid.gov) are best.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Sourcing rules
+      options:
+        - label: My sources are public, and this doesn't include anyone's home address, phone, personal email, family, health or personal donations.
+          required: true

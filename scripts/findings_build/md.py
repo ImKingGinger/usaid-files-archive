@@ -1,6 +1,6 @@
 import json
 from collections import Counter
-R='/mnt/MediaVolume/Media/src/github.com/ImKingGinger/usaid-files-archive'
+import os; R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 d=json.load(open(R+'/site/public/data/enriched/findings.json')); F=d['findings']
 c=Counter(f['status'] for f in F if f['kind']=='external')
 L=[]
