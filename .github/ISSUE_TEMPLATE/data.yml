@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Every fact on the site carries a public source, so a link is required. An AI assistant checks the source and the documents and posts what it finds; a maintainer decides what gets in.
+        Every fact on the site carries a public source, so a link is required. A maintainer checks the source against the documents and decides what gets in. (Not a developer? Post it on X with #usaidfilesnet instead.)
         A claim seen on X or in the news is welcome too: we check it against the documents and file it under Findings as replicated, partly supported, not supported or unverifiable.
   - type: dropdown
     id: kind

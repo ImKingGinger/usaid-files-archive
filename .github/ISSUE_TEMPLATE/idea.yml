@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Rough ideas are fine. An AI assistant reads each one, checks whether the data can support it, and posts a short plan; good ones get built.
+        Rough ideas are fine. The easiest way to send one is a post on X with #usaidfilesnet; this form is for developers.
   - type: textarea
     id: idea
     attributes:

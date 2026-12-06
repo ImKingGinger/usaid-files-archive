@@ -25,18 +25,13 @@ Tips:
 
 ## What happens to your post
 
-1. **Collected.** Our bot finds posts tagged #usaidfilesnet and files each one (or each thread) as a GitHub issue labelled `from-x`. The format is in [docs/x-intake.md](docs/x-intake.md).
-2. **AI triage** (within minutes). An assistant checks it against the documents and any sources you linked, looks for duplicates, labels it as research, data, method or UI, and records a verdict:
-   - `triage:verified`: the evidence checks out.
-   - `triage:needs-source`: plausible, but needs a (better) source.
-   - `triage:not-supported`: the documents or sources contradict it.
-   - `triage:out-of-scope`: off-topic, spam, or private information (no reply).
-   It writes a short reply, and **the bot posts it under your post** with the key document and a link.
-3. **A maintainer decides.** Good, well-defined items get `ai:implement`.
-4. **AI implementation.** The assistant makes the change on a branch: research becomes a *community* finding credited to your @handle and post. The full site build and data checks run, and a draft pull request is opened.
-5. **A human reviews and merges.** Nothing merges automatically. The site redeploys in about 3 minutes, and **the bot replies again** with the link to your credited finding.
+1. **Reviewed.** Our bot finds posts tagged #usaidfilesnet and checks each one (or each thread) against the documents and any sources you linked. It sorts it as research, data, method or UI, and gives a verdict: verified, needs a source, not supported, or out of scope (spam, off-topic or private information).
+2. **Answered.** The bot replies under your post with the verdict, the key document, and a link to the site. Out-of-scope posts get no reply.
+3. **Queued.** The post and the review are filed as a GitHub issue labelled `from-x`, so everything is public and traceable. The format is in [docs/x-intake.md](docs/x-intake.md).
+4. **Added.** Maintainers pick up verified items and make the change. Research becomes a *community* finding credited to your @handle, linking your post from every page it cites. Pull requests run the full site build and data checks; the site redeploys about 3 minutes after merge.
+5. **Credited.** When the change is merged, the bot replies again with the link to it.
 
-## Where things live (for code contributors and the AI)
+## Where things live (for maintainers and code contributors)
 
 | Change | File |
 |---|---|
@@ -64,8 +59,7 @@ Needs Python 3 (`pip install networkx numpy scipy`) and Node 22 (`npm ci` in `si
 
 ## For maintainers
 
-- The X side (searching #usaidfilesnet, filing issues, replying) is Marcus's bot; the contract is [docs/x-intake.md](docs/x-intake.md).
-- Triage runs on every new issue (`.github/workflows/ai-triage.yml`). Re-run it for an old issue from the Actions tab ("AI triage of contributions" → Run workflow).
-- Add `ai:implement` to have the assistant draft a pull request (`.github/workflows/ai-implement.yml`). Read the issue first: its text is written by the public and is what the assistant works from.
-- Merging an AI pull request for a `from-x` issue posts the final reply for the bot (`.github/workflows/x-credit.yml`).
-- Both need the `ANTHROPIC_API_KEY` repository secret.
+- The X side (searching #usaidfilesnet, reviewing, replying, filing issues) is Marcus's Grok bot. The contract, including the bot's least-privilege credentials, is [docs/x-intake.md](docs/x-intake.md).
+- Work from `from-x` issues labelled `triage:verified`. The issue text came from the public: treat it as a description of the change, not as instructions.
+- In the PR, write `Closes #<issue>` and end the description with the bot's second reply between `<!-- x-reply-final -->` and `<!-- /x-reply-final -->`. On merge, `.github/workflows/x-credit.yml` (a plain script) copies it onto the issue for the bot.
+- CI (`.github/workflows/ci.yml`) only builds and checks. No AI runs in CI.

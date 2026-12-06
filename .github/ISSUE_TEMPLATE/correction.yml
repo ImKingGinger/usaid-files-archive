@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping fix the record. An AI assistant checks every report against the documents and posts what it finds; a maintainer decides what changes.
+        Thanks for helping fix the record. A maintainer checks every report against the documents. (Not a developer? Post it on X with #usaidfilesnet instead.)
         Most errors come from OCR or from machine-extracting names out of email headers, so a quote from the original file helps most.
   - type: input
     id: page
