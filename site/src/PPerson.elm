@@ -608,7 +608,16 @@ contactOrgs ents nbrs =
             , div [ class "bars" ]
                 (List.map
                     (\( o, ( c, d ) ) ->
-                        a [ class "bar-row", href (orgHref ents o), title (String.fromInt c ++ " contacts at " ++ orgName ents o ++ ", " ++ String.fromInt d ++ " shared header docs") ]
+                        -- "?" stands for "no org on the header": there is no org page, so no href
+                        a
+                            ([ class "bar-row", title (String.fromInt c ++ " contacts at " ++ orgName ents o ++ ", " ++ String.fromInt d ++ " shared header docs") ]
+                                ++ (if o == "?" then
+                                        []
+
+                                    else
+                                        [ href (orgHref ents o) ]
+                                   )
+                            )
                             [ span [ class "bl" ] [ swatch (catColor (orgCat ents o)), text (orgName ents o) ]
                             , Chart.meter (toFloat c) mx
                             , span [ class "bn" ] [ text (String.fromInt c ++ "/" ++ String.fromInt d) ]

@@ -112,6 +112,21 @@ head _ =
             , ( "sameAs", E.string "https://github.com/ImKingGinger/usaid-files-archive" )
             , ( "keywords", E.list E.string [ "USAID", "FOIA", "government documents", "open data" ] )
             , ( "isAccessibleForFree", E.bool True )
+            , ( "license", E.string "https://www.usa.gov/government-works" )
+            , ( "creator"
+              , E.object
+                    [ ( "@type", E.string "Organization" )
+                    , ( "name", E.string "U.S. Agency for International Development (USAID)" )
+                    , ( "url", E.string "https://www.usaid.gov" )
+                    ]
+              )
+            , ( "publisher"
+              , E.object
+                    [ ( "@type", E.string "Organization" )
+                    , ( "name", E.string "The USAID Files" )
+                    , ( "url", E.string "https://usaidfiles.net/" )
+                    ]
+              )
             , ( "temporalCoverage", E.string "2013-04-25/2025-01-03" )
             , ( "distribution"
               , E.list identity
