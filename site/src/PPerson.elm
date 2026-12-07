@@ -474,6 +474,7 @@ viewPerson model ents _ person =
                         text ""
                 ]
             ]
+        , Ui.contribLine "Know something public about their work, or spot an error?" person.name (personHref ents person.id)
         , div [ class "kpis" ]
             [ kpi "documents" (String.fromInt (List.length myDocs)) (docsHref pf)
             , kpi "sent" (String.fromInt (List.length person.sent)) (docsHref pf)
@@ -692,6 +693,7 @@ viewBetween model ents px py =
     div [ class "page" ]
         [ crumbs [ ( "/people/", "People" ), ( personHref ents px.id, px.name ) ] py.name
         , div [ class "pagehead" ] [ h1 [] [ text (px.name ++ " ↔ " ++ py.name) ] ]
+        , Ui.contribLine "See a connection between them that we missed?" (px.name ++ " ↔ " ++ py.name) (betweenHref px.id py.id)
         , div [ class "kpis" ]
             [ kpi "shared documents" (String.fromInt (List.length entries)) ""
             , kpi "on the same header" (String.fromInt nHeader) ""

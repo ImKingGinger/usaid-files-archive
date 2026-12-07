@@ -79,6 +79,7 @@ Every page of the explorer has its own URL on https://usaidfiles.net/; options a
 - `https://usaidfiles.net/leads/`: leads, spikes, brokers, term trends, communities
 - `https://usaidfiles.net/network/`: which orgs corresponded
 - `https://usaidfiles.net/people/`, `https://usaidfiles.net/orgs/`, `https://usaidfiles.net/money/` (the user's notebook)
+- `https://usaidfiles.net/contribute/`: how people contribute (post on X with #usaidfilesnet), what happens to a post, and community findings
 
 Pairs are unordered: the canonical URL lists the two in sorted order (`/network/meta/usaid/`; org pairs by slug), and the other order redirects to it. Old hash links (`https://usaidfiles.net/#/network/meta/usaid`, `#/graph?org=meta`) still work and redirect to these URLs.
 

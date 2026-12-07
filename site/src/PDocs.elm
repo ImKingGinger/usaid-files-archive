@@ -534,6 +534,7 @@ viewDoc model ents d =
             [ crumbs [ ( "/docs/", "Documents" ) ] d.id
             , div [ class "pagehead" ]
                 [ h1 [] [ text d.title ] ]
+            , Ui.contribLine "Spot an error, or know more about this document?" d.title (docHref d.id)
             , div [ class "metaline" ]
                 [ span [ class "ty" ] [ swatch (typeColor d.type_), text d.type_ ]
                 , span [] [ text (prettyDate d.date) ]

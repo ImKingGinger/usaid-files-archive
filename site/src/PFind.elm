@@ -268,6 +268,7 @@ viewFindings model ents q =
             [ h1 [] [ text "Findings: claims vs. evidence" ]
             , span [ class "pagesub" ] [ text "Claims made on X and in the news about these files, checked against the documents. Each cites the records it rests on, with quotes." ]
             ]
+        , Ui.contribLine "Found something in the documents, or seen a claim we should check? Checked research is credited here." "Findings" "/findings/"
         , case model.findings of
             Have _ ->
                 div []

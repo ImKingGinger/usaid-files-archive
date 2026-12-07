@@ -33,6 +33,7 @@ pages =
     , ( [ "findings", "claims", "fact check" ], "Findings: claims vs. evidence", "/findings/" )
     , ( [ "leads", "analysis", "spikes", "brokers" ], "Leads & analysis", "/leads/" )
     , ( [ "network", "who talks", "pairs" ], "Who talks to whom (tables)", "/network/" )
+    , ( [ "contribute", "help", "submit", "correction", "usaidfilesnet" ], "Contribute (post on X with #usaidfilesnet)", "/contribute/" )
     , ( [ "money", "notes", "money trail", "funders", "interlocks", "notebook", "board" ], "Money: shared funders, board interlocks, notebook", "/money/" )
     , ( [ "help", "keys", "shortcuts" ], "Keyboard shortcuts & commands", "!help" )
     , ( [ "reload", "refresh" ], "Reload enrichment files", "!reload" )
