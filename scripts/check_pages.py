@@ -32,6 +32,25 @@ VOID_TAGS = {
 SELF_CLOSING_OK = re.compile(r"^(path|circle|rect|line|polyline|polygon|ellipse|stop|use|image|g|text|tspan)$")
 
 
+def dataset_problems(label, node, out):
+    """Google's Dataset rules, for every Dataset node in a JSON-LD block,
+    nested ones (isPartOf) included: description (critical), license, creator."""
+    if isinstance(node, list):
+        for item in node:
+            dataset_problems(label, item, out)
+    elif isinstance(node, dict):
+        if node.get("@type") == "Dataset":
+            desc = node.get("description")
+            if not isinstance(desc, str) or len(desc.strip()) < 50:
+                out.append(f"{label}: Dataset without a description of 50+ characters")
+            if not node.get("license"):
+                out.append(f"{label}: Dataset without a license")
+            if not node.get("creator"):
+                out.append(f"{label}: Dataset without a creator")
+        for value in node.values():
+            dataset_problems(label, value, out)
+
+
 class Page(HTMLParser):
     """Collects head tags and checks that elements balance."""
 
@@ -140,6 +159,7 @@ def check_head(label, raw, p, meta, problems, analytics_by_elm=True):
             lds.append(json.loads(block))
         except ValueError:
             problems.append(f"{label}: JSON-LD does not parse")
+    dataset_problems(label, lds, problems)
     if meta.get("ld") is not None and meta["ld"] not in lds:
         problems.append(f"{label}: JSON-LD differs from pages.json")
     check_analytics(label, raw, problems, analytics_by_elm)
@@ -248,6 +268,8 @@ def main():
         problems.append("/: canonical")
     if not any(json.loads(b).get("@type") == "Dataset" for b in p.ld):
         problems.append("/: Dataset JSON-LD missing")
+    for b in p.ld:
+        dataset_problems("/", json.loads(b), problems)
     if p.meta.get("og:image") != OG_IMAGE:
         problems.append("/: og:image")
     if "<noscript" not in raw or 'href="/docs/"' not in raw:

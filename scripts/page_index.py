@@ -43,6 +43,17 @@ GEN = ROOT / "site" / "gen"
 SITE = "https://usaidfiles.net"
 DATASET_NAME = "The USAID Files (Batches 1–2)"
 DATASET_URL = SITE + "/"
+# Google's Dataset rich-result rules: every Dataset node, including the one
+# each page names in isPartOf, needs a description (critical), a license and a
+# creator. Keep this in step with the Dataset on the home page
+# (site/app/Route/Index.elm).
+DATASET_DESCRIPTION = (
+    "Full-text, OCR'd archive of the internal USAID emails, memos, chat logs, briefings and "
+    "other records released on usaid.gov in November\u2013December 2026, with the people and "
+    "organizations named in them."
+)
+# The records are works of the U.S. government, which are not subject to copyright in the US.
+DATASET_LICENSE = "https://www.usa.gov/government-works"
 SITEMAP_LIMIT = 50000
 BUILD_DAY = datetime.now(timezone.utc).date().isoformat()
 
@@ -150,7 +161,16 @@ def load_optional(path):
 
 
 def dataset_ref():
-    return {"@type": "Dataset", "name": DATASET_NAME, "url": DATASET_URL}
+    return {
+        "@type": "Dataset",
+        "name": DATASET_NAME,
+        "description": DATASET_DESCRIPTION,
+        "url": DATASET_URL,
+        "license": DATASET_LICENSE,
+        "isAccessibleForFree": True,
+        "creator": {"@type": "Organization", "name": "U.S. Agency for International Development (USAID)", "url": "https://www.usaid.gov"},
+        "publisher": {"@type": "Organization", "name": "The USAID Files", "url": SITE + "/"},
+    }
 
 
 def http_url(url):
