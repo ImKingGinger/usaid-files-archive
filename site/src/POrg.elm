@@ -698,6 +698,7 @@ viewOrg model ents _ o =
                         text ""
                 ]
             ]
+        , Ui.contribLine "Know more about its funding, leadership or work, or spot an error?" o.name (orgHref ents o.id)
         , div [ class "kpis" ]
             ([ kpi "documents" (String.fromInt (List.length myDocs)) (docsHref of_)
              , kpi "people (email)" (String.fromInt (List.length members)) "#people"
@@ -1393,6 +1394,7 @@ viewPair model ents x y =
             [ h1 [] [ a [ href (orgHref ents x) ] [ text (oname x) ], text " ↔ ", a [ href (orgHref ents y) ] [ text (oname y) ] ]
             , span [ class "pagesub" ] [ text "Emails between people at the two orgs, plus documents that name both." ]
             ]
+        , Ui.contribLine "See a connection between them that we missed?" (oname x ++ " ↔ " ++ oname y) (pairHref ents x y)
         , div [ class "kpis" ]
             ([ kpi "person pairs" (String.fromInt (List.length es)) "#pairs"
              , kpi "emails between them" (String.fromInt (List.length allDocIds)) "#shared"

@@ -19,6 +19,7 @@ import Svg
 import Svg.Attributes as SA
 import Svg.Events as SE
 import Types exposing (..)
+import Url
 
 
 
@@ -1577,3 +1578,30 @@ phraseQ t =
 
     else
         t
+
+
+
+-- CONTRIBUTING (posts on X tagged #usaidfilesnet; see /contribute/)
+
+
+{-| A new X post with a usaidfiles.net page's link and the contribution
+hashtag filled in. `path` is the page's path (and ?query).
+-}
+xPostUrl : String -> String -> String
+xPostUrl name path =
+    "https://x.com/intent/tweet?text="
+        ++ Url.percentEncode (name ++ ": ")
+        ++ "&url="
+        ++ Url.percentEncode ("https://usaidfiles.net" ++ path)
+        ++ "&hashtags=usaidfilesnet"
+
+
+{-| One line under a page title inviting a contribution about that page. -}
+contribLine : String -> String -> String -> Html msg
+contribLine lead name path =
+    p [ class "contrib-line" ]
+        [ text (lead ++ " ")
+        , a [ href (xPostUrl name path), target "_blank", rel "noopener" ] [ text "Post it on X with #usaidfilesnet" ]
+        , text " · "
+        , a [ href "/contribute/" ] [ text "how it works" ]
+        ]

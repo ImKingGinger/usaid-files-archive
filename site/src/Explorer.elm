@@ -49,6 +49,7 @@ import Http
 import Json.Decode as D
 import Json.Encode as E
 import Notes
+import PContribute
 import PDocs
 import PFind
 import POrg
@@ -648,6 +649,9 @@ gTarget k =
 
         "w" ->
             Just "/flow/"
+
+        "c" ->
+            Just "/contribute/"
 
         "f" ->
             Just "/findings/"
@@ -1270,6 +1274,7 @@ view model =
         [ header [ class "top" ]
             [ a [ href "/", class "brand" ] [ span [ class "stamp" ] [ text "USAID//FILES" ], span [ class "brand-sub" ] [ text "research terminal" ] ]
             , CmdBar.view model
+            , a [ href "/contribute/", class "contribbtn", title "Know something about these documents? Post it on X with #usaidfilesnet (g c)" ] [ span [ class "cb-plus" ] [ text "+" ], span [ class "cb-label" ] [ text "Contribute" ] ]
             , button [ class "helpbtn", onClick ToggleHelp, title "Keyboard shortcuts (?)" ] [ text "?" ]
             ]
         , nav [ class "tabs", id "tabs" ]
@@ -1285,6 +1290,7 @@ view model =
             , tab "/findings/" "f" "Findings" (isRoute "findings" model.route)
             , tab "/leads/" "l" "Leads" (isRoute "leads" model.route)
             , tab "/network/" "n" "Who↔whom" (isNetwork model.route)
+            , tab "/contribute/" "c" "Contribute" (model.route == ContributeR)
             ]
         , main_ []
             [ viewRoute model
@@ -1292,7 +1298,7 @@ view model =
                 [ text "Found an error, a source, a new connection? "
                 , a [ href (postOnXUrl model), target "_blank", rel "noopener" ] [ text "Post it on X with #usaidfilesnet" ]
                 , text ". We check every tagged post against the documents, reply, and credit research we add. "
-                , a [ href contributeUrl, target "_blank", rel "noopener" ] [ text "How it works" ]
+                , a [ href "/contribute/" ] [ text "How it works" ]
                 ]
             ]
         , footer [ class "statusbar" ]
@@ -1323,7 +1329,7 @@ view model =
                    , span [ class "sb-hint" ] [ text "/ command · j k ⏎ · g+key jump · ? help" ]
                    , a [ href "/docs/", class "sb-hint", title "Static page for every document" ] [ text "all documents" ]
                    , a [ href "/llms.txt", class "sb-hint" ] [ text "llms.txt" ]
-                   , a [ href contributeUrl, target "_blank", rel "noopener", class "sb-hint", title "Post corrections, sources, leads and ideas on X with #usaidfilesnet" ] [ text "contribute: #usaidfilesnet" ]
+                   , a [ href "/contribute/", class "sb-hint", title "Post corrections, sources, leads and ideas on X with #usaidfilesnet" ] [ text "contribute: #usaidfilesnet" ]
                    ]
             )
         , if model.help then
@@ -1427,16 +1433,7 @@ postOnXUrl model =
             else
                 model.here
     in
-    "https://x.com/intent/tweet?text="
-        ++ Url.percentEncode (pageName ++ ": ")
-        ++ "&url="
-        ++ Url.percentEncode ("https://usaidfiles.net" ++ path)
-        ++ "&hashtags=usaidfilesnet"
-
-
-contributeUrl : String
-contributeUrl =
-    "https://github.com/ImKingGinger/usaid-files-archive/blob/main/CONTRIBUTING.md"
+    Ui.xPostUrl pageName path
 
 
 statusItem2 : String -> String -> ( String, String ) -> Html msg
@@ -1672,6 +1669,9 @@ pageTitle model =
         LeadsR _ ->
             "Leads · "
 
+        ContributeR ->
+            "Contribute · "
+
         NotFound ->
             "Not found · "
 
@@ -1733,6 +1733,17 @@ isNetwork r =
 
 viewRoute : Model -> Html Msg
 viewRoute model =
+    case ( model.route, model.docs, model.entities ) of
+        -- needs no data, so the pre-rendered page has all of it
+        ( ContributeR, _, _ ) ->
+            PContribute.view model
+
+        _ ->
+            viewRouteData model
+
+
+viewRouteData : Model -> Html Msg
+viewRouteData model =
     case ( model.docs, model.entities ) of
         ( Failed e, _ ) ->
             errorBox e
@@ -1826,6 +1837,9 @@ viewLoaded model docs ents =
 
         LeadsR q ->
             PFind.viewLeads model ents q
+
+        ContributeR ->
+            PContribute.view model
 
         NotFound ->
             notFound

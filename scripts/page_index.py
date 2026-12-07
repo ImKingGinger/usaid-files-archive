@@ -444,6 +444,8 @@ VIEWS = [
      "Machine-ranked leads in the released USAID records: activity spikes, brokers between organizations, term trends and communities, each with its evidence documents."),
     ("money", "Money trail",
      "Funders shared across the organizations in the USAID records, board and leadership interlocks, and a money-trail notebook kept in your browser."),
+    ("contribute", "Contribute",
+     "How to add to the USAID Files explorer: post on X with #usaidfilesnet. Every tagged post is checked against the released documents and answered; research that holds up is credited on the site."),
     ("network", "Who talks to whom",
      "Which organizations corresponded in the released USAID records: every pair of organizations whose people shared email headers, and the busiest person-to-person pairs."),
 ]

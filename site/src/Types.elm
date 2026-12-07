@@ -63,6 +63,7 @@ type Route
     | FlowR Q
     | FindingsR Q
     | LeadsR Q
+    | ContributeR
     | NotFound
 
 
@@ -231,6 +232,9 @@ parseSegments segs query =
         [ "analysis" ] ->
             LeadsR q
 
+        [ "contribute" ] ->
+            ContributeR
+
         _ ->
             NotFound
 
@@ -311,6 +315,9 @@ routePath r =
 
         LeadsR _ ->
             Just "/leads/"
+
+        ContributeR ->
+            Just "/contribute/"
 
         NotFound ->
             Nothing
@@ -561,6 +568,9 @@ routeKind r =
 
         LeadsR _ ->
             "leads"
+
+        ContributeR ->
+            "contribute"
 
         NotFound ->
             "404"
